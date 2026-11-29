@@ -1,4 +1,5 @@
 import 'package:cinema_scope/core/routes/app_router.dart';
+import 'package:cinema_scope/core/utlis.dart';
 import 'package:cinema_scope/core/validator.dart';
 import 'package:cinema_scope/core/widget/btn.dart';
 import 'package:cinema_scope/core/widget/dark_btn.dart';
@@ -30,6 +31,51 @@ class _SignUpState extends State<SignUp> {
   final cPasswordFocus = FocusNode();
 
   bool isLoading = false;
+  List<bool> flage = [false, false, false, false];
+
+  int passwordStrength = 0;
+  String passwordStrengthText = '';
+  @override
+  void initState() {
+    password.addListener(() {
+      final text = password.text;
+
+      final hasNumber = RegExp(r'[0-9]').hasMatch(text);
+      final hasUppercase = RegExp(r'[A-Z]').hasMatch(text);
+      final hasLowercase = RegExp(r'[a-z]').hasMatch(text);
+      final hasSpecialChar = RegExp(r'[!@#$%^&*(),.?":{}|<>]').hasMatch(text);
+      final hasMinLength = text.length >= 8;
+
+      final conditions = [
+        hasLowercase,
+        hasUppercase,
+        hasNumber,
+        hasMinLength,
+        hasSpecialChar,
+      ];
+
+      final completedConditions = conditions.where((e) => e).length;
+
+      setState(() {
+        passwordStrength = (completedConditions * 4 / 5).ceil();
+
+        flage = List.generate(4, (index) => index < passwordStrength);
+
+        if (text.isEmpty) {
+          passwordStrengthText = '';
+        } else if (passwordStrength <= 1) {
+          passwordStrengthText = 'Weak';
+        } else if (passwordStrength == 2) {
+          passwordStrengthText = 'Fair';
+        } else if (passwordStrength == 3) {
+          passwordStrengthText = 'Medium';
+        } else {
+          passwordStrengthText = 'Strong';
+        }
+      });
+    });
+    super.initState();
+  }
 
   @override
   void dispose() {
@@ -60,12 +106,6 @@ class _SignUpState extends State<SignUp> {
     }
   }
 
-  void _showMessage(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
-  }
-
   Future<void> _signUp() async {
     if (isLoading) return;
     if (!form.currentState!.validate()) return;
@@ -94,10 +134,12 @@ class _SignUpState extends State<SignUp> {
       if (mounted) context.go(AppRouter.verifyEmail);
     } on FirebaseAuthException catch (e) {
       TextInput.finishAutofillContext(shouldSave: false);
-      if (mounted) _showMessage(_authMessage(e.code));
+      if (mounted) Utlis.showMessage(_authMessage(e.code), context);
     } catch (e) {
       debugPrint('signup error: $e');
-      if (mounted) _showMessage('Something went wrong. Please try again.');
+      if (mounted) {
+        Utlis.showMessage('Something went wrong. Please try again.', context);
+      }
     } finally {
       if (mounted) setState(() => isLoading = false);
     }
@@ -215,6 +257,43 @@ class _SignUpState extends State<SignUp> {
                           onFieldSubmitted: (_) =>
                               cPasswordFocus.requestFocus(),
                           autofillHints: const [AutofillHints.newPassword],
+                        ),
+                        15.verticalSpace,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: List.generate(4, (index) {
+                            return AnimatedContainer(
+                              duration: const Duration(milliseconds: 250),
+                              width: 78.w,
+                              height: 4.h,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(2.r),
+                                color: flage[index]
+                                    ? Theme.of(context).indicatorColor
+                                    : Theme.of(context).disabledColor,
+                              ),
+                            );
+                          }),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.only(top: 8.h),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            child: Text(
+                              passwordStrengthText,
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w600,
+                                color: passwordStrength <= 1
+                                    ? Colors.red
+                                    : passwordStrength == 2
+                                    ? Colors.orange
+                                    : passwordStrength == 3
+                                    ? Colors.amber
+                                    : Colors.green,
+                              ),
+                            ),
+                          ),
                         ),
                         10.verticalSpace,
 

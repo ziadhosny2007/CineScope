@@ -22,7 +22,6 @@ class MyApp extends StatelessWidget {
       designSize: const Size(390, 844),
       minTextAdapt: true,
       splitScreenMode: true,
-
       builder: (context, child) {
         return MaterialApp.router(
           debugShowCheckedModeBanner: false,

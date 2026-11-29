@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cinema_scope/core/routes/app_router.dart';
+import 'package:cinema_scope/core/utlis.dart';
 import 'package:cinema_scope/core/validator.dart';
 import 'package:cinema_scope/core/widget/btn.dart';
 import 'package:cinema_scope/core/widget/dark_btn.dart';
@@ -97,12 +98,6 @@ class _LoginState extends State<Login> {
     }
   }
 
-  void _showMessage(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
-  }
-
   Future<void> _login() async {
     if (isLoading) return;
 
@@ -141,17 +136,17 @@ class _LoginState extends State<Login> {
     } on FirebaseAuthException catch (e) {
       trigFail?.fire();
       TextInput.finishAutofillContext(shouldSave: false);
-      if (mounted) _showMessage(_authMessage(e.code));
+      if (mounted) Utlis.showMessage(_authMessage(e.code), context);
     } catch (e) {
       trigFail?.fire();
       debugPrint('login error: $e');
-      if (mounted) _showMessage('Something went wrong. Please try again.');
+      if (mounted) {
+        Utlis.showMessage('Something went wrong. Please try again.', context);
+      }
     } finally {
       if (mounted) setState(() => isLoading = false);
     }
   }
-
-
 
   @override
   void dispose() {
@@ -291,7 +286,7 @@ class _LoginState extends State<Login> {
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             TextButton(
-                              onPressed:(){
+                              onPressed: () {
                                 context.push(AppRouter.forgotPassword);
                               },
                               child: Text(

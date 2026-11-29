@@ -10,7 +10,10 @@ class AppTheme {
     focusColor: AppColor.borderDark,
     hintColor: AppColor.textDark,
     secondaryHeaderColor: AppColor.onAccentDark,
-    canvasColor:AppColor.accentSoftDark ,
+    canvasColor: AppColor.accentSoftDark,
+    indicatorColor: AppColor.successDark,
+    disabledColor: AppColor.raisedDark,
+
     textTheme: TextTheme(
       titleMedium: TextStyle(
         fontWeight: .bold,
@@ -25,8 +28,9 @@ class AppTheme {
     focusColor: AppColor.borderLight,
     hoverColor: AppColor.surfaceLight,
     secondaryHeaderColor: AppColor.onAccentLight,
-    canvasColor:AppColor.accentSoftLight ,
-
+    canvasColor: AppColor.accentSoftLight,
+    indicatorColor: AppColor.successLight,
+    disabledColor: AppColor.raisedLight,
     highlightColor: AppColor.accentLight,
     hintColor: AppColor.textLight,
     textTheme: TextTheme(

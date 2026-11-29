@@ -18,22 +18,12 @@ class Btn extends StatelessWidget {
         color: Theme.of(context).highlightColor,
         onPressed: onPressed,
 
-        child: Row(
-          spacing: 4,
-          mainAxisAlignment: .center,
-          children: [
-            Text(
-              title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: Theme.of(context).secondaryHeaderColor,
-              ),
-            ),
-            Icon(
-              Icons.arrow_right_alt_outlined,
-              color: Theme.of(context).secondaryHeaderColor,
-              size: 32,
-            ),
-          ],
+        child: Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: Theme.of(context).secondaryHeaderColor,
+            fontSize: 16.sp,
+          ),
         ),
       ),
     );

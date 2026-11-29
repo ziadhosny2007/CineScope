@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cinema_scope/core/routes/app_router.dart';
+import 'package:cinema_scope/core/utlis.dart';
 import 'package:cinema_scope/core/widget/btn.dart';
 import 'package:cinema_scope/core/widget/dark_btn.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +19,6 @@ class VerifyEmail extends StatefulWidget {
 
 class _VerifyEmailState extends State<VerifyEmail> {
   bool isLoading = false;
-  late final StreamSubscription<User?> _authSub;
   late String email;
   Timer? _verificationTimer;
   bool isChecking = false;
@@ -62,7 +62,6 @@ class _VerifyEmailState extends State<VerifyEmail> {
 
   @override
   void dispose() {
-    _authSub.cancel();
     super.dispose();
   }
 
@@ -198,12 +197,9 @@ class _VerifyEmailState extends State<VerifyEmail> {
 
                               if (!mounted) return;
 
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Verification email sent successfully',
-                                  ),
-                                ),
+                              Utlis.showMessage(
+                                'Verification email sent successfully',
+                                context,
                               );
                             }
                           } catch (e) {
