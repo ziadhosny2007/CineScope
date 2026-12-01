@@ -14,6 +14,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rive/rive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -38,6 +39,35 @@ class _LoginState extends State<Login> {
   NumberInput? numLook;
   TriggerInput? trigSuccess;
   TriggerInput? trigFail;
+  Future<UserCredential?> signInWithGoogle() async {
+    try {
+   
+
+      final GoogleSignInAccount googleUser = await GoogleSignIn.instance
+          .authenticate();
+
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+
+      final credential = GoogleAuthProvider.credential(
+        idToken: googleAuth.idToken,
+      );
+
+      final userCredential = await FirebaseAuth.instance.signInWithCredential(
+        credential,
+      );
+
+      if (context.mounted) {
+        context.go(AppRouter.home);
+      }
+
+      return userCredential;
+    } catch (e) {
+      if (e == GoogleSignInExceptionCode.canceled) {
+        return null;
+      }
+    }
+    return null;
+  }
 
   @override
   void initState() {
@@ -327,7 +357,12 @@ class _LoginState extends State<Login> {
                 8.verticalSpace,
 
                 Center(
-                  child: DarkBtn(title: "Google", onPressed: () {}),
+                  child: DarkBtn(
+                    title: "Google",
+                    onPressed: () {
+                      signInWithGoogle();
+                    },
+                  ),
                 ),
                 20.verticalSpace,
                 Center(

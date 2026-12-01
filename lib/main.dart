@@ -4,12 +4,17 @@ import 'package:cinema_scope/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:rive/rive.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await RiveNative.init();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await GoogleSignIn.instance.initialize(
+    serverClientId:
+        '325766156924-0fnvbfhrarnogik4qm6520ckgt33e5ru.apps.googleusercontent.com',
+  );
   runApp(const MyApp());
 }
 
