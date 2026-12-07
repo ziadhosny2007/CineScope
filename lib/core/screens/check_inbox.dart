@@ -1,3 +1,5 @@
+import 'package:android_intent_plus/android_intent.dart';
+import 'package:android_intent_plus/flag.dart';
 import 'package:cinema_scope/core/routes/app_router.dart';
 import 'package:cinema_scope/core/widget/btn.dart';
 import 'package:cinema_scope/core/widget/dark_btn.dart';
@@ -5,7 +7,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class CheckInbox extends StatefulWidget {
   const CheckInbox({super.key, required this.email});
@@ -162,17 +163,17 @@ class _CheckInboxState extends State<CheckInbox> {
                 Btn(
                   title: "Open email",
                   onPressed: () async {
-                    final Uri gmailUri = Uri.parse('googlegmail://');
-
-                    if (await canLaunchUrl(gmailUri)) {
-                      await launchUrl(
-                        gmailUri,
-                        mode: LaunchMode.externalApplication,
+                    try {
+                      const intent = AndroidIntent(
+                        action: 'android.intent.action.MAIN',
+                        category: 'android.intent.category.APP_EMAIL',
+                        flags: [Flag.FLAG_ACTIVITY_NEW_TASK],
                       );
-                    } else {
-                      await launchUrl(
-                        Uri.parse('https://mail.google.com/'),
-                        mode: LaunchMode.externalApplication,
+                      await intent.launch();
+                    } catch (_) {
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('No email app found')),
                       );
                     }
                   },

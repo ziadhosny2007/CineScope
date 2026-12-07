@@ -28,7 +28,11 @@ class _ResetPasswordState extends State<ResetPassword> {
   bool _checking = true; // checking the oobCode
   bool _loading = false; // saving the new password
   String? _codeError;
-
+  bool hasNumber = false;
+  bool hasUppercase = false;
+  bool hasLowercase = false;
+  bool hasSpecialChar = false;
+  bool hasMinLength = false;
   @override
   void initState() {
     super.initState();
@@ -38,11 +42,11 @@ class _ResetPasswordState extends State<ResetPassword> {
     password.addListener(() {
       final text = password.text;
 
-      final hasNumber = RegExp(r'[0-9]').hasMatch(text);
-      final hasUppercase = RegExp(r'[A-Z]').hasMatch(text);
-      final hasLowercase = RegExp(r'[a-z]').hasMatch(text);
-      final hasSpecialChar = RegExp(r'[!@#$%^&*(),.?":{}|<>]').hasMatch(text);
-      final hasMinLength = text.length >= 8;
+      hasNumber = RegExp(r'[0-9]').hasMatch(text);
+      hasUppercase = RegExp(r'[A-Z]').hasMatch(text);
+      hasLowercase = RegExp(r'[a-z]').hasMatch(text);
+      hasSpecialChar = RegExp(r'[!@#$%^&*(),.?":{}|<>]').hasMatch(text);
+      hasMinLength = text.length >= 8;
 
       final conditions = [
         hasLowercase,
@@ -152,7 +156,7 @@ class _ResetPasswordState extends State<ResetPassword> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Password changed successfully')),
       );
-      context.go(AppRouter.login); // change to your login route
+      context.go(AppRouter.passwordUpdated); // change to your login route
     } else {
       ScaffoldMessenger.of(
         context,
@@ -176,25 +180,29 @@ class _ResetPasswordState extends State<ResetPassword> {
 
     // 2) Code is invalid or expired
     if (_codeError != null) {
-      return Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: EdgeInsets.all(24.w),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    _codeError!,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  16.verticalSpace,
-                  Btn(
-                    title: "Back to login",
-                    onPressed: () => context.go('/login'),
-                  ),
-                ],
+      return GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+
+        child: Scaffold(
+          body: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(24.w),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _codeError!,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    16.verticalSpace,
+                    Btn(
+                      title: "Back to login",
+                      onPressed: () => context.go('/login'),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -203,143 +211,180 @@ class _ResetPasswordState extends State<ResetPassword> {
     }
 
     // 3) Code is valid: show the form
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 10.h),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: .start,
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      context.go('/login'); // change to your login route
-                    },
-                    child: Container(
-                      height: 44.h,
-                      width: 44.w,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).hoverColor,
-                        borderRadius: BorderRadius.circular(14.r),
-                      ),
-                      alignment: .center,
-                      child: Icon(
-                        Icons.arrow_back_ios_new,
-                        color: Theme.of(context).hintColor,
-                        size: 24,
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 10.h),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: .start,
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        context.go('/login'); // change to your login route
+                      },
+                      child: Container(
+                        height: 44.h,
+                        width: 44.w,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).hoverColor,
+                          borderRadius: BorderRadius.circular(14.r),
+                        ),
+                        alignment: .center,
+                        child: Icon(
+                          Icons.arrow_back_ios_new,
+                          color: Theme.of(context).hintColor,
+                          size: 24,
+                        ),
                       ),
                     ),
-                  ),
-                  80.verticalSpace,
-                  Text(
-                    "A fresh start.",
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleMedium?.copyWith(fontSize: 32.sp),
-                  ),
-                  5.verticalSpace,
-                  SizedBox(
-                    width: 300.w,
-                    child: Text(
-                      "Choose a strong password to keep your account safe.",
+                    80.verticalSpace,
+                    Text(
+                      "A fresh start.",
                       style: Theme.of(
                         context,
-                      ).textTheme.titleSmall?.copyWith(fontSize: 15.sp),
+                      ).textTheme.titleMedium?.copyWith(fontSize: 32.sp),
                     ),
-                  ),
-                  50.verticalSpace,
-                  Text(
-                    "Password",
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleMedium?.copyWith(fontSize: 13.sp),
-                  ),
-                  5.verticalSpace,
-                  TextFiledWidget(
-                    controller: password,
-                    keyboardType: TextInputType.visiblePassword,
-                    textInputAction: TextInputAction.next,
-                    hint: "••••••••••••",
-                    validator: Validators.newPassword,
-                    isSecure: true,
-                  ),
-                  15.verticalSpace,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: List.generate(4, (index) {
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
-                        width: 78.w,
-                        height: 4.h,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(2.r),
-                          color: flage[index]
-                              ? Theme.of(context).indicatorColor
-                              : Theme.of(context).disabledColor,
-                        ),
-                      );
-                    }),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.only(top: 8.h),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
+                    5.verticalSpace,
+                    SizedBox(
+                      width: 300.w,
                       child: Text(
-                        passwordStrengthText,
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w600,
-                          color: passwordStrength <= 1
-                              ? Colors.red
-                              : passwordStrength == 2
-                              ? Colors.orange
-                              : passwordStrength == 3
-                              ? Colors.amber
-                              : Colors.green,
+                        "Choose a strong password to keep your account safe.",
+                        style: Theme.of(
+                          context,
+                        ).textTheme.titleSmall?.copyWith(fontSize: 15.sp),
+                      ),
+                    ),
+                    50.verticalSpace,
+                    Text(
+                      "Password",
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(fontSize: 13.sp),
+                    ),
+                    5.verticalSpace,
+                    TextFiledWidget(
+                      controller: password,
+                      keyboardType: TextInputType.visiblePassword,
+                      textInputAction: TextInputAction.next,
+                      hint: "••••••••••••",
+                      validator: Validators.newPassword,
+                      isSecure: true,
+                    ),
+                    15.verticalSpace,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: List.generate(4, (index) {
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          width: 78.w,
+                          height: 4.h,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(2.r),
+                            color: flage[index]
+                                ? Theme.of(context).indicatorColor
+                                : Theme.of(context).disabledColor,
+                          ),
+                        );
+                      }),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.only(top: 8.h),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        child: Text(
+                          passwordStrengthText,
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w600,
+                            color: passwordStrength <= 1
+                                ? Colors.red
+                                : passwordStrength == 2
+                                ? Colors.orange
+                                : passwordStrength == 3
+                                ? Colors.amber
+                                : Colors.green,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  35.verticalSpace,
-                  Text(
-                    "Confirm Password",
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleMedium?.copyWith(fontSize: 13.sp),
-                  ),
-                  5.verticalSpace,
-                  TextFiledWidget(
-                    controller: cPassword,
-                    keyboardType: TextInputType.visiblePassword,
-                    textInputAction: TextInputAction.done,
-                    hint: "••••••••••••",
-                    validator: Validators.confirmPassword(password),
-                    isSecure: true,
-                  ),
-                ],
+                    35.verticalSpace,
+                    Text(
+                      "Confirm Password",
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(fontSize: 13.sp),
+                    ),
+                    5.verticalSpace,
+                    TextFiledWidget(
+                      controller: cPassword,
+                      keyboardType: TextInputType.visiblePassword,
+                      textInputAction: TextInputAction.done,
+                      hint: "••••••••••••",
+                      validator: Validators.confirmPassword(password),
+                      isSecure: true,
+                    ),
+                    8.verticalSpace,
+                    Row(
+                      spacing: 4.w,
+                      children: [
+                        ?hasMinLength
+                            ? Icon(
+                                Icons.done,
+                                color: Theme.of(context).indicatorColor,
+                              )
+                            : null,
+                        Text(
+                          "At least 8 characters",
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleSmall?.copyWith(fontSize: 12.sp),
+                        ),
+                      ],
+                    ),
+                    8.verticalSpace,
+
+                    Row(
+                      spacing: 4.w,
+                      children: [
+                        ?(hasNumber && hasSpecialChar)
+                            ? Icon(
+                                Icons.done,
+                                color: Theme.of(context).indicatorColor,
+                              )
+                            : null,
+                        Text(
+                          "A number and a special character",
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleSmall?.copyWith(fontSize: 12.sp),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            mainAxisSize: .min,
-            mainAxisAlignment: .start,
-            crossAxisAlignment: .center,
-            children: [
-              Padding(
-                padding: EdgeInsets.only(bottom: 20.h),
-                child: _loading
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              mainAxisSize: .min,
+              mainAxisAlignment: .start,
+              crossAxisAlignment: .center,
+              children: [
+                _loading
                     ? LoadingBtn()
                     : Btn(title: "Update password", onPressed: _update),
-              ),
-              80.verticalSpace,
-            ],
+                80.verticalSpace,
+              ],
+            ),
           ),
         ),
       ),

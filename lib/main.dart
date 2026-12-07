@@ -1,3 +1,4 @@
+import 'package:cinema_scope/core/di/service_locator.dart';
 import 'package:cinema_scope/core/routes/app_router.dart';
 import 'package:cinema_scope/core/theme/app_theme.dart';
 import 'package:cinema_scope/firebase_options.dart';
@@ -10,6 +11,7 @@ import 'package:rive/rive.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await RiveNative.init();
+ configureDependencies(); 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await GoogleSignIn.instance.initialize(
     serverClientId:

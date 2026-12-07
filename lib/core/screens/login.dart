@@ -41,8 +41,6 @@ class _LoginState extends State<Login> {
   TriggerInput? trigFail;
   Future<UserCredential?> signInWithGoogle() async {
     try {
-   
-
       final GoogleSignInAccount googleUser = await GoogleSignIn.instance
           .authenticate();
 
@@ -199,197 +197,203 @@ class _LoginState extends State<Login> {
       fontWeight: FontWeight.w300,
     );
 
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                5.verticalSpace,
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  5.verticalSpace,
 
-                // App Logo
-                Row(
-                  spacing: 8,
-                  children: [
-                    Container(
-                      height: 36.h,
-                      width: 36.w,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8.r),
-                        color: Theme.of(context).highlightColor,
+                  // App Logo
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Container(
+                        height: 36.h,
+                        width: 36.w,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8.r),
+                          color: Theme.of(context).highlightColor,
+                        ),
+                        child: const Icon(Icons.play_arrow_outlined),
                       ),
-                      child: const Icon(Icons.play_arrow_outlined),
-                    ),
-                    Text(
-                      "Cinema Scope",
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ],
-                ),
-
-                25.verticalSpace,
-
-                // Rive Animation
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(20.r),
-                  child: SizedBox(
-                    height: 200.h,
-                    child: RiveWidgetBuilder(
-                      fileLoader: fileLoader,
-                      stateMachineSelector: StateMachineSelector.byName(
-                        'Login Machine',
+                      Text(
+                        "Cinema Scope",
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      onLoaded: _onRiveLoaded,
-                      builder: (context, state) {
-                        if (state is RiveLoaded) {
-                          return RiveWidget(
-                            controller: state.controller,
-                            fit: Fit.cover,
-                          );
-                        }
-                        if (state is RiveFailed) {
-                          debugPrint('rive failed: ${state.error}');
+                    ],
+                  ),
+
+                  25.verticalSpace,
+
+                  // Rive Animation
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20.r),
+                    child: SizedBox(
+                      height: 200.h,
+                      child: RiveWidgetBuilder(
+                        fileLoader: fileLoader,
+                        stateMachineSelector: StateMachineSelector.byName(
+                          'Login Machine',
+                        ),
+                        onLoaded: _onRiveLoaded,
+                        builder: (context, state) {
+                          if (state is RiveLoaded) {
+                            return RiveWidget(
+                              controller: state.controller,
+                              fit: Fit.cover,
+                            );
+                          }
+                          if (state is RiveFailed) {
+                            debugPrint('rive failed: ${state.error}');
+                            return const Center(
+                              child: Icon(Icons.movie_outlined),
+                            );
+                          }
                           return const Center(
-                            child: Icon(Icons.movie_outlined),
+                            child: CircularProgressIndicator(),
                           );
-                        }
-                        return const Center(child: CircularProgressIndicator());
+                        },
+                      ),
+                    ),
+                  ),
+
+                  25.verticalSpace,
+
+                  Text(
+                    "Welcome back.",
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleMedium?.copyWith(fontSize: 30.sp),
+                  ),
+
+                  5.verticalSpace,
+
+                  Text(
+                    "Good stories are waiting for you.",
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+
+                  25.verticalSpace,
+
+                  AutofillGroup(
+                    child: Form(
+                      key: form,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text("Email address", style: titleStyle),
+                          10.verticalSpace,
+                          TextFiledWidget(
+                            hint: "alex@email.com",
+                            controller: email,
+                            focusNode: emailFocus,
+                            validator: Validators.email,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            onFieldSubmitted: (_) =>
+                                passwordFocus.requestFocus(),
+                            autofillHints: const [AutofillHints.email],
+                          ),
+                          10.verticalSpace,
+                          Text("Password", style: titleStyle),
+                          10.verticalSpace,
+                          TextFiledWidget(
+                            hint: "Enter your password",
+                            isSecure: true,
+                            controller: password,
+                            focusNode: passwordFocus,
+                            validator: Validators.requiredPassword,
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) => _login(),
+                            autofillHints: const [AutofillHints.password],
+                          ),
+                          5.verticalSpace,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              TextButton(
+                                onPressed: () {
+                                  context.push(AppRouter.forgotPassword);
+                                },
+                                child: Text(
+                                  "Forgot password?",
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(
+                                        fontSize: 13.sp,
+                                        color: Theme.of(context).highlightColor,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  Center(
+                    child: isLoading
+                        ? LoadingBtn()
+                        : Btn(title: "Login", onPressed: _login),
+                  ),
+                  8.verticalSpace,
+
+                  Row(
+                    children: [
+                      Expanded(child: Divider(height: 1.h)),
+                      Expanded(
+                        child: Text(
+                          " or continue with",
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                      ),
+                      Expanded(child: Divider(height: 1.h)),
+                    ],
+                  ),
+                  8.verticalSpace,
+
+                  Center(
+                    child: DarkBtn(
+                      title: "Google",
+                      onPressed: () {
+                        signInWithGoogle();
                       },
                     ),
                   ),
-                ),
-
-                25.verticalSpace,
-
-                Text(
-                  "Welcome back.",
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleMedium?.copyWith(fontSize: 30.sp),
-                ),
-
-                5.verticalSpace,
-
-                Text(
-                  "Good stories are waiting for you.",
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-
-                25.verticalSpace,
-
-                AutofillGroup(
-                  child: Form(
-                    key: form,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("Email address", style: titleStyle),
-                        10.verticalSpace,
-                        TextFiledWidget(
-                          hint: "alex@email.com",
-                          controller: email,
-                          focusNode: emailFocus,
-                          validator: Validators.email,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          onFieldSubmitted: (_) => passwordFocus.requestFocus(),
-                          autofillHints: const [AutofillHints.email],
-                        ),
-                        10.verticalSpace,
-                        Text("Password", style: titleStyle),
-                        10.verticalSpace,
-                        TextFiledWidget(
-                          hint: "Enter your password",
-                          isSecure: true,
-                          controller: password,
-                          focusNode: passwordFocus,
-                          validator: Validators.requiredPassword,
-                          textInputAction: TextInputAction.done,
-                          onFieldSubmitted: (_) => _login(),
-                          autofillHints: const [AutofillHints.password],
-                        ),
-                        5.verticalSpace,
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            TextButton(
-                              onPressed: () {
-                                context.push(AppRouter.forgotPassword);
-                              },
-                              child: Text(
-                                "Forgot password?",
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(
-                                      fontSize: 13.sp,
-                                      color: Theme.of(context).highlightColor,
-                                    ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                Center(
-                  child: isLoading
-                      ? LoadingBtn()
-                      : Btn(title: "Login", onPressed: _login),
-                ),
-                8.verticalSpace,
-
-                Row(
-                  children: [
-                    Expanded(child: Divider(height: 1.h)),
-                    Expanded(
-                      child: Text(
-                        " or continue with",
-                        style: Theme.of(context).textTheme.titleSmall,
+                  20.verticalSpace,
+                  Center(
+                    child: TextButton(
+                      onPressed: () => context.push(AppRouter.signUp),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "New to Cinema scope?  ",
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleMedium?.copyWith(fontSize: 13.sp),
+                          ),
+                          Text(
+                            "Create an account",
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  fontSize: 13.sp,
+                                  color: Theme.of(context).highlightColor,
+                                ),
+                          ),
+                        ],
                       ),
                     ),
-                    Expanded(child: Divider(height: 1.h)),
-                  ],
-                ),
-                8.verticalSpace,
-
-                Center(
-                  child: DarkBtn(
-                    title: "Google",
-                    onPressed: () {
-                      signInWithGoogle();
-                    },
                   ),
-                ),
-                20.verticalSpace,
-                Center(
-                  child: TextButton(
-                    onPressed: () => context.push(AppRouter.signUp),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          "New to Cinema scope?  ",
-                          style: Theme.of(
-                            context,
-                          ).textTheme.titleMedium?.copyWith(fontSize: 13.sp),
-                        ),
-                        Text(
-                          "Create an account",
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                fontSize: 13.sp,
-                                color: Theme.of(context).highlightColor,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

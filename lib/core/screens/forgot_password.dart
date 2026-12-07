@@ -73,114 +73,117 @@ class _ForgotPasswordState extends State<ForgotPassword> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 10.h),
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    context.pop();
-                  },
-                  child: Container(
-                    height: 44.h,
-                    width: 44.w,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).hoverColor,
-                      borderRadius: BorderRadius.circular(14.r),
-                    ),
-                    alignment: .center,
-                    child: Icon(
-                      Icons.arrow_back_ios_new,
-                      color: Theme.of(context).hintColor,
-                      size: 24,
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 10.h),
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      context.pop();
+                    },
+                    child: Container(
+                      height: 44.h,
+                      width: 44.w,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).hoverColor,
+                        borderRadius: BorderRadius.circular(14.r),
+                      ),
+                      alignment: .center,
+                      child: Icon(
+                        Icons.arrow_back_ios_new,
+                        color: Theme.of(context).hintColor,
+                        size: 24,
+                      ),
                     ),
                   ),
-                ),
-                80.verticalSpace,
-                Column(
-                  crossAxisAlignment: .start,
-                  spacing: 10.h,
-                  children: [
-                    Center(
-                      child: Container(
-                        height: 85.h,
-                        width: 80.w,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).canvasColor,
-                          borderRadius: BorderRadius.circular(24.r),
-                        ),
-                        alignment: .center,
-                        child: Icon(
-                          Icons.lock_outline,
-                          color: Theme.of(context).highlightColor,
-                          size: 32,
-                        ),
-                      ),
-                    ),
-                    30.verticalSpace,
-                    SizedBox(
-                      width: 181.w,
-                      child: Text(
-                        "Forgot your password?",
-                        style: Theme.of(
-                          context,
-                        ).textTheme.titleMedium?.copyWith(fontSize: 32.sp),
-                      ),
-                    ),
-                    5.verticalSpace,
-                    Text(
-                      "No worries. Enter your email and we’ll send you a secure password reset link.",
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleSmall?.copyWith(fontSize: 15.sp),
-                    ),
-                    25.verticalSpace,
-
-                    Text(
-                      "Email address",
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleMedium?.copyWith(fontSize: 13.sp),
-                    ),
-                    5.verticalSpace,
-                    TextFiledWidget(
-                      controller: email,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.done,
-                      hint: "you@example.com",
-                      validator: Validators.email,
-                      onFieldSubmitted: sendResetLink,
-                    ),
-                    15.verticalSpace,
-                    _loading
-                        ? LoadingBtn()
-                        : Btn(
-                            title: "Send reset link",
-                            onPressed: () {
-                              sendResetLink(email.text);
-                            },
+                  80.verticalSpace,
+                  Column(
+                    crossAxisAlignment: .start,
+                    spacing: 10.h,
+                    children: [
+                      Center(
+                        child: Container(
+                          height: 85.h,
+                          width: 80.w,
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).canvasColor,
+                            borderRadius: BorderRadius.circular(24.r),
                           ),
-                    15.verticalSpace,
-                    Center(
-                      child: TextButton(
-                        onPressed: () {
-                          context.pop();
-                        },
+                          alignment: .center,
+                          child: Icon(
+                            Icons.lock_outline,
+                            color: Theme.of(context).highlightColor,
+                            size: 32,
+                          ),
+                        ),
+                      ),
+                      30.verticalSpace,
+                      SizedBox(
+                        width: 181.w,
                         child: Text(
-                          "Remember your password?  Log in",
+                          "Forgot your password?",
                           style: Theme.of(
                             context,
-                          ).textTheme.titleSmall?.copyWith(fontSize: 15.sp),
+                          ).textTheme.titleMedium?.copyWith(fontSize: 32.sp),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      5.verticalSpace,
+                      Text(
+                        "No worries. Enter your email and we’ll send you a secure password reset link.",
+                        style: Theme.of(
+                          context,
+                        ).textTheme.titleSmall?.copyWith(fontSize: 15.sp),
+                      ),
+                      25.verticalSpace,
+
+                      Text(
+                        "Email address",
+                        style: Theme.of(
+                          context,
+                        ).textTheme.titleMedium?.copyWith(fontSize: 13.sp),
+                      ),
+                      5.verticalSpace,
+                      TextFiledWidget(
+                        controller: email,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.done,
+                        hint: "you@example.com",
+                        validator: Validators.email,
+                        onFieldSubmitted: sendResetLink,
+                      ),
+                      15.verticalSpace,
+                      _loading
+                          ? LoadingBtn()
+                          : Btn(
+                              title: "Send reset link",
+                              onPressed: () {
+                                sendResetLink(email.text);
+                              },
+                            ),
+                      15.verticalSpace,
+                      Center(
+                        child: TextButton(
+                          onPressed: () {
+                            context.pop();
+                          },
+                          child: Text(
+                            "Remember your password?  Log in",
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleSmall?.copyWith(fontSize: 15.sp),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -1,8 +1,10 @@
+import 'package:cinema_scope/core/screens/apply_action.dart';
 import 'package:cinema_scope/core/screens/check_inbox.dart';
 import 'package:cinema_scope/core/screens/forgot_password.dart';
 import 'package:cinema_scope/core/screens/home.dart';
 import 'package:cinema_scope/core/screens/login.dart';
 import 'package:cinema_scope/core/screens/onboarding.dart';
+import 'package:cinema_scope/core/screens/password_updated.dart';
 import 'package:cinema_scope/core/screens/reset_password.dart';
 import 'package:cinema_scope/core/screens/sign_up.dart';
 import 'package:cinema_scope/core/screens/splash.dart';
@@ -12,7 +14,7 @@ import 'package:go_router/go_router.dart';
 class AppRouter {
   static String splash = "/splash";
   static String resetPassword = "/reset-password";
-
+  static String applyAction = "/apply-action";
   static String onboarding = "/onboarding";
   static String login = "/login";
   static String signUp = "/signUp";
@@ -20,6 +22,7 @@ class AppRouter {
   static String verifyEmail = "/verifyEmail";
   static String forgotPassword = "/forgotPassword";
   static String checkInbox = "/check-inbox";
+  static String passwordUpdated = "/password-update";
 
   static final GoRouter router = GoRouter(
     initialLocation: splash,
@@ -34,6 +37,10 @@ class AppRouter {
       ),
       GoRoute(path: splash, builder: (context, state) => const Splash()),
       GoRoute(
+        path: passwordUpdated,
+        builder: (context, state) => const PasswordUpdated(),
+      ),
+      GoRoute(
         path: resetPassword,
         builder: (context, state) {
           final String? oobCode = state.uri.queryParameters['oobCode'];
@@ -46,11 +53,22 @@ class AppRouter {
           final mode = state.uri.queryParameters['mode'];
           final oobCode = state.uri.queryParameters['oobCode'];
 
-          if (mode == 'resetPassword' && oobCode != null) {
-            return '$resetPassword?oobCode=$oobCode';
+          if (oobCode == null) return login;
+
+          switch (mode) {
+            case 'resetPassword':
+              return '$resetPassword?oobCode=$oobCode';
+            case 'verifyEmail':
+              return '$applyAction?oobCode=$oobCode';
+            default:
+              return login;
           }
-          return login;
         },
+      ),
+      GoRoute(
+        path: applyAction,
+        builder: (context, state) =>
+            ApplyAction(oobCode: state.uri.queryParameters['oobCode'] ?? ''),
       ),
       GoRoute(
         path: onboarding,

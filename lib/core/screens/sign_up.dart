@@ -148,7 +148,6 @@ class _SignUpState extends State<SignUp> {
 
   Future<UserCredential?> signInWithGoogle() async {
     try {
-    
       final GoogleSignInAccount googleUser = await GoogleSignIn.instance
           .authenticate();
 
@@ -182,239 +181,244 @@ class _SignUpState extends State<SignUp> {
       fontWeight: FontWeight.w300,
     );
 
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                5.verticalSpace,
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
 
-                Row(
-                  spacing: 8,
-                  children: [
-                    Container(
-                      height: 36,
-                      width: 36,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8.r),
-                        color: Theme.of(context).highlightColor,
+      child: Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  5.verticalSpace,
+
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Container(
+                        height: 36,
+                        width: 36,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8.r),
+                          color: Theme.of(context).highlightColor,
+                        ),
+                        child: const Icon(Icons.play_arrow_outlined),
                       ),
-                      child: const Icon(Icons.play_arrow_outlined),
-                    ),
-                    Text(
-                      "Cinema Scope",
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ],
-                ),
-
-                25.verticalSpace,
-
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: Image.asset(
-                    "assets/images/o1.jpg",
-                    fit: BoxFit.cover,
-                    height: 200.h,
-                    width: double.infinity,
+                      Text(
+                        "Cinema Scope",
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ],
                   ),
-                ),
 
-                25.verticalSpace,
+                  25.verticalSpace,
 
-                Text(
-                  "Start your story.",
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleMedium?.copyWith(fontSize: 30),
-                ),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.asset(
+                      "assets/images/o1.jpg",
+                      fit: BoxFit.cover,
+                      height: 200.h,
+                      width: double.infinity,
+                    ),
+                  ),
 
-                5.verticalSpace,
+                  25.verticalSpace,
 
-                Text(
-                  "A world of cinema, tailored to you.",
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
+                  Text(
+                    "Start your story.",
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleMedium?.copyWith(fontSize: 30),
+                  ),
 
-                25.verticalSpace,
+                  5.verticalSpace,
 
-                AutofillGroup(
-                  child: Form(
-                    key: form,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("Full name", style: labelStyle),
-                        10.verticalSpace,
-                        TextFiledWidget(
-                          hint: "Full name",
-                          controller: fullName,
-                          validator: Validators.name,
-                          keyboardType: TextInputType.name,
-                          textInputAction: TextInputAction.next,
-                          onFieldSubmitted: (_) => emailFocus.requestFocus(),
-                          autofillHints: const [AutofillHints.name],
-                        ),
-                        10.verticalSpace,
+                  Text(
+                    "A world of cinema, tailored to you.",
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
 
-                        Text("Email address", style: labelStyle),
-                        10.verticalSpace,
-                        TextFiledWidget(
-                          hint: "alex@email.com",
-                          controller: email,
-                          focusNode: emailFocus,
-                          validator: Validators.email,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          onFieldSubmitted: (_) => passwordFocus.requestFocus(),
-                          autofillHints: const [AutofillHints.email],
-                        ),
-                        10.verticalSpace,
+                  25.verticalSpace,
 
-                        Text("Password", style: labelStyle),
-                        10.verticalSpace,
-                        TextFiledWidget(
-                          hint: "Enter your password",
-                          isSecure: true,
-                          controller: password,
-                          focusNode: passwordFocus,
-                          validator: Validators.newPassword,
-                          textInputAction: TextInputAction.next,
-                          onFieldSubmitted: (_) =>
-                              cPasswordFocus.requestFocus(),
-                          autofillHints: const [AutofillHints.newPassword],
-                        ),
-                        15.verticalSpace,
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: List.generate(4, (index) {
-                            return AnimatedContainer(
-                              duration: const Duration(milliseconds: 250),
-                              width: 78.w,
-                              height: 4.h,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(2.r),
-                                color: flage[index]
-                                    ? Theme.of(context).indicatorColor
-                                    : Theme.of(context).disabledColor,
-                              ),
-                            );
-                          }),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.only(top: 8.h),
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 200),
-                            child: Text(
-                              passwordStrengthText,
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w600,
-                                color: passwordStrength <= 1
-                                    ? Colors.red
-                                    : passwordStrength == 2
-                                    ? Colors.orange
-                                    : passwordStrength == 3
-                                    ? Colors.amber
-                                    : Colors.green,
+                  AutofillGroup(
+                    child: Form(
+                      key: form,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text("Full name", style: labelStyle),
+                          10.verticalSpace,
+                          TextFiledWidget(
+                            hint: "Full name",
+                            controller: fullName,
+                            validator: Validators.name,
+                            keyboardType: TextInputType.name,
+                            textInputAction: TextInputAction.next,
+                            onFieldSubmitted: (_) => emailFocus.requestFocus(),
+                            autofillHints: const [AutofillHints.name],
+                          ),
+                          10.verticalSpace,
+
+                          Text("Email address", style: labelStyle),
+                          10.verticalSpace,
+                          TextFiledWidget(
+                            hint: "alex@email.com",
+                            controller: email,
+                            focusNode: emailFocus,
+                            validator: Validators.email,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            onFieldSubmitted: (_) =>
+                                passwordFocus.requestFocus(),
+                            autofillHints: const [AutofillHints.email],
+                          ),
+                          10.verticalSpace,
+
+                          Text("Password", style: labelStyle),
+                          10.verticalSpace,
+                          TextFiledWidget(
+                            hint: "Enter your password",
+                            isSecure: true,
+                            controller: password,
+                            focusNode: passwordFocus,
+                            validator: Validators.newPassword,
+                            textInputAction: TextInputAction.next,
+                            onFieldSubmitted: (_) =>
+                                cPasswordFocus.requestFocus(),
+                            autofillHints: const [AutofillHints.newPassword],
+                          ),
+                          15.verticalSpace,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: List.generate(4, (index) {
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 250),
+                                width: 78.w,
+                                height: 4.h,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(2.r),
+                                  color: flage[index]
+                                      ? Theme.of(context).indicatorColor
+                                      : Theme.of(context).disabledColor,
+                                ),
+                              );
+                            }),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(top: 8.h),
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 200),
+                              child: Text(
+                                passwordStrengthText,
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: passwordStrength <= 1
+                                      ? Colors.red
+                                      : passwordStrength == 2
+                                      ? Colors.orange
+                                      : passwordStrength == 3
+                                      ? Colors.amber
+                                      : Colors.green,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        10.verticalSpace,
+                          10.verticalSpace,
 
-                        Text("Confirm Password", style: labelStyle),
-                        10.verticalSpace,
-                        TextFiledWidget(
-                          hint: "Confirm your password",
-                          isSecure: true,
-                          controller: cPassword,
-                          focusNode: cPasswordFocus,
-                          validator: Validators.confirmPassword(password),
-                          textInputAction: TextInputAction.done,
-                          onFieldSubmitted: (_) => _signUp(),
-                          autofillHints: const [AutofillHints.newPassword],
-                        ),
-                        8.verticalSpace,
-                        Text(
-                          "Use at least 8 characters, a number and a symbol.",
-                          style: Theme.of(
-                            context,
-                          ).textTheme.titleSmall?.copyWith(fontSize: 13),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                16.verticalSpace,
-                Center(
-                  child: isLoading
-                      ? LoadingBtn()
-                      : Btn(title: "Create account", onPressed: _signUp),
-                ),
-                8.verticalSpace,
-
-                Row(
-                  children: [
-                    const Expanded(child: Divider(height: 1)),
-                    Expanded(
-                      child: Text(
-                        " or continue with",
-                        style: Theme.of(context).textTheme.titleSmall,
+                          Text("Confirm Password", style: labelStyle),
+                          10.verticalSpace,
+                          TextFiledWidget(
+                            hint: "Confirm your password",
+                            isSecure: true,
+                            controller: cPassword,
+                            focusNode: cPasswordFocus,
+                            validator: Validators.confirmPassword(password),
+                            textInputAction: TextInputAction.done,
+                            onFieldSubmitted: (_) => _signUp(),
+                            autofillHints: const [AutofillHints.newPassword],
+                          ),
+                          8.verticalSpace,
+                          Text(
+                            "Use at least 8 characters, a number and a symbol.",
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleSmall?.copyWith(fontSize: 13),
+                          ),
+                        ],
                       ),
                     ),
-                    const Expanded(child: Divider(height: 1)),
-                  ],
-                ),
-                8.verticalSpace,
-
-                Center(
-                  child: DarkBtn(
-                    title: "Google",
-                    onPressed: () {
-                      signInWithGoogle();
-                    },
                   ),
-                ),
-                20.verticalSpace,
 
-                Center(
-                  child: TextButton(
-                    onPressed: () {
-                      if (context.canPop()) {
-                        context.pop();
-                      } else {
-                        context.go(AppRouter.login);
-                      }
-                    },
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          "Already have an account?",
-                          style: Theme.of(
-                            context,
-                          ).textTheme.titleMedium?.copyWith(fontSize: 13),
+                  16.verticalSpace,
+                  Center(
+                    child: isLoading
+                        ? LoadingBtn()
+                        : Btn(title: "Create account", onPressed: _signUp),
+                  ),
+                  8.verticalSpace,
+
+                  Row(
+                    children: [
+                      const Expanded(child: Divider(height: 1)),
+                      Expanded(
+                        child: Text(
+                          " or continue with",
+                          style: Theme.of(context).textTheme.titleSmall,
                         ),
-                        Text(
-                          "  Log in",
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                fontSize: 13,
-                                color: Theme.of(context).highlightColor,
-                              ),
-                        ),
-                      ],
+                      ),
+                      const Expanded(child: Divider(height: 1)),
+                    ],
+                  ),
+                  8.verticalSpace,
+
+                  Center(
+                    child: DarkBtn(
+                      title: "Google",
+                      onPressed: () {
+                        signInWithGoogle();
+                      },
                     ),
                   ),
-                ),
-                10.verticalSpace,
-              ],
+                  20.verticalSpace,
+
+                  Center(
+                    child: TextButton(
+                      onPressed: () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go(AppRouter.login);
+                        }
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "Already have an account?",
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleMedium?.copyWith(fontSize: 13),
+                          ),
+                          Text(
+                            "  Log in",
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  fontSize: 13,
+                                  color: Theme.of(context).highlightColor,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  10.verticalSpace,
+                ],
+              ),
             ),
           ),
         ),
