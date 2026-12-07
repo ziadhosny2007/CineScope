@@ -10,6 +10,22 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'package:cinema_scope/features/auth/data/repo/auth_data_source_imp.dart'
+    as _i227;
+import 'package:cinema_scope/features/auth/data/repo/auth_repo_imp.dart'
+    as _i674;
+import 'package:cinema_scope/features/auth/domain/repo/auth_data_source_interface.dart'
+    as _i166;
+import 'package:cinema_scope/features/auth/domain/repo/auth_repo_interface.dart'
+    as _i623;
+import 'package:cinema_scope/features/auth/domain/use_case/auth_sign_up_use_case.dart'
+    as _i1061;
+import 'package:cinema_scope/features/auth/domain/use_case/auth_sign_with_email.dart'
+    as _i257;
+import 'package:cinema_scope/features/auth/domain/use_case/auth_sign_with_google_use_case.dart'
+    as _i568;
+import 'package:cinema_scope/features/auth/presentation/view_model/auth_cubit_cubit.dart'
+    as _i926;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 
@@ -19,7 +35,27 @@ extension GetItInjectableX on _i174.GetIt {
     String? environment,
     _i526.EnvironmentFilter? environmentFilter,
   }) {
-    _i526.GetItHelper(this, environment, environmentFilter);
+    final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    gh.factory<_i166.AuthDataSourceInterface>(() => _i227.AuthDataSourceImp());
+    gh.factory<_i623.AuthRepoInterface>(
+      () => _i674.AuthRepoImp(gh<_i166.AuthDataSourceInterface>()),
+    );
+    gh.factory<_i1061.SignUpWithEmailUseCase>(
+      () => _i1061.SignUpWithEmailUseCase(gh<_i623.AuthRepoInterface>()),
+    );
+    gh.factory<_i257.SignInWithEmailUseCase>(
+      () => _i257.SignInWithEmailUseCase(gh<_i623.AuthRepoInterface>()),
+    );
+    gh.factory<_i568.AuthSignWithGoogleUseCase>(
+      () => _i568.AuthSignWithGoogleUseCase(gh<_i623.AuthRepoInterface>()),
+    );
+    gh.factory<_i926.AuthCubit>(
+      () => _i926.AuthCubit(
+        gh<_i568.AuthSignWithGoogleUseCase>(),
+        gh<_i257.SignInWithEmailUseCase>(),
+        gh<_i1061.SignUpWithEmailUseCase>(),
+      ),
+    );
     return this;
   }
 }

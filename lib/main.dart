@@ -11,7 +11,7 @@ import 'package:rive/rive.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await RiveNative.init();
- configureDependencies(); 
+  configureDependencies();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await GoogleSignIn.instance.initialize(
     serverClientId:
