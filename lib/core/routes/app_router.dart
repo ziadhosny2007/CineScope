@@ -1,14 +1,17 @@
-import 'package:cinema_scope/core/screens/apply_action.dart';
-import 'package:cinema_scope/core/screens/check_inbox.dart';
-import 'package:cinema_scope/core/screens/forgot_password.dart';
+import 'package:cinema_scope/core/di/service_locator.dart';
+import 'package:cinema_scope/features/auth/presentation/view/apply_action.dart';
+import 'package:cinema_scope/features/auth/presentation/view/check_inbox.dart';
+import 'package:cinema_scope/features/auth/presentation/view/forgot_password.dart';
 import 'package:cinema_scope/core/screens/home.dart';
-import 'package:cinema_scope/core/screens/login.dart';
+import 'package:cinema_scope/features/auth/presentation/view/login.dart';
 import 'package:cinema_scope/core/screens/onboarding.dart';
-import 'package:cinema_scope/core/screens/password_updated.dart';
-import 'package:cinema_scope/core/screens/reset_password.dart';
-import 'package:cinema_scope/core/screens/sign_up.dart';
+import 'package:cinema_scope/features/auth/presentation/view/password_updated.dart';
+import 'package:cinema_scope/features/auth/presentation/view/reset_password.dart';
+import 'package:cinema_scope/features/auth/presentation/view/sign_up.dart';
 import 'package:cinema_scope/core/screens/splash.dart';
-import 'package:cinema_scope/core/screens/verify_email.dart';
+import 'package:cinema_scope/features/auth/presentation/view/verify_email.dart';
+import 'package:cinema_scope/features/auth/presentation/view_model/auth_cubit_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class AppRouter {
@@ -76,8 +79,20 @@ class AppRouter {
       ),
       GoRoute(path: verifyEmail, builder: (context, state) => VerifyEmail()),
       GoRoute(path: home, builder: (context, state) => const Home()),
-      GoRoute(path: login, builder: (context, state) => const Login()),
-      GoRoute(path: signUp, builder: (context, state) => const SignUp()),
+      GoRoute(
+        path: login,
+        builder: (context, state) => BlocProvider(
+          create: (context) => serviceLocator<AuthCubit>(),
+          child: const Login(),
+        ),
+      ),
+      GoRoute(
+        path: signUp,
+        builder: (context, state) => BlocProvider(
+          create: (context) => serviceLocator<AuthCubit>(),
+          child: const SignUp(),
+        ),
+      ),
       GoRoute(
         path: forgotPassword,
         builder: (context, state) => const ForgotPassword(),
