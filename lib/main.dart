@@ -33,7 +33,7 @@ class MyApp extends StatelessWidget {
         return MaterialApp.router(
           debugShowCheckedModeBanner: false,
           routerConfig: AppRouter.router,
-          themeMode: ThemeMode.dark,
+          themeMode: ThemeMode.system,
           theme: AppTheme.lightMode,
           darkTheme: AppTheme.darkMode,
         );

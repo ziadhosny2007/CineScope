@@ -296,6 +296,16 @@ class _SignUpState extends State<SignUp> {
                                 context,
                               ).textTheme.titleSmall?.copyWith(fontSize: 13),
                             ),
+                            14.verticalSpace,
+                            TextButton(
+                              onPressed: () {},
+                              child: Text(
+                                "Prototype demo · Review privacy & security",
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.titleSmall?.copyWith(fontSize: 13),
+                              ),
+                            ),
                           ],
                         ),
                       ),
