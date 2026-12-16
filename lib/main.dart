@@ -43,7 +43,5 @@ class MyApp extends StatelessWidget {
   }
 }
 
-//tmdb d98a85b061fab194b930f86ef0acc1a7
 //screen util height .h ,width .w ,fontsize .sp, padding .w ,border radius .r , 30.verticalSpace, 50% width of Screen .5.sw
-// android   1:325766156924:android:6603752739f0ca12032ff9
-// ios       1:325766156924:ios:eed3169f31c8ec5e032ff9
+

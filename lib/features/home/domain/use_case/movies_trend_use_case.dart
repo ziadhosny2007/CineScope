@@ -7,5 +7,5 @@ import 'package:injectable/injectable.dart';
 class MoviesTrendUseCase {
   MoviesTrendUseCase(this._repo);
   final HomeRepoInterface _repo;
-  Future<Result<MoviesEntity>> invoke() async => _repo.getMoviesTrend();
+  Future<Result<MoviesEntity>> invoke() async => await _repo.getMoviesTrend();
 }

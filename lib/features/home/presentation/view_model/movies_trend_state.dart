@@ -1,18 +1,30 @@
 part of 'movies_trend_cubit.dart';
 
 @immutable
-sealed class MoviesTrendState {}
+sealed class HomeState {}
 
-final class MoviesTrendInitial extends MoviesTrendState {}
+final class HomeInitial extends HomeState {}
 
-final class MoviesTrendLoading extends MoviesTrendState {}
+final class MoviesTrendLoading extends HomeState {}
 
-final class MoviesTrendSuccess<T> extends MoviesTrendState {
+final class MoviesTrendSuccess extends HomeState {
+  final MoviesEntity data;
   MoviesTrendSuccess(this.data);
-  final T data;
 }
 
-final class MoviesTrendError extends MoviesTrendState {
+final class MoviesTrendError extends HomeState {
   MoviesTrendError(this.error);
+  final String error;
+}
+
+final class TvShowTrendLoading extends HomeState {}
+
+final class TvShowTrendSuccess extends HomeState {
+  final TvShowEntity data;
+  TvShowTrendSuccess(this.data);
+}
+
+final class TvShowTrendError extends HomeState {
+  TvShowTrendError(this.error);
   final String error;
 }

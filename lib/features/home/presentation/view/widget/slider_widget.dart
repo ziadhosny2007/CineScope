@@ -1,24 +1,23 @@
 import 'dart:async';
-
-import 'package:cinema_scope/features/home/domain/entities/movies_entity.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cinema_scope/features/home/domain/entities/slider_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
-class MoviesSlider extends StatefulWidget {
-  const MoviesSlider({super.key, required this.items});
+class SliderWidget extends StatefulWidget {
+  const SliderWidget({super.key, required this.items});
 
-  final MoviesEntity items;
-
+  final List<SliderItem> items;
   @override
-  State<MoviesSlider> createState() => _MoviesSliderState();
+  State<SliderWidget> createState() => _SliderWidgetState();
 }
 
-class _MoviesSliderState extends State<MoviesSlider> {
+class _SliderWidgetState extends State<SliderWidget> {
   int currentIndex = 0;
   Timer? timer;
 
-  List<ResultsMovieEntity> get items => widget.items.results;
-
+  List<SliderItem> get items => widget.items;
   @override
   void initState() {
     super.initState();
@@ -38,7 +37,7 @@ class _MoviesSliderState extends State<MoviesSlider> {
   }
 
   @override
-  void didUpdateWidget(covariant MoviesSlider oldWidget) {
+  void didUpdateWidget(covariant SliderWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (items.isEmpty || currentIndex >= items.length) {
@@ -103,12 +102,28 @@ class _MoviesSliderState extends State<MoviesSlider> {
                   ),
                 );
               },
-              child: Image.network(
-                'https://image.tmdb.org/t/p/w780${movie.backdropPath}',
+              // child: Image.network(
+              //   'https://image.tmdb.org/t/p/w780${movie.backdropPath}',
+              //   key: ValueKey(movie.id),
+              //   width: double.infinity,
+              //   height: double.infinity,
+              //   fit: BoxFit.cover,
+              // ),
+              child: CachedNetworkImage(
                 key: ValueKey(movie.id),
+                imageUrl:
+                    'https://image.tmdb.org/t/p/w780${movie.backdropPath}',
                 width: double.infinity,
                 height: double.infinity,
                 fit: BoxFit.cover,
+                fadeInDuration: const Duration(milliseconds: 300),
+                placeholder: (context, url) => const Skeletonizer.zone(
+                  child: Bone(width: double.infinity, height: double.infinity),
+                ),
+                errorWidget: (context, url, error) => const ColoredBox(
+                  color: Color(0xFF1C1F26),
+                  child: Icon(Icons.movie_outlined, color: Colors.white38),
+                ),
               ),
             ),
           ),
@@ -184,7 +199,7 @@ class _MoviesSliderState extends State<MoviesSlider> {
                 // Movie Details
                 fadeAnimation(
                   child: Text(
-                    '${movie.releaseDate}   ·   ${movie.mediaType}',
+                    '${movie.date}   ·   ${movie.mediaType}',
                     key: ValueKey('details_${movie.id}'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
