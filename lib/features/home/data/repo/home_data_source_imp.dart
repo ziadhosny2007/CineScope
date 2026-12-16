@@ -1,0 +1,15 @@
+import 'package:cinema_scope/core/network/result.dart';
+import 'package:cinema_scope/features/home/data/api/home_api_interface.dart';
+import 'package:cinema_scope/features/home/data/models/movies_dto.dart';
+import 'package:cinema_scope/features/home/domain/repo/home_data_souce_interface.dart';
+import 'package:injectable/injectable.dart';
+
+@Injectable(as: HomeDataSourceInterface)
+class HomeDataSourceImp implements HomeDataSourceInterface {
+  HomeDataSourceImp(this._api);
+  final HomeApiInterface _api;
+
+  @override
+  Future<Result<MoviesDto>> getMoviesTrend() async =>
+      await _api.getMoviesTrend();
+}

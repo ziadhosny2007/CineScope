@@ -1,0 +1,3 @@
+class Token{
+  static String token='eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJkOThhODViMDYxZmFiMTk0YjkzMGY4NmVmMGFjYzFhNyIsIm5iZiI6MTc5MzM2Mjc1MS44MTcsInN1YiI6IjZhZTQ4YjNmODI1ZGFhM2QwNjBmY2EwMiIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.guwfbDwzgt_BgFGzMfWdBfmMOx4ZluhypDMFTNQKv_A';
+}

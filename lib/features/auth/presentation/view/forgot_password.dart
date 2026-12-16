@@ -1,4 +1,4 @@
-import 'package:cinema_scope/core/validator.dart';
+import 'package:cinema_scope/core/helper/validator.dart';
 import 'package:cinema_scope/core/widget/btn.dart';
 import 'package:cinema_scope/core/widget/loading_btn.dart';
 import 'package:cinema_scope/core/widget/textfield.dart';

@@ -36,6 +36,7 @@ class MyApp extends StatelessWidget {
           themeMode: ThemeMode.system,
           theme: AppTheme.lightMode,
           darkTheme: AppTheme.darkMode,
+          debugShowMaterialGrid: false,
         );
       },
     );

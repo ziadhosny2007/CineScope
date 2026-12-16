@@ -2,7 +2,7 @@ import 'package:cinema_scope/core/di/service_locator.dart';
 import 'package:cinema_scope/features/auth/presentation/view/apply_action.dart';
 import 'package:cinema_scope/features/auth/presentation/view/check_inbox.dart';
 import 'package:cinema_scope/features/auth/presentation/view/forgot_password.dart';
-import 'package:cinema_scope/core/screens/home.dart';
+import 'package:cinema_scope/features/home/presentation/view/screens/home.dart';
 import 'package:cinema_scope/features/auth/presentation/view/login.dart';
 import 'package:cinema_scope/core/screens/onboarding.dart';
 import 'package:cinema_scope/features/auth/presentation/view/password_updated.dart';
