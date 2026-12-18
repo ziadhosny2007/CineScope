@@ -4,97 +4,116 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-class ItemWidget extends StatefulWidget {
-  const ItemWidget({super.key});
+class ItemWidget extends StatelessWidget {
+  const ItemWidget({
+    super.key,
+    required this.imageUrl,
+    required this.rate,
+    required this.name,
+    required this.date,
+  });
 
-  @override
-  State<ItemWidget> createState() => _ItemWidgetState();
-}
+  final String? imageUrl;
+  final double? rate;
+  final String? name;
+  final String? date;
 
-class _ItemWidgetState extends State<ItemWidget> {
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 200,
-      width: 109,
-      child: Column(
-        mainAxisAlignment: .start,
-        crossAxisAlignment: .start,
-        spacing: 6,
-        children: [
-          SizedBox(
-            height: 150,
-            width: 110,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: CachedNetworkImage(
-                      imageUrl:
-                          "https://lumiere-a.akamaihd.net/v1/images/p_disneymovies_hexed_v2_fd40921f.jpeg",
-                      width: 110,
-                      height: 150.h,
-                      fit: BoxFit.cover,
-                      fadeInDuration: const Duration(milliseconds: 300),
-                      placeholder: (context, url) => const Skeletonizer.zone(
-                        child: Bone(width: 110, height: 150),
-                      ),
-                      errorWidget: (context, url, error) => const ColoredBox(
-                        color: Color(0xFF1C1F26),
-                        child: Icon(
-                          Icons.movie_outlined,
-                          color: Colors.white38,
+    final textColor = context.theme.hintColor;
+
+    return Padding(
+      padding: EdgeInsets.only(right: 12.w),
+      child: SizedBox(
+        width: 110.w,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: 150,
+              width: 110.w,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12.r),
+                      child: CachedNetworkImage(
+                        imageUrl:
+                            "https://image.tmdb.org/t/p/w780${imageUrl ?? ""}",
+                        fit: BoxFit.cover,
+                        fadeInDuration: const Duration(milliseconds: 300),
+                        placeholder: (context, url) => const Skeletonizer.zone(
+                          child: Bone.square(size: double.infinity),
                         ),
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 10,
-                  top: 5,
-                  child: Container(
-                    width: 53,
-                    height: 25,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      color: Color(0xff0D0F12),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: .spaceAround,
-                      children: [
-                        Icon(
-                          Icons.star_border,
-                          color: context.theme.highlightColor,
-                        ),
-                        Text(
-                          "8.4",
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: .w600,
-                            color: Colors.white,
+                        errorWidget: (context, url, error) => const ColoredBox(
+                          color: Color(0xFF1C1F26),
+                          child: Center(
+                            child: Icon(
+                              Icons.movie_outlined,
+                              color: Colors.white38,
+                            ),
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  Positioned(
+                    left: 8.w,
+                    top: 6.h,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 6.w,
+                        vertical: 3.h,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(6.r),
+                        color: const Color(0xff0D0F12),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.star_border_outlined,
+                            size: 14.sp,
+                            color: context.theme.highlightColor,
+                          ),
+                          SizedBox(width: 3.w),
+                          Text(
+                            (rate ?? 0).toStringAsFixed(1),
+                            style: TextStyle(
+                              fontSize: 11.sp,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Text(
-            "Neon Afterglow",
-            style: TextStyle(
-              fontSize: 12.sp,
-              fontWeight: .w600,
-              color: context.theme.hintColor,
+            SizedBox(height: 6),
+            Text(
+              name ?? "",
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+                color: textColor,
+              ),
             ),
-          ),
-          Text(
-            "data",
-            style: TextStyle(fontSize: 10.sp, color: context.theme.hintColor),
-          ),
-        ],
+            SizedBox(height: 2),
+            Text(
+              date ?? "",
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 10.sp, color: textColor),
+            ),
+          ],
+        ),
       ),
     );
   }

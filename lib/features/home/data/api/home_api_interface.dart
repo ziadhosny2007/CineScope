@@ -6,4 +6,11 @@ abstract class HomeApiInterface {
   Future<Result<MoviesDto>> getMoviesTrend();
   Future<Result<TvShowDto>> getTvShowsTrend();
   Future<Result<MoviesDto>> getNowPlaying({int page = 1});
+  Future<Result<TvShowDto>> getAiringTodayTv({int page = 1});
+  Future<Result<MoviesDto>> getPopularMovie({int page = 1});
+  Future<Result<TvShowDto>> getPopularTv({int page = 1});
+  Future<Result<MoviesDto>> getTopRatedMovie({int page = 1});
+  Future<Result<TvShowDto>> getTopRatedTv({int page = 1});
+    Future<Result<MoviesDto>> getComingSoonMovie({int page = 1});
+  Future<Result<TvShowDto>> getComingSoonTv({int page = 1});
 }

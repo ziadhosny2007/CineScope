@@ -36,7 +36,7 @@ class ApiEndpoints {
   static const popularTv = '/tv/popular';
   static const topRatedTv = '/tv/top_rated';
   static const airingTodayTv = '/tv/airing_today';
-
+  static const onTheAirTv = '/tv/on_the_air';
   // ---------------------------------------------------------------------------
   // TMDB v3 - Search and Filters
   // ---------------------------------------------------------------------------
@@ -86,7 +86,9 @@ class ApiEndpoints {
       Uri.parse('$kinoCheckBaseUrl$path').replace(queryParameters: query);
 
   /// Image URL from a TMDB path. [base] should be the value from /configuration.
-  static String? image(String? path, String size,
-          {String base = tmdbImageBaseUrl}) =>
-      path == null ? null : '$base$size$path';
+  static String? image(
+    String? path,
+    String size, {
+    String base = tmdbImageBaseUrl,
+  }) => path == null ? null : '$base$size$path';
 }

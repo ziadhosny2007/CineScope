@@ -37,14 +37,44 @@ import 'package:cinema_scope/features/home/domain/repo/home_data_souce_interface
     as _i951;
 import 'package:cinema_scope/features/home/domain/repo/home_repo_interface.dart'
     as _i415;
+import 'package:cinema_scope/features/home/domain/use_case/airing_today_tv_use_case.dart'
+    as _i803;
+import 'package:cinema_scope/features/home/domain/use_case/coming_soon_movie_use_case.dart'
+    as _i986;
+import 'package:cinema_scope/features/home/domain/use_case/coming_soon_tv_use_case.dart'
+    as _i1008;
 import 'package:cinema_scope/features/home/domain/use_case/movies_trend_use_case.dart'
     as _i403;
 import 'package:cinema_scope/features/home/domain/use_case/now_playing_use_case.dart'
     as _i802;
+import 'package:cinema_scope/features/home/domain/use_case/popular_movie_use_case.dart'
+    as _i549;
+import 'package:cinema_scope/features/home/domain/use_case/popular_tv_use_case.dart'
+    as _i806;
+import 'package:cinema_scope/features/home/domain/use_case/top_rated_movie_use_case.dart'
+    as _i461;
+import 'package:cinema_scope/features/home/domain/use_case/top_rated_tv_use_case.dart'
+    as _i367;
 import 'package:cinema_scope/features/home/domain/use_case/tv_show_trend_use_case.dart'
     as _i571;
+import 'package:cinema_scope/features/home/presentation/view_model/Airing_Today_Tv/airing_today_tv_cubit.dart'
+    as _i574;
+import 'package:cinema_scope/features/home/presentation/view_model/Coming_Soon_Movie/coming_soon_movie_cubit.dart'
+    as _i426;
+import 'package:cinema_scope/features/home/presentation/view_model/Coming_Soon_Tv/coming_soon_tv_cubit.dart'
+    as _i966;
 import 'package:cinema_scope/features/home/presentation/view_model/movie_trend/movies_trend_cubit.dart'
     as _i636;
+import 'package:cinema_scope/features/home/presentation/view_model/Now_Playing_movie/now_playing_move_cubit.dart'
+    as _i1063;
+import 'package:cinema_scope/features/home/presentation/view_model/Popular_movie/popular_movie_cubit.dart'
+    as _i541;
+import 'package:cinema_scope/features/home/presentation/view_model/Popular_Tv/popular_tv_cubit.dart'
+    as _i520;
+import 'package:cinema_scope/features/home/presentation/view_model/TopRated_Movie/top_rated_movie_cubit.dart'
+    as _i434;
+import 'package:cinema_scope/features/home/presentation/view_model/TopRated_Tv/top_rated_tv_cubit.dart'
+    as _i193;
 import 'package:cinema_scope/features/home/presentation/view_model/TvShow_trend/tv_show_trend_cubit.dart'
     as _i477;
 import 'package:get_it/get_it.dart' as _i174;
@@ -84,20 +114,65 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i415.HomeRepoInterface>(
       () => _i1042.HomeRepoImp(gh<_i951.HomeDataSourceInterface>()),
     );
+    gh.factory<_i803.AiringTodayTvUseCase>(
+      () => _i803.AiringTodayTvUseCase(gh<_i415.HomeRepoInterface>()),
+    );
+    gh.factory<_i986.ComingSoonMovieUseCase>(
+      () => _i986.ComingSoonMovieUseCase(gh<_i415.HomeRepoInterface>()),
+    );
+    gh.factory<_i1008.ComingSoonTvUseCase>(
+      () => _i1008.ComingSoonTvUseCase(gh<_i415.HomeRepoInterface>()),
+    );
     gh.factory<_i403.MoviesTrendUseCase>(
       () => _i403.MoviesTrendUseCase(gh<_i415.HomeRepoInterface>()),
     );
     gh.factory<_i802.NowPlayingUseCase>(
       () => _i802.NowPlayingUseCase(gh<_i415.HomeRepoInterface>()),
     );
+    gh.factory<_i549.PopularMovieUseCase>(
+      () => _i549.PopularMovieUseCase(gh<_i415.HomeRepoInterface>()),
+    );
+    gh.factory<_i806.PopularTvUseCase>(
+      () => _i806.PopularTvUseCase(gh<_i415.HomeRepoInterface>()),
+    );
+    gh.factory<_i461.TopRatedMovieUseCase>(
+      () => _i461.TopRatedMovieUseCase(gh<_i415.HomeRepoInterface>()),
+    );
+    gh.factory<_i367.TopRatedTvUseCase>(
+      () => _i367.TopRatedTvUseCase(gh<_i415.HomeRepoInterface>()),
+    );
     gh.factory<_i571.TvShowTrendUseCase>(
       () => _i571.TvShowTrendUseCase(gh<_i415.HomeRepoInterface>()),
+    );
+    gh.factory<_i1063.NowPlayingMovieCubit>(
+      () => _i1063.NowPlayingMovieCubit(gh<_i802.NowPlayingUseCase>()),
+    );
+    gh.factory<_i574.AiringTodayTvCubit>(
+      () => _i574.AiringTodayTvCubit(gh<_i803.AiringTodayTvUseCase>()),
+    );
+    gh.factory<_i193.TopRatedTvCubit>(
+      () => _i193.TopRatedTvCubit(gh<_i367.TopRatedTvUseCase>()),
     );
     gh.factory<_i636.MoviesTrendCubit>(
       () => _i636.MoviesTrendCubit(gh<_i403.MoviesTrendUseCase>()),
     );
+    gh.factory<_i426.ComingSoonMovieCubit>(
+      () => _i426.ComingSoonMovieCubit(gh<_i986.ComingSoonMovieUseCase>()),
+    );
+    gh.factory<_i434.TopRatedMovieCubit>(
+      () => _i434.TopRatedMovieCubit(gh<_i461.TopRatedMovieUseCase>()),
+    );
+    gh.factory<_i966.ComingSoonTvCubit>(
+      () => _i966.ComingSoonTvCubit(gh<_i1008.ComingSoonTvUseCase>()),
+    );
+    gh.factory<_i541.PopularMovieCubit>(
+      () => _i541.PopularMovieCubit(gh<_i549.PopularMovieUseCase>()),
+    );
     gh.factory<_i477.TvShowTrendCubit>(
       () => _i477.TvShowTrendCubit(gh<_i571.TvShowTrendUseCase>()),
+    );
+    gh.factory<_i520.PopularTvCubit>(
+      () => _i520.PopularTvCubit(gh<_i806.PopularTvUseCase>()),
     );
     return this;
   }

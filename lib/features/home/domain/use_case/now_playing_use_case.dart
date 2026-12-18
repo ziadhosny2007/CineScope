@@ -8,5 +8,5 @@ class NowPlayingUseCase {
   NowPlayingUseCase(this._repo);
   final HomeRepoInterface _repo;
   Future<Result<MoviesEntity>> invoke({int page = 1}) async =>
-      await _repo.getNowPlaying(page: page);
+      await _repo.getNowPlayingMovies(page: page);
 }

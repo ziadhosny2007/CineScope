@@ -34,8 +34,92 @@ class HomeRepoImp implements HomeRepoInterface {
   }
 
   @override
-  Future<Result<MoviesEntity>> getNowPlaying({int page = 1}) async {
+  Future<Result<MoviesEntity>> getNowPlayingMovies({int page = 1}) async {
     final res = await _dataSource.getNowPlaying(page: page);
+    switch (res) {
+      case Success():
+        return Success(res.data.toEntity());
+
+      case Error():
+        return Error(res.error);
+    }
+  }
+
+  @override
+  Future<Result<TvShowEntity>> getAiringTodayTv({int page = 1}) async {
+    final res = await _dataSource.getAiringTodayTv(page: page);
+    switch (res) {
+      case Success():
+        return Success(res.data.toEntity());
+
+      case Error():
+        return Error(res.error);
+    }
+  }
+
+  @override
+  Future<Result<MoviesEntity>> getPopularMovie({int page = 1}) async {
+    final res = await _dataSource.getPopularMovie(page: page);
+    switch (res) {
+      case Success():
+        return Success(res.data.toEntity());
+
+      case Error():
+        return Error(res.error);
+    }
+  }
+
+  @override
+  Future<Result<TvShowEntity>> getPopularTv({int page = 1}) async {
+    final res = await _dataSource.getPopularTv(page: page);
+    switch (res) {
+      case Success():
+        return Success(res.data.toEntity());
+
+      case Error():
+        return Error(res.error);
+    }
+  }
+
+  @override
+  Future<Result<MoviesEntity>> getTopRatedMovie({int page = 1}) async {
+    final res = await _dataSource.getTopRatedMovie(page: page);
+    switch (res) {
+      case Success():
+        return Success(res.data.toEntity());
+
+      case Error():
+        return Error(res.error);
+    }
+  }
+
+  @override
+  Future<Result<TvShowEntity>> getTopRatedTv({int page = 1}) async {
+    final res = await _dataSource.getTopRatedTv(page: page);
+    switch (res) {
+      case Success():
+        return Success(res.data.toEntity());
+
+      case Error():
+        return Error(res.error);
+    }
+  }
+
+  @override
+  Future<Result<MoviesEntity>> getComingSoonMovie({int page = 1}) async {
+    final res = await _dataSource.getComingSoonMovie(page: page);
+    switch (res) {
+      case Success():
+        return Success(res.data.toEntity());
+
+      case Error():
+        return Error(res.error);
+    }
+  }
+
+  @override
+  Future<Result<TvShowEntity>> getComingSoonTv({int page = 1}) async {
+    final res = await _dataSource.getComingSoonTv(page: page);
     switch (res) {
       case Success():
         return Success(res.data.toEntity());

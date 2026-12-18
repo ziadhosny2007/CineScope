@@ -21,4 +21,32 @@ class HomeDataSourceImp implements HomeDataSourceInterface {
   @override
   Future<Result<MoviesDto>> getNowPlaying({int page = 1}) async =>
       await _api.getNowPlaying(page: page);
+
+  @override
+  Future<Result<TvShowDto>> getAiringTodayTv({int page = 1}) async =>
+      await _api.getAiringTodayTv(page: page);
+
+  @override
+  Future<Result<MoviesDto>> getPopularMovie({int page = 1}) async =>
+      await _api.getPopularMovie(page: page);
+
+  @override
+  Future<Result<TvShowDto>> getPopularTv({int page = 1}) async =>
+      await _api.getPopularTv(page: page);
+
+  @override
+  Future<Result<MoviesDto>> getTopRatedMovie({int page = 1}) async =>
+      await _api.getTopRatedMovie(page: page);
+
+  @override
+  Future<Result<TvShowDto>> getTopRatedTv({int page = 1}) async =>
+      await _api.getTopRatedTv(page: page);
+
+  @override
+  Future<Result<MoviesDto>> getComingSoonMovie({int page = 1}) async =>
+      await _api.getComingSoonMovie(page: page);
+
+  @override
+  Future<Result<TvShowDto>> getComingSoonTv({int page = 1}) async =>
+      await _api.getComingSoonTv(page: page);
 }
