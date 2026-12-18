@@ -1,23 +1,23 @@
 import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:cinema_scope/features/home/domain/entities/slider_item.dart';
+import 'package:cinema_scope/features/home/domain/entities/tv_show_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-class SliderWidget extends StatefulWidget {
-  const SliderWidget({super.key, required this.items});
+class TvSliderWidget extends StatefulWidget {
+  const TvSliderWidget({super.key, required this.items});
 
-  final List<SliderItem> items;
+  final TvShowEntity items;
   @override
-  State<SliderWidget> createState() => _SliderWidgetState();
+  State<TvSliderWidget> createState() => _SliderWidgetState();
 }
 
-class _SliderWidgetState extends State<SliderWidget> {
+class _SliderWidgetState extends State<TvSliderWidget> {
   int currentIndex = 0;
   Timer? timer;
 
-  List<SliderItem> get items => widget.items;
+  List<ResultsTvShowEntity> get items => widget.items.results;
   @override
   void initState() {
     super.initState();
@@ -37,7 +37,7 @@ class _SliderWidgetState extends State<SliderWidget> {
   }
 
   @override
-  void didUpdateWidget(covariant SliderWidget oldWidget) {
+  void didUpdateWidget(covariant TvSliderWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (items.isEmpty || currentIndex >= items.length) {
@@ -181,7 +181,7 @@ class _SliderWidgetState extends State<SliderWidget> {
                     key: ValueKey('title_${movie.id}'),
                     width: 260.w,
                     child: Text(
-                      movie.title,
+                      movie.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -199,7 +199,7 @@ class _SliderWidgetState extends State<SliderWidget> {
                 // Movie Details
                 fadeAnimation(
                   child: Text(
-                    '${movie.date}   ·   ${movie.mediaType}',
+                    '${movie.firstAirDate}   ·   ${movie.mediaType}',
                     key: ValueKey('details_${movie.id}'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

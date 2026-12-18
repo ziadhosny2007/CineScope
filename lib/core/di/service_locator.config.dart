@@ -39,10 +39,14 @@ import 'package:cinema_scope/features/home/domain/repo/home_repo_interface.dart'
     as _i415;
 import 'package:cinema_scope/features/home/domain/use_case/movies_trend_use_case.dart'
     as _i403;
+import 'package:cinema_scope/features/home/domain/use_case/now_playing_use_case.dart'
+    as _i802;
 import 'package:cinema_scope/features/home/domain/use_case/tv_show_trend_use_case.dart'
     as _i571;
-import 'package:cinema_scope/features/home/presentation/view_model/movies_trend_cubit.dart'
-    as _i811;
+import 'package:cinema_scope/features/home/presentation/view_model/movie_trend/movies_trend_cubit.dart'
+    as _i636;
+import 'package:cinema_scope/features/home/presentation/view_model/TvShow_trend/tv_show_trend_cubit.dart'
+    as _i477;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 
@@ -83,14 +87,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i403.MoviesTrendUseCase>(
       () => _i403.MoviesTrendUseCase(gh<_i415.HomeRepoInterface>()),
     );
+    gh.factory<_i802.NowPlayingUseCase>(
+      () => _i802.NowPlayingUseCase(gh<_i415.HomeRepoInterface>()),
+    );
     gh.factory<_i571.TvShowTrendUseCase>(
       () => _i571.TvShowTrendUseCase(gh<_i415.HomeRepoInterface>()),
     );
-    gh.factory<_i811.MoviesTrendCubit>(
-      () => _i811.MoviesTrendCubit(
-        gh<_i403.MoviesTrendUseCase>(),
-        gh<_i571.TvShowTrendUseCase>(),
-      ),
+    gh.factory<_i636.MoviesTrendCubit>(
+      () => _i636.MoviesTrendCubit(gh<_i403.MoviesTrendUseCase>()),
+    );
+    gh.factory<_i477.TvShowTrendCubit>(
+      () => _i477.TvShowTrendCubit(gh<_i571.TvShowTrendUseCase>()),
     );
     return this;
   }

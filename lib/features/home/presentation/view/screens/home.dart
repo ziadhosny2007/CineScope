@@ -2,10 +2,11 @@ import 'dart:async';
 import 'package:cinema_scope/core/helper/context_extension.dart';
 import 'package:cinema_scope/core/di/service_locator.dart';
 import 'package:cinema_scope/core/routes/app_router.dart';
-import 'package:cinema_scope/features/home/domain/entities/slider_item.dart';
 import 'package:cinema_scope/features/home/presentation/view/widget/item_widget.dart';
-import 'package:cinema_scope/features/home/presentation/view/widget/slider_widget.dart';
-import 'package:cinema_scope/features/home/presentation/view_model/movies_trend_cubit.dart';
+import 'package:cinema_scope/features/home/presentation/view/widget/movie_slider_widget.dart';
+import 'package:cinema_scope/features/home/presentation/view/widget/tv_slider_widget.dart';
+import 'package:cinema_scope/features/home/presentation/view_model/TvShow_trend/tv_show_trend_cubit.dart';
+import 'package:cinema_scope/features/home/presentation/view_model/movie_trend/movies_trend_cubit.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,6 +25,7 @@ class Home extends StatefulWidget {
 class _HomeState extends State<Home> {
   final name = FirebaseAuth.instance.currentUser?.displayName;
   late final StreamSubscription<User?> _authSub;
+  int _selectedIndex = 0; // 0 = Movies, 1 = TV Shows
 
   @override
   void initState() {
@@ -45,9 +47,10 @@ class _HomeState extends State<Home> {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (context) =>
-              serviceLocator<MoviesTrendCubit>()..getMoviesTrend(),
+          create: (_) => serviceLocator<MoviesTrendCubit>()..getMoviesTrend(),
         ),
+        // الـ TV مش بنحمله غير لما المستخدم يدوس عليه
+        BlocProvider(create: (_) => serviceLocator<TvShowTrendCubit>()),
       ],
       child: Scaffold(
         body: SafeArea(
@@ -59,11 +62,9 @@ class _HomeState extends State<Home> {
                 children: [
                   Row(
                     mainAxisAlignment: .spaceBetween,
-
                     children: [
                       Column(
                         crossAxisAlignment: .start,
-
                         children: [
                           Text(
                             "Welcome ${name ?? ""}",
@@ -91,7 +92,7 @@ class _HomeState extends State<Home> {
                   Builder(
                     builder: (context) {
                       return FlutterToggle(
-                        initialLabelIndex: 0,
+                        initialLabelIndex: _selectedIndex,
                         totalSwitches: 2,
                         labels: const ['Movies', 'TV Shows'],
                         semanticLabels: const ['Movies', 'TV shows'],
@@ -120,65 +121,165 @@ class _HomeState extends State<Home> {
                         ],
                         trackBorderColor: Colors.white70,
                         onToggle: (i) {
-                          final cubit = context.read<MoviesTrendCubit>();
-                          i == 0
-                              ? cubit.getMoviesTrend()
-                              : cubit.getTvShowTrend();
+                          if (i == null) return;
+                          setState(() => _selectedIndex = i);
+
+                          // أول مرة بس نجيب الـ TV، بعد كده الداتا موجودة
+                          if (i == 1) {
+                            final tvCubit = context.read<TvShowTrendCubit>();
+                            if (tvCubit.state is TvShowTrendInitial) {
+                              tvCubit.getTvShowTrend();
+                            }
+                          }
                         },
                       );
                     },
                   ),
-
                   10.verticalSpace,
-                  BlocBuilder<MoviesTrendCubit, HomeState>(
-                    builder: (context, state) {
-                      return switch (state) {
-                        MoviesTrendSuccess() => SliderWidget(
-                          key: const ValueKey('movies'),
-                          items: state.data.results
-                              .map(
-                                (m) => SliderItem(
-                                  id: m.id,
-                                  title: m.title,
-                                  backdropPath: m.backdropPath,
-                                  date: m.releaseDate,
-                                  mediaType: m.mediaType,
-                                ),
-                              )
-                              .toList(),
-                        ),
-                        TvShowTrendSuccess() => SliderWidget(
-                          key: const ValueKey('tv'),
-                          items: state.data.results
-                              .map(
-                                (t) => SliderItem(
-                                  id: t.id,
-                                  title: t.name,
-                                  backdropPath: t.backdropPath,
-                                  date: t.firstAirDate,
-                                  mediaType: t.mediaType,
-                                ),
-                              )
-                              .toList(),
+                  if (_selectedIndex == 0)
+                    BlocBuilder<MoviesTrendCubit, MoviesTrendState>(
+                      builder: (context, state) => switch (state) {
+                        MoviesTrendSuccess() => MovieSliderWidget(
+                          items: state.data,
                         ),
                         MoviesTrendError() => Text(state.error),
-                        TvShowTrendError() => Text(state.error),
-                        _ => Skeletonizer.zone(
-                          child: Bone(
-                            width: 342.w,
-                            height: 304.h,
-                            borderRadius: BorderRadius.circular(22.r),
-                          ),
+                        _ => const _SliderSkeleton(),
+                      },
+                    )
+                  else
+                    BlocBuilder<TvShowTrendCubit, TvShowTrendState>(
+                      builder: (context, state) => switch (state) {
+                        TvShowTrendSuccess() => TvSliderWidget(
+                          items: state.data,
                         ),
-                      };
-                    },
+                        TvShowTrendError() => Text(state.error),
+                        _ => const _SliderSkeleton(),
+                      },
+                    ),
+                  10.verticalSpace,
+                  Column(
+                    crossAxisAlignment: .start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: .spaceBetween,
+                        children: [
+                          Text(
+                            "Tonight’s picks",
+                            style: context.theme.textTheme.titleMedium,
+                          ),
+                          TextButton(
+                            onPressed: () {},
+                            child: Text(
+                              "See all",
+                              style: context.theme.textTheme.titleSmall
+                                  ?.copyWith(
+                                    color: context.theme.highlightColor,
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      ItemWidget(),
+                    ],
                   ),
-                  ItemWidget()
+                  10.verticalSpace,
+                  Column(
+                    crossAxisAlignment: .start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: .spaceBetween,
+                        children: [
+                          Text(
+                            "Popular now",
+                            style: context.theme.textTheme.titleMedium,
+                          ),
+                          TextButton(
+                            onPressed: () {},
+                            child: Text(
+                              "See all",
+                              style: context.theme.textTheme.titleSmall
+                                  ?.copyWith(
+                                    color: context.theme.highlightColor,
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      ItemWidget(),
+                    ],
+                  ),
+                  10.verticalSpace,
+                  Column(
+                    crossAxisAlignment: .start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: .spaceBetween,
+                        children: [
+                          Text(
+                            "Top rated",
+                            style: context.theme.textTheme.titleMedium,
+                          ),
+                          TextButton(
+                            onPressed: () {},
+                            child: Text(
+                              "See all",
+                              style: context.theme.textTheme.titleSmall
+                                  ?.copyWith(
+                                    color: context.theme.highlightColor,
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      ItemWidget(),
+                    ],
+                  ),
+                  10.verticalSpace,
+                  Column(
+                    crossAxisAlignment: .start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: .spaceBetween,
+                        children: [
+                          Text(
+                            "Coming soon / On the air",
+                            style: context.theme.textTheme.titleMedium,
+                          ),
+                          TextButton(
+                            onPressed: () {},
+                            child: Text(
+                              "See all",
+                              style: context.theme.textTheme.titleSmall
+                                  ?.copyWith(
+                                    color: context.theme.highlightColor,
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      ItemWidget(),
+                    ],
+                  ),
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SliderSkeleton extends StatelessWidget {
+  const _SliderSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Skeletonizer.zone(
+      child: Bone(
+        width: 342.w,
+        height: 304.h,
+        borderRadius: BorderRadius.circular(22.r),
       ),
     );
   }

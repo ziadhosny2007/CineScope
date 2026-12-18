@@ -32,4 +32,16 @@ class HomeRepoImp implements HomeRepoInterface {
         return Error(res.error);
     }
   }
+
+  @override
+  Future<Result<MoviesEntity>> getNowPlaying({int page = 1}) async {
+    final res = await _dataSource.getNowPlaying(page: page);
+    switch (res) {
+      case Success():
+        return Success(res.data.toEntity());
+
+      case Error():
+        return Error(res.error);
+    }
+  }
 }

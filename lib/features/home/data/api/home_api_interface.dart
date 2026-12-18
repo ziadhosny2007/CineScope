@@ -4,6 +4,6 @@ import 'package:cinema_scope/features/home/data/models/tv_show_dto.dart';
 
 abstract class HomeApiInterface {
   Future<Result<MoviesDto>> getMoviesTrend();
-    Future<Result<TvShowDto>> getTvShowsTrend();
-
+  Future<Result<TvShowDto>> getTvShowsTrend();
+  Future<Result<MoviesDto>> getNowPlaying({int page = 1});
 }

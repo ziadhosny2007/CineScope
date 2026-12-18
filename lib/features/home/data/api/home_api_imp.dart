@@ -77,4 +77,37 @@ class HomeApiImp implements HomeApiInterface {
       return Error('Error: $e');
     }
   }
+
+  @override
+  Future<Result<MoviesDto>> getNowPlaying({int page=1}) async{
+   try {
+      final url = Uri.parse(
+        '${ApiEndpoints.tmdbBaseUrl}${ApiEndpoints.nowPlayingMovies}?language=en-US?page=$page',
+      );
+
+      final response = await http.get(
+        url,
+        headers: {
+          'Authorization': 'Bearer ${Token.token}',
+          'accept': 'application/json',
+        },
+      );
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        final json = jsonDecode(response.body) as Map<String, dynamic>;
+
+        final movies = MoviesDto.fromJson(json);
+
+        return Success(movies);
+      }
+
+      return Error('Server Error: ${response.statusCode}');
+    } on SocketException {
+      return Error('No internet connection');
+    } on FormatException {
+      return Error('Invalid server response');
+    } catch (e) {
+      return Error('Error: $e');
+    }
+  }
 }
