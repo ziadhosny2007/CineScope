@@ -31,8 +31,8 @@ class ItemWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: 150,
-              width: 110.w,
+              height: 160,
+              width: 150,
               child: Stack(
                 children: [
                   Positioned.fill(
@@ -43,7 +43,13 @@ class ItemWidget extends StatelessWidget {
                             "https://image.tmdb.org/t/p/w780${imageUrl ?? ""}",
                         fit: BoxFit.cover,
                         fadeInDuration: const Duration(milliseconds: 300),
-                        placeholder: (context, url) => const Skeletonizer.zone(
+                        placeholder: (context, url) => const Skeletonizer(
+                          enabled: true,
+                          effect: ShimmerEffect(
+                            baseColor: Color(0xFF1C1F26),
+                            highlightColor: Color(0xFF7C3AED),
+                            duration: Duration(milliseconds: 1500),
+                          ),
                           child: Bone.square(size: double.infinity),
                         ),
                         errorWidget: (context, url, error) => const ColoredBox(

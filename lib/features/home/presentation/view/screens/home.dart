@@ -2,8 +2,10 @@ import 'dart:async';
 import 'package:cinema_scope/core/helper/context_extension.dart';
 import 'package:cinema_scope/core/di/service_locator.dart';
 import 'package:cinema_scope/core/routes/app_router.dart';
+import 'package:cinema_scope/features/home/presentation/view/screens/see_all.dart';
 import 'package:cinema_scope/features/home/presentation/view/widget/item_widget.dart';
 import 'package:cinema_scope/features/home/presentation/view/widget/movie_slider_widget.dart';
+import 'package:cinema_scope/features/home/presentation/view/widget/movies_gride.dart';
 import 'package:cinema_scope/features/home/presentation/view/widget/tv_slider_widget.dart';
 import 'package:cinema_scope/features/home/presentation/view_model/Airing_Today_Tv/airing_today_tv_cubit.dart';
 import 'package:cinema_scope/features/home/presentation/view_model/Coming_Soon_Movie/coming_soon_movie_cubit.dart';
@@ -50,6 +52,220 @@ class _HomeState extends State<Home> {
     super.dispose();
   }
 
+  void _openNowPlayingMovies() {
+    final cubit = serviceLocator<NowPlayingMovieCubit>()
+      ..getNowPlayingMovies(page: 1);
+
+    void load(int p) => cubit.getNowPlayingMovies(page: p);
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SeeAll<NowPlayingMovieCubit, NowPlayingMovieState>(
+          title: "Tonight’s picks",
+          cubit: cubit,
+          builder: (context, state) => switch (state) {
+            NowPlayingMovieSuccess() => PostersGrid(
+              data: state.data.toPosterPage(),
+              onPageSelected: load,
+            ),
+            NowPlayingMovieError() => PostersGrid(
+              error: state.error,
+              onPageSelected: load,
+            ),
+            _ => PostersGrid(onPageSelected: load),
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openAiringTodayTv() {
+    final cubit = serviceLocator<AiringTodayTvCubit>()
+      ..getAiringTodayTv(page: 1);
+
+    void load(int p) => cubit.getAiringTodayTv(page: p);
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SeeAll<AiringTodayTvCubit, AiringTodayTvState>(
+          title: "Tonight’s picks",
+          cubit: cubit,
+          builder: (context, state) => switch (state) {
+            AiringTodayTvSuccess() => PostersGrid(
+              data: state.data.toPosterPage(),
+              onPageSelected: load,
+            ),
+            AiringTodayTvError() => PostersGrid(
+              error: state.error,
+              onPageSelected: load,
+            ),
+            _ => PostersGrid(onPageSelected: load),
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openTopRatedMovies() {
+    final cubit = serviceLocator<TopRatedMovieCubit>()
+      ..getTopRatedMovie(page: 1);
+
+    void load(int p) => cubit.getTopRatedMovie(page: p);
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SeeAll<TopRatedMovieCubit, TopRatedMovieState>(
+          title: "Top Rated",
+          cubit: cubit,
+          builder: (context, state) => switch (state) {
+            TopRatedMovieSuccess() => PostersGrid(
+              data: state.data.toPosterPage(),
+              onPageSelected: load,
+            ),
+            TopRatedMovieError() => PostersGrid(
+              error: state.error,
+              onPageSelected: load,
+            ),
+            _ => PostersGrid(onPageSelected: load),
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openTopRatedTv() {
+    final cubit = serviceLocator<TopRatedTvCubit>()..getTopRatedTv(page: 1);
+
+    void load(int p) => cubit.getTopRatedTv(page: p);
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SeeAll<TopRatedTvCubit, TopRatedTvState>(
+          title: "Top Rated",
+          cubit: cubit,
+          builder: (context, state) => switch (state) {
+            TopRatedTvSuccess() => PostersGrid(
+              data: state.data.toPosterPage(),
+              onPageSelected: load,
+            ),
+            TopRatedTvError() => PostersGrid(
+              error: state.error,
+              onPageSelected: load,
+            ),
+            _ => PostersGrid(onPageSelected: load),
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openPopularMovies() {
+    final cubit = serviceLocator<PopularMovieCubit>()
+      ..getPopularMovies(page: 1);
+
+    void load(int p) => cubit.getPopularMovies(page: p);
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SeeAll<PopularMovieCubit, PopularMovieState>(
+          title: "Popular now",
+          cubit: cubit,
+          builder: (context, state) => switch (state) {
+            PopularMovieSuccess() => PostersGrid(
+              data: state.data.toPosterPage(),
+              onPageSelected: load,
+            ),
+            PopularMovieError() => PostersGrid(
+              error: state.error,
+              onPageSelected: load,
+            ),
+            _ => PostersGrid(onPageSelected: load),
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openPopularTv() {
+    final cubit = serviceLocator<PopularTvCubit>()..getPopularTv(page: 1);
+
+    void load(int p) => cubit.getPopularTv(page: p);
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SeeAll<PopularTvCubit, PopularTvState>(
+          title: "Popular now",
+          cubit: cubit,
+          builder: (context, state) => switch (state) {
+            PopularTvSuccess() => PostersGrid(
+              data: state.data.toPosterPage(),
+              onPageSelected: load,
+            ),
+            PopularTvError() => PostersGrid(
+              error: state.error,
+              onPageSelected: load,
+            ),
+            _ => PostersGrid(onPageSelected: load),
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openComingSoonMovies() {
+    final cubit = serviceLocator<ComingSoonMovieCubit>()
+      ..getComingSoonMovie(page: 1);
+
+    void load(int p) => cubit.getComingSoonMovie(page: p);
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SeeAll<ComingSoonMovieCubit, ComingSoonMovieState>(
+          title: "Coming soon",
+          cubit: cubit,
+          builder: (context, state) => switch (state) {
+            ComingSoonMovieSuccess() => PostersGrid(
+              data: state.data.toPosterPage(),
+              onPageSelected: load,
+            ),
+            ComingSoonMovieError() => PostersGrid(
+              error: state.error,
+              onPageSelected: load,
+            ),
+            _ => PostersGrid(onPageSelected: load),
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openComingSoonTv() {
+    final cubit = serviceLocator<ComingSoonTvCubit>()
+      ..getComingSoonTv(page: 1);
+
+    void load(int p) => cubit.getComingSoonTv(page: p);
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => SeeAll<ComingSoonTvCubit, ComingSoonTvState>(
+          title: "On the air",
+          cubit: cubit,
+          builder: (context, state) => switch (state) {
+            ComingSoonTvSuccess() => PostersGrid(
+              data: state.data.toPosterPage(),
+              onPageSelected: load,
+            ),
+            ComingSoonTvError() => PostersGrid(
+              error: state.error,
+              onPageSelected: load,
+            ),
+            _ => PostersGrid(onPageSelected: load),
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -77,7 +293,8 @@ class _HomeState extends State<Home> {
         BlocProvider(create: (_) => serviceLocator<TopRatedTvCubit>()),
         BlocProvider(
           create: (_) =>
-              serviceLocator<ComingSoonMovieCubit>()..getComingSoonMovie(page: 1),
+              serviceLocator<ComingSoonMovieCubit>()
+                ..getComingSoonMovie(page: 1),
         ),
         BlocProvider(create: (_) => serviceLocator<ComingSoonTvCubit>()),
       ],
@@ -173,7 +390,8 @@ class _HomeState extends State<Home> {
                             if (topRatedTv.state is TopRatedTvInitial) {
                               topRatedTv.getTopRatedTv();
                             }
-                            final comingSoonTv = context.read<ComingSoonTvCubit>();
+                            final comingSoonTv = context
+                                .read<ComingSoonTvCubit>();
                             if (comingSoonTv.state is ComingSoonTvInitial) {
                               comingSoonTv.getComingSoonTv();
                             }
@@ -218,7 +436,13 @@ class _HomeState extends State<Home> {
                                 style: context.theme.textTheme.titleMedium,
                               ),
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  if (_selectedIndex == 0) {
+                                    _openNowPlayingMovies();
+                                  } else {
+                                    _openAiringTodayTv();
+                                  }
+                                },
                                 child: Text(
                                   "See all",
                                   style: context.theme.textTheme.titleSmall
@@ -260,27 +484,7 @@ class _HomeState extends State<Home> {
                                 if (state is NowPlayingMovieError) {
                                   return Text(state.error);
                                 }
-                                return Skeletonizer.zone(
-                                  enabled: true,
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: List.generate(
-                                        5,
-                                        (_) => const ItemWidget(
-                                          imageUrl: "",
-                                          name: "",
-                                          rate: 0,
-                                          date: "",
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
+                                return ListItemLoading();
                               },
                             )
                           else
@@ -310,27 +514,7 @@ class _HomeState extends State<Home> {
                                 if (state is AiringTodayTvError) {
                                   return Text(state.error);
                                 }
-                                return Skeletonizer.zone(
-                                  enabled: true,
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: List.generate(
-                                        5,
-                                        (_) => const ItemWidget(
-                                          imageUrl: "",
-                                          name: "",
-                                          rate: 0,
-                                          date: "",
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
+                                return ListItemLoading();
                               },
                             ),
                         ],
@@ -351,7 +535,13 @@ class _HomeState extends State<Home> {
                                 style: context.theme.textTheme.titleMedium,
                               ),
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  if (_selectedIndex == 0) {
+                                    _openTopRatedMovies();
+                                  } else {
+                                    _openTopRatedTv();
+                                  }
+                                },
                                 child: Text(
                                   "See all",
                                   style: context.theme.textTheme.titleSmall
@@ -390,27 +580,7 @@ class _HomeState extends State<Home> {
                                 if (state is TopRatedMovieError) {
                                   return Text(state.error);
                                 }
-                                return Skeletonizer.zone(
-                                  enabled: true,
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: List.generate(
-                                        5,
-                                        (_) => const ItemWidget(
-                                          imageUrl: "",
-                                          name: "",
-                                          rate: 0,
-                                          date: "",
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
+                                return ListItemLoading();
                               },
                             )
                           else
@@ -440,27 +610,7 @@ class _HomeState extends State<Home> {
                                 if (state is TopRatedTvError) {
                                   return Text(state.error);
                                 }
-                                return Skeletonizer.zone(
-                                  enabled: true,
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: List.generate(
-                                        5,
-                                        (_) => const ItemWidget(
-                                          imageUrl: "",
-                                          name: "",
-                                          rate: 0,
-                                          date: "",
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
+                                return ListItemLoading();
                               },
                             ),
                         ],
@@ -481,7 +631,13 @@ class _HomeState extends State<Home> {
                                 style: context.theme.textTheme.titleMedium,
                               ),
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  if (_selectedIndex == 0) {
+                                    _openPopularMovies();
+                                  } else {
+                                    _openPopularTv();
+                                  }
+                                },
                                 child: Text(
                                   "See all",
                                   style: context.theme.textTheme.titleSmall
@@ -520,27 +676,7 @@ class _HomeState extends State<Home> {
                                 if (state is PopularMovieError) {
                                   return Text(state.error);
                                 }
-                                return Skeletonizer.zone(
-                                  enabled: true,
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: List.generate(
-                                        5,
-                                        (_) => const ItemWidget(
-                                          imageUrl: "",
-                                          name: "",
-                                          rate: 0,
-                                          date: "",
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
+                                return ListItemLoading();
                               },
                             )
                           else
@@ -570,27 +706,7 @@ class _HomeState extends State<Home> {
                                 if (state is PopularTvError) {
                                   return Text(state.error);
                                 }
-                                return Skeletonizer.zone(
-                                  enabled: true,
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: List.generate(
-                                        5,
-                                        (_) => const ItemWidget(
-                                          imageUrl: "",
-                                          name: "",
-                                          rate: 0,
-                                          date: "",
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
+                                return ListItemLoading();
                               },
                             ),
                         ],
@@ -611,7 +727,13 @@ class _HomeState extends State<Home> {
                                 style: context.theme.textTheme.titleMedium,
                               ),
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  if (_selectedIndex == 0) {
+                                    _openComingSoonMovies();
+                                  } else {
+                                    _openComingSoonTv();
+                                  }
+                                },
                                 child: Text(
                                   "See all",
                                   style: context.theme.textTheme.titleSmall
@@ -624,7 +746,10 @@ class _HomeState extends State<Home> {
                           ),
                           10.verticalSpace,
                           if (_selectedIndex == 0)
-                            BlocBuilder<ComingSoonMovieCubit, ComingSoonMovieState>(
+                            BlocBuilder<
+                              ComingSoonMovieCubit,
+                              ComingSoonMovieState
+                            >(
                               builder: (context, state) {
                                 if (state is ComingSoonMovieSuccess) {
                                   final movies = state.data.results;
@@ -650,27 +775,7 @@ class _HomeState extends State<Home> {
                                 if (state is ComingSoonMovieError) {
                                   return Text(state.error);
                                 }
-                                return Skeletonizer.zone(
-                                  enabled: true,
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: List.generate(
-                                        5,
-                                        (_) => const ItemWidget(
-                                          imageUrl: "",
-                                          name: "",
-                                          rate: 0,
-                                          date: "",
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
+                                return ListItemLoading();
                               },
                             )
                           else
@@ -700,27 +805,7 @@ class _HomeState extends State<Home> {
                                 if (state is ComingSoonTvError) {
                                   return Text(state.error);
                                 }
-                                return Skeletonizer.zone(
-                                  enabled: true,
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: List.generate(
-                                        5,
-                                        (_) => const ItemWidget(
-                                          imageUrl: "",
-                                          name: "",
-                                          rate: 0,
-                                          date: "",
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
+                                return ListItemLoading();
                               },
                             ),
                         ],
@@ -730,6 +815,29 @@ class _HomeState extends State<Home> {
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ListItemLoading extends StatelessWidget {
+  const ListItemLoading({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Skeletonizer.zone(
+      enabled: true,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          spacing: 8.w,
+
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: List.generate(
+            5,
+            (_) => const ItemWidget(imageUrl: "", name: "", rate: 0, date: ""),
           ),
         ),
       ),

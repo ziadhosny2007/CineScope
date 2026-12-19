@@ -13,7 +13,10 @@ class NowPlayingMovieCubit extends Cubit<NowPlayingMovieState> {
 
   Future<void> getNowPlayingMovies({int page=1}) async {
     emit(NowPlayingMovieLoading());
+
     final res = await _useCase.invoke(page: page);
+      print('CUBIT page: $page');
+
     switch (res) {
       case Success():
         emit(NowPlayingMovieSuccess(res.data));

@@ -117,9 +117,15 @@ class _SliderWidgetState extends State<TvSliderWidget> {
                 height: double.infinity,
                 fit: BoxFit.cover,
                 fadeInDuration: const Duration(milliseconds: 300),
-                placeholder: (context, url) => const Skeletonizer.zone(
-                  child: Bone(width: double.infinity, height: double.infinity),
-                ),
+                placeholder: (context, url) => const Skeletonizer(
+                          enabled: true,
+                          effect: ShimmerEffect(
+                            baseColor:  Color(0xFF1C1F26),
+                            highlightColor:  Color(0xFF7C3AED),
+                            duration:  Duration(milliseconds: 1500),
+                          ),
+                          child: Bone.square(size: double.infinity),
+                        ),
                 errorWidget: (context, url, error) => const ColoredBox(
                   color: Color(0xFF1C1F26),
                   child: Icon(Icons.movie_outlined, color: Colors.white38),

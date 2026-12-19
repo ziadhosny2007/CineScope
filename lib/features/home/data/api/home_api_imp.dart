@@ -12,32 +12,37 @@ import 'package:injectable/injectable.dart';
 
 @Injectable(as: HomeApiInterface)
 class HomeApiImp implements HomeApiInterface {
-  @override
-  Future<Result<MoviesDto>> getMoviesTrend() async {
+  Future<Result<T>> _get<T>(
+    String path,
+    T Function(Map<String, dynamic> json) parse, {
+    int? page,
+  }) async {
     try {
-      final url = Uri.parse(
-        '${ApiEndpoints.tmdbBaseUrl}${ApiEndpoints.trendingMovies}?language=en-US',
-      );
+      final url = ApiEndpoints.tmdb(path, {
+        'language': 'en-US',
+        if (page != null) 'page': '$page',
+      });
 
-      final response = await http.get(
-        url,
-        headers: {
-          'Authorization': 'Bearer ${Token.token}',
-          'accept': 'application/json',
-        },
-      );
+      final response = await http
+          .get(
+            url,
+            headers: {
+              'Authorization': 'Bearer ${Token.token}',
+              'accept': 'application/json',
+            },
+          )
+          .timeout(const Duration(seconds: 20));
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
-
-        final movies = MoviesDto.fromJson(json);
-
-        return Success(movies);
+        return Success(parse(json));
       }
 
       return Error('Server Error: ${response.statusCode}');
     } on SocketException {
       return Error('No internet connection');
+    } on HttpException {
+      return Error('Could not reach the server');
     } on FormatException {
       return Error('Invalid server response');
     } catch (e) {
@@ -46,299 +51,42 @@ class HomeApiImp implements HomeApiInterface {
   }
 
   @override
-  Future<Result<TvShowDto>> getTvShowsTrend() async {
-    try {
-      final url = Uri.parse(
-        '${ApiEndpoints.tmdbBaseUrl}${ApiEndpoints.trendingTv}?language=en-US',
-      );
-
-      final response = await http.get(
-        url,
-        headers: {
-          'Authorization': 'Bearer ${Token.token}',
-          'accept': 'application/json',
-        },
-      );
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final json = jsonDecode(response.body) as Map<String, dynamic>;
-
-        final movies = TvShowDto.fromJson(json);
-
-        return Success(movies);
-      }
-
-      return Error('Server Error: ${response.statusCode}');
-    } on SocketException {
-      return Error('No internet connection');
-    } on FormatException {
-      return Error('Invalid server response');
-    } catch (e) {
-      return Error('Error: $e');
-    }
-  }
+  Future<Result<MoviesDto>> getMoviesTrend() =>
+      _get(ApiEndpoints.trendingMovies, MoviesDto.fromJson);
 
   @override
-  Future<Result<MoviesDto>> getNowPlaying({int page = 1}) async {
-    try {
-      final url = Uri.parse(
-        '${ApiEndpoints.tmdbBaseUrl}${ApiEndpoints.nowPlayingMovies}?language=en-US?page=$page',
-      );
-
-      final response = await http.get(
-        url,
-        headers: {
-          'Authorization': 'Bearer ${Token.token}',
-          'accept': 'application/json',
-        },
-      );
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final json = jsonDecode(response.body) as Map<String, dynamic>;
-
-        final movies = MoviesDto.fromJson(json);
-
-        return Success(movies);
-      }
-
-      return Error('Server Error: ${response.statusCode}');
-    } on SocketException {
-      return Error('No internet connection');
-    } on FormatException {
-      return Error('Invalid server response');
-    } catch (e) {
-      return Error('Error: $e');
-    }
-  }
+  Future<Result<TvShowDto>> getTvShowsTrend() =>
+      _get(ApiEndpoints.trendingTv, TvShowDto.fromJson);
 
   @override
-  Future<Result<TvShowDto>> getAiringTodayTv({int page = 1}) async {
-    try {
-      final url = Uri.parse(
-        '${ApiEndpoints.tmdbBaseUrl}${ApiEndpoints.airingTodayTv}?language=en-US?page=$page',
-      );
-
-      final response = await http.get(
-        url,
-        headers: {
-          'Authorization': 'Bearer ${Token.token}',
-          'accept': 'application/json',
-        },
-      );
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final json = jsonDecode(response.body) as Map<String, dynamic>;
-
-        final tvshow = TvShowDto.fromJson(json);
-
-        return Success(tvshow);
-      }
-
-      return Error('Server Error: ${response.statusCode}');
-    } on SocketException {
-      return Error('No internet connection');
-    } on FormatException {
-      return Error('Invalid server response');
-    } catch (e) {
-      return Error('Error: $e');
-    }
-  }
+  Future<Result<MoviesDto>> getNowPlaying({int page = 1}) =>
+      _get(ApiEndpoints.nowPlayingMovies, MoviesDto.fromJson, page: page);
 
   @override
-  Future<Result<MoviesDto>> getPopularMovie({int page = 1}) async {
-    try {
-      final url = Uri.parse(
-        '${ApiEndpoints.tmdbBaseUrl}${ApiEndpoints.popularMovies}?language=en-US?page=$page',
-      );
-
-      final response = await http.get(
-        url,
-        headers: {
-          'Authorization': 'Bearer ${Token.token}',
-          'accept': 'application/json',
-        },
-      );
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final json = jsonDecode(response.body) as Map<String, dynamic>;
-
-        final movie = MoviesDto.fromJson(json);
-
-        return Success(movie);
-      }
-
-      return Error('Server Error: ${response.statusCode}');
-    } on SocketException {
-      return Error('No internet connection');
-    } on FormatException {
-      return Error('Invalid server response');
-    } catch (e) {
-      return Error('Error: $e');
-    }
-  }
+  Future<Result<TvShowDto>> getAiringTodayTv({int page = 1}) =>
+      _get(ApiEndpoints.airingTodayTv, TvShowDto.fromJson, page: page);
 
   @override
-  Future<Result<TvShowDto>> getPopularTv({int page = 1}) async {
-    try {
-      final url = Uri.parse(
-        '${ApiEndpoints.tmdbBaseUrl}${ApiEndpoints.popularTv}?language=en-US?page=$page',
-      );
-
-      final response = await http.get(
-        url,
-        headers: {
-          'Authorization': 'Bearer ${Token.token}',
-          'accept': 'application/json',
-        },
-      );
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final json = jsonDecode(response.body) as Map<String, dynamic>;
-
-        final tvshow = TvShowDto.fromJson(json);
-
-        return Success(tvshow);
-      }
-
-      return Error('Server Error: ${response.statusCode}');
-    } on SocketException {
-      return Error('No internet connection');
-    } on FormatException {
-      return Error('Invalid server response');
-    } catch (e) {
-      return Error('Error: $e');
-    }
-  }
+  Future<Result<MoviesDto>> getPopularMovie({int page = 1}) =>
+      _get(ApiEndpoints.popularMovies, MoviesDto.fromJson, page: page);
 
   @override
-  Future<Result<MoviesDto>> getTopRatedMovie({int page = 1}) async {
-    try {
-      final url = Uri.parse(
-        '${ApiEndpoints.tmdbBaseUrl}${ApiEndpoints.topRatedMovies}?language=en-US?page=$page',
-      );
-
-      final response = await http.get(
-        url,
-        headers: {
-          'Authorization': 'Bearer ${Token.token}',
-          'accept': 'application/json',
-        },
-      );
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final json = jsonDecode(response.body) as Map<String, dynamic>;
-
-        final movie = MoviesDto.fromJson(json);
-
-        return Success(movie);
-      }
-
-      return Error('Server Error: ${response.statusCode}');
-    } on SocketException {
-      return Error('No internet connection');
-    } on FormatException {
-      return Error('Invalid server response');
-    } catch (e) {
-      return Error('Error: $e');
-    }
-  }
+  Future<Result<TvShowDto>> getPopularTv({int page = 1}) =>
+      _get(ApiEndpoints.popularTv, TvShowDto.fromJson, page: page);
 
   @override
-  Future<Result<TvShowDto>> getTopRatedTv({int page = 1}) async {
-    try {
-      final url = Uri.parse(
-        '${ApiEndpoints.tmdbBaseUrl}${ApiEndpoints.topRatedTv}?language=en-US?page=$page',
-      );
-
-      final response = await http.get(
-        url,
-        headers: {
-          'Authorization': 'Bearer ${Token.token}',
-          'accept': 'application/json',
-        },
-      );
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final json = jsonDecode(response.body) as Map<String, dynamic>;
-
-        final tvshow = TvShowDto.fromJson(json);
-
-        return Success(tvshow);
-      }
-
-      return Error('Server Error: ${response.statusCode}');
-    } on SocketException {
-      return Error('No internet connection');
-    } on FormatException {
-      return Error('Invalid server response');
-    } catch (e) {
-      return Error('Error: $e');
-    }
-  }
+  Future<Result<MoviesDto>> getTopRatedMovie({int page = 1}) =>
+      _get(ApiEndpoints.topRatedMovies, MoviesDto.fromJson, page: page);
 
   @override
-  Future<Result<MoviesDto>> getComingSoonMovie({int page = 1}) async {
-    try {
-      final url = Uri.parse(
-        '${ApiEndpoints.tmdbBaseUrl}${ApiEndpoints.upcomingMovies}?language=en-US?page=$page',
-      );
-
-      final response = await http.get(
-        url,
-        headers: {
-          'Authorization': 'Bearer ${Token.token}',
-          'accept': 'application/json',
-        },
-      );
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final json = jsonDecode(response.body) as Map<String, dynamic>;
-
-        final movie = MoviesDto.fromJson(json);
-
-        return Success(movie);
-      }
-
-      return Error('Server Error: ${response.statusCode}');
-    } on SocketException {
-      return Error('No internet connection');
-    } on FormatException {
-      return Error('Invalid server response');
-    } catch (e) {
-      return Error('Error: $e');
-    }
-  }
+  Future<Result<TvShowDto>> getTopRatedTv({int page = 1}) =>
+      _get(ApiEndpoints.topRatedTv, TvShowDto.fromJson, page: page);
 
   @override
-  Future<Result<TvShowDto>> getComingSoonTv({int page = 1}) async {
-    try {
-      final url = Uri.parse(
-        '${ApiEndpoints.tmdbBaseUrl}${ApiEndpoints.onTheAirTv}?language=en-US?page=$page',
-      );
+  Future<Result<MoviesDto>> getComingSoonMovie({int page = 1}) =>
+      _get(ApiEndpoints.upcomingMovies, MoviesDto.fromJson, page: page);
 
-      final response = await http.get(
-        url,
-        headers: {
-          'Authorization': 'Bearer ${Token.token}',
-          'accept': 'application/json',
-        },
-      );
-
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final json = jsonDecode(response.body) as Map<String, dynamic>;
-
-        final tvshow = TvShowDto.fromJson(json);
-
-        return Success(tvshow);
-      }
-
-      return Error('Server Error: ${response.statusCode}');
-    } on SocketException {
-      return Error('No internet connection');
-    } on FormatException {
-      return Error('Invalid server response');
-    } catch (e) {
-      return Error('Error: $e');
-    }
-  }
+  @override
+  Future<Result<TvShowDto>> getComingSoonTv({int page = 1}) =>
+      _get(ApiEndpoints.onTheAirTv, TvShowDto.fromJson, page: page);
 }
