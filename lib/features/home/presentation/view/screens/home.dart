@@ -240,8 +240,7 @@ class _HomeState extends State<Home> {
   }
 
   void _openComingSoonTv() {
-    final cubit = serviceLocator<ComingSoonTvCubit>()
-      ..getComingSoonTv(page: 1);
+    final cubit = serviceLocator<ComingSoonTvCubit>()..getComingSoonTv(page: 1);
 
     void load(int p) => cubit.getComingSoonTv(page: p);
 
@@ -484,7 +483,7 @@ class _HomeState extends State<Home> {
                                 if (state is NowPlayingMovieError) {
                                   return Text(state.error);
                                 }
-                                return ListItemLoading();
+                                return const ListItemLoading();
                               },
                             )
                           else
@@ -514,7 +513,7 @@ class _HomeState extends State<Home> {
                                 if (state is AiringTodayTvError) {
                                   return Text(state.error);
                                 }
-                                return ListItemLoading();
+                                return const ListItemLoading();
                               },
                             ),
                         ],
@@ -580,7 +579,7 @@ class _HomeState extends State<Home> {
                                 if (state is TopRatedMovieError) {
                                   return Text(state.error);
                                 }
-                                return ListItemLoading();
+                                return const ListItemLoading();
                               },
                             )
                           else
@@ -610,7 +609,7 @@ class _HomeState extends State<Home> {
                                 if (state is TopRatedTvError) {
                                   return Text(state.error);
                                 }
-                                return ListItemLoading();
+                                return const ListItemLoading();
                               },
                             ),
                         ],
@@ -676,7 +675,7 @@ class _HomeState extends State<Home> {
                                 if (state is PopularMovieError) {
                                   return Text(state.error);
                                 }
-                                return ListItemLoading();
+                                return const ListItemLoading();
                               },
                             )
                           else
@@ -706,7 +705,7 @@ class _HomeState extends State<Home> {
                                 if (state is PopularTvError) {
                                   return Text(state.error);
                                 }
-                                return ListItemLoading();
+                                return const ListItemLoading();
                               },
                             ),
                         ],
@@ -775,7 +774,7 @@ class _HomeState extends State<Home> {
                                 if (state is ComingSoonMovieError) {
                                   return Text(state.error);
                                 }
-                                return ListItemLoading();
+                                return const ListItemLoading();
                               },
                             )
                           else
@@ -805,7 +804,7 @@ class _HomeState extends State<Home> {
                                 if (state is ComingSoonTvError) {
                                   return Text(state.error);
                                 }
-                                return ListItemLoading();
+                                return const ListItemLoading();
                               },
                             ),
                         ],
@@ -827,17 +826,30 @@ class ListItemLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Skeletonizer.zone(
+    return Skeletonizer(
       enabled: true,
+      effect: const ShimmerEffect(
+        baseColor: Color(0xFF1C1F26),
+        highlightColor: Color(0xFF7C3AED),
+        duration: Duration(milliseconds: 1500),
+      ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Row(
-          spacing: 8.w,
-
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: List.generate(
-            5,
-            (_) => const ItemWidget(imageUrl: "", name: "", rate: 0, date: ""),
+        physics: const NeverScrollableScrollPhysics(),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: 12.h),
+          child: Row(
+            spacing: 8.w,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: List.generate(
+              5,
+              (index) => const ItemWidget(
+                imageUrl: null,
+                rate: 0,
+                name: 'Loading title',
+                date: '2025',
+              ),
+            ),
           ),
         ),
       ),

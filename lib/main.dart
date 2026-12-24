@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:rive/rive.dart';
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await RiveNative.init();
