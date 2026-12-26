@@ -26,6 +26,30 @@ import 'package:cinema_scope/features/auth/domain/use_case/auth_sign_with_google
     as _i568;
 import 'package:cinema_scope/features/auth/presentation/view_model/auth_cubit_cubit.dart'
     as _i926;
+import 'package:cinema_scope/features/details/data/api/details_api_imp.dart'
+    as _i85;
+import 'package:cinema_scope/features/details/data/api/details_api_interface.dart'
+    as _i896;
+import 'package:cinema_scope/features/details/data/repo/details_data_source_imp.dart'
+    as _i987;
+import 'package:cinema_scope/features/details/data/repo/details_repo_imp.dart'
+    as _i956;
+import 'package:cinema_scope/features/details/domain/repo/details_data_source_interface.dart'
+    as _i816;
+import 'package:cinema_scope/features/details/domain/repo/details_repo_interface.dart'
+    as _i878;
+import 'package:cinema_scope/features/details/domain/use_case/get_tv_season_details_use_case.dart'
+    as _i726;
+import 'package:cinema_scope/features/details/domain/use_case/get_tv_show_details_use_case.dart'
+    as _i662;
+import 'package:cinema_scope/features/details/domain/use_case/movie_details_use_case.dart'
+    as _i96;
+import 'package:cinema_scope/features/details/presentation/view_model/movie_details/movie_details_cubit.dart'
+    as _i801;
+import 'package:cinema_scope/features/details/presentation/view_model/tv_details/tv_show_details_cubit.dart'
+    as _i343;
+import 'package:cinema_scope/features/details/presentation/view_model/tv_season_details/tv_season_details_cubit.dart'
+    as _i239;
 import 'package:cinema_scope/features/home/data/api/home_api_imp.dart' as _i158;
 import 'package:cinema_scope/features/home/data/api/home_api_interface.dart'
     as _i391;
@@ -87,8 +111,15 @@ extension GetItInjectableX on _i174.GetIt {
     _i526.EnvironmentFilter? environmentFilter,
   }) {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    gh.factory<_i896.DetailsApiInterface>(() => _i85.DetailsApiImp());
+    gh.factory<_i816.DetailsDataSourceInterface>(
+      () => _i987.DetailsDataSourceImp(gh<_i896.DetailsApiInterface>()),
+    );
     gh.factory<_i391.HomeApiInterface>(() => _i158.HomeApiImp());
     gh.factory<_i166.AuthDataSourceInterface>(() => _i227.AuthDataSourceImp());
+    gh.factory<_i878.DetailsRepoInterface>(
+      () => _i956.DetailsRepoImp(gh<_i816.DetailsDataSourceInterface>()),
+    );
     gh.factory<_i623.AuthRepoInterface>(
       () => _i674.AuthRepoImp(gh<_i166.AuthDataSourceInterface>()),
     );
@@ -111,8 +142,26 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i951.HomeDataSourceInterface>(
       () => _i106.HomeDataSourceImp(gh<_i391.HomeApiInterface>()),
     );
+    gh.factory<_i726.GetTvSeasonDetailsUseCase>(
+      () => _i726.GetTvSeasonDetailsUseCase(gh<_i878.DetailsRepoInterface>()),
+    );
+    gh.factory<_i662.GetTvShowDetailsUseCase>(
+      () => _i662.GetTvShowDetailsUseCase(gh<_i878.DetailsRepoInterface>()),
+    );
+    gh.factory<_i96.MovieDetailsUseCase>(
+      () => _i96.MovieDetailsUseCase(gh<_i878.DetailsRepoInterface>()),
+    );
+    gh.factory<_i343.TvShowDetailsCubit>(
+      () => _i343.TvShowDetailsCubit(gh<_i662.GetTvShowDetailsUseCase>()),
+    );
+    gh.factory<_i801.MovieDetailsCubit>(
+      () => _i801.MovieDetailsCubit(gh<_i96.MovieDetailsUseCase>()),
+    );
     gh.factory<_i415.HomeRepoInterface>(
       () => _i1042.HomeRepoImp(gh<_i951.HomeDataSourceInterface>()),
+    );
+    gh.factory<_i239.TvSeasonDetailsCubit>(
+      () => _i239.TvSeasonDetailsCubit(gh<_i726.GetTvSeasonDetailsUseCase>()),
     );
     gh.factory<_i803.AiringTodayTvUseCase>(
       () => _i803.AiringTodayTvUseCase(gh<_i415.HomeRepoInterface>()),

@@ -1,4 +1,3 @@
-
 import 'package:cinema_scope/features/home/domain/entities/movies_entity.dart';
 import 'package:cinema_scope/features/home/domain/entities/tv_show_entity.dart';
 import 'package:cinema_scope/features/home/presentation/view/widget/item_widget.dart';
@@ -12,12 +11,16 @@ class PosterData {
     required this.rate,
     required this.name,
     required this.date,
+    required this.id,
+    required this.isMovie,
   });
 
   final String? image;
   final double? rate;
   final String? name;
   final String? date;
+  final int? id;
+  final bool? isMovie;
 }
 
 class PosterPage {
@@ -34,36 +37,40 @@ class PosterPage {
 
 extension MoviesPosterPage on MoviesEntity {
   PosterPage toPosterPage() => PosterPage(
-        posters: results
-            .map(
-              (m) => PosterData(
-                image: m.posterPath,
-                rate: m.voteAverage,
-                name: m.title,
-                date: m.releaseDate,
-              ),
-            )
-            .toList(),
-        page: page,
-        totalPages: totalPages,
-      );
+    posters: results
+        .map(
+          (movie) => PosterData(
+            image: movie.posterPath,
+            rate: movie.voteAverage,
+            name: movie.title,
+            date: movie.releaseDate,
+            id: movie.id,
+            isMovie: true,
+          ),
+        )
+        .toList(),
+    page: page,
+    totalPages: totalPages,
+  );
 }
 
 extension TvPosterPage on TvShowEntity {
   PosterPage toPosterPage() => PosterPage(
-        posters: results
-            .map(
-              (t) => PosterData(
-                image: t.posterPath,
-                rate: t.voteAverage,
-                name: t.name,
-                date: t.firstAirDate,
-              ),
-            )
-            .toList(),
-        page: page,
-        totalPages: totalPages,
-      );
+    posters: results
+        .map(
+          (show) => PosterData(
+            image: show.posterPath,
+            rate: show.voteAverage,
+            name: show.name,
+            date: show.firstAirDate,
+            id: show.id,
+            isMovie: false,
+          ),
+        )
+        .toList(),
+    page: page,
+    totalPages: totalPages,
+  );
 }
 
 class PostersGrid extends StatefulWidget {
@@ -89,13 +96,26 @@ class _PostersGridState extends State<PostersGrid> {
   int _total = 1;
 
   @override
+  void initState() {
+    super.initState();
+    _syncPage();
+  }
+
+  @override
   void didUpdateWidget(covariant PostersGrid oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.data != null) {
-      _page = widget.data!.page.clamp(1, 500);
-      _total = widget.data!.totalPages.clamp(1, 500);
+    if (widget.data != oldWidget.data) {
+      _syncPage();
     }
+  }
+
+  void _syncPage() {
+    final data = widget.data;
+    if (data == null) return;
+
+    _page = data.page.clamp(1, 500);
+    _total = data.totalPages.clamp(1, 500);
   }
 
   @override
@@ -133,13 +153,15 @@ class _PostersGridState extends State<PostersGrid> {
         childAspectRatio: 0.62,
       );
 
-  Widget _loading() {
+  Widget _loading(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Skeletonizer(
       enabled: true,
-      effect: const ShimmerEffect(
-        baseColor: Color(0xFF1C1F26),
-        highlightColor: Color(0xFF7C3AED),
-        duration: Duration(milliseconds: 1500),
+      effect: ShimmerEffect(
+        baseColor: theme.hoverColor,
+        highlightColor: theme.highlightColor.withValues(alpha: 0.35),
+        duration: const Duration(milliseconds: 1500),
       ),
       child: GridView.builder(
         shrinkWrap: true,
@@ -147,48 +169,101 @@ class _PostersGridState extends State<PostersGrid> {
         padding: _padding,
         gridDelegate: _delegate,
         itemCount: 6,
-        itemBuilder: (_, __) => const ItemWidget(
+        itemBuilder: (_, _) => const ItemWidget(
           imageUrl: null,
           rate: 0,
           name: 'Loading title',
           date: '2025',
+          id: null,
+          isMovie: null,
         ),
       ),
     );
   }
 
-  Widget _errorWidget(String error) {
-    return SizedBox(
-      height: 300.h,
-      child: Center(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
-          child: Text(
-            error,
-            textAlign: TextAlign.center,
+  Widget _errorWidget(BuildContext context, String error) {
+    final theme = Theme.of(context);
+    final accent = theme.highlightColor;
+
+    return Stack(
+      children: [
+        IgnorePointer(
+          child: Opacity(
+            opacity: 0.35,
+            child: _loading(context),
           ),
         ),
-      ),
+        Positioned(
+          top: 150.h,
+          left: 24.w,
+          right: 24.w,
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: 14.w,
+              vertical: 16.h,
+            ),
+            decoration: BoxDecoration(
+              color: theme.scaffoldBackgroundColor.withValues(alpha: 0.95),
+              borderRadius: BorderRadius.circular(16.r),
+              border: Border.all(
+                color: accent.withValues(alpha: 0.5),
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black38,
+                  blurRadius: 18,
+                  offset: Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.wifi_off_rounded,
+                  color: accent,
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  error,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium,
+                ),
+                SizedBox(height: 4.h),
+                TextButton(
+                  onPressed: () => widget.onPageSelected(_page),
+                  child: Text(
+                    'Retry',
+                    style: TextStyle(color: accent),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
   Widget _postersGrid(PosterPage data) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+    return SliverPadding(
       padding: _padding,
-      gridDelegate: _delegate,
-      itemCount: data.posters.length,
-      itemBuilder: (_, index) {
-        final poster = data.posters[index];
+      sliver: SliverGrid.builder(
+        gridDelegate: _delegate,
+        itemCount: data.posters.length,
+        itemBuilder: (context, index) {
+          final poster = data.posters[index];
 
-        return ItemWidget(
-          imageUrl: poster.image,
-          rate: poster.rate,
-          name: poster.name,
-          date: poster.date,
-        );
-      },
+          return ItemWidget(
+            imageUrl: poster.image,
+            rate: poster.rate,
+            name: poster.name,
+            date: poster.date,
+            id: poster.id,
+            isMovie: poster.isMovie,
+          );
+        },
+      ),
     );
   }
 
@@ -196,21 +271,36 @@ class _PostersGridState extends State<PostersGrid> {
   Widget build(BuildContext context) {
     final data = widget.data;
 
-    return SingleChildScrollView(
+    return CustomScrollView(
       controller: _scroll,
       physics: const BouncingScrollPhysics(),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (widget.error != null)
-            _errorWidget(widget.error!)
-          else if (data == null)
-            _loading()
-          else
-            _postersGrid(data),
+      slivers: [
+        if (widget.error != null)
+          SliverToBoxAdapter(
+            child: _errorWidget(context, widget.error!),
+          )
+        else if (data == null)
+          SliverToBoxAdapter(
+            child: _loading(context),
+          )
+        else if (data.posters.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(top: 100.h),
+              child: Center(
+                child: Text(
+                  'No results found',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+            ),
+          )
+        else
+          _postersGrid(data),
 
-          if (data != null && data.totalPages > 1)
-            Padding(
+        if (data != null && data.totalPages > 1)
+          SliverToBoxAdapter(
+            child: Padding(
               padding: EdgeInsets.only(
                 top: 20.h,
                 bottom: 30.h,
@@ -221,8 +311,8 @@ class _PostersGridState extends State<PostersGrid> {
                 onTap: _select,
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
@@ -263,7 +353,8 @@ class PageBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final highlight = Theme.of(context).highlightColor;
+    final theme = Theme.of(context);
+    final highlight = theme.highlightColor;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -272,12 +363,10 @@ class PageBar extends StatelessWidget {
           'Page $current of $total',
           style: TextStyle(
             fontSize: 11.sp,
-            color: Colors.white54,
+            color: theme.hintColor,
           ),
         ),
-
         SizedBox(height: 8.h),
-
         Wrap(
           alignment: WrapAlignment.center,
           spacing: 6,
@@ -285,15 +374,13 @@ class PageBar extends StatelessWidget {
           children: [
             for (final page in _pages())
               if (page == null)
-                const SizedBox(
-                  width: 24,
-                  height: 40,
+                SizedBox(
+                  width: 24.w,
+                  height: 40.h,
                   child: Center(
                     child: Text(
                       '…',
-                      style: TextStyle(
-                        color: Colors.white38,
-                      ),
+                      style: TextStyle(color: theme.hintColor),
                     ),
                   ),
                 )
@@ -303,28 +390,26 @@ class PageBar extends StatelessWidget {
                   selected: page == current,
                   label: 'Page $page',
                   child: GestureDetector(
-                    onTap: page == current
-                        ? null
-                        : () => onTap(page),
+                    onTap: page == current ? null : () => onTap(page),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
-                      width: 40,
-                      height: 40,
+                      width: 40.w,
+                      height: 40.h,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: page == current
                             ? highlight
-                            : const Color(0xFF1C1F26),
+                            : theme.hoverColor,
                         borderRadius: BorderRadius.circular(12.r),
                         border: Border.all(
                           color: page == current
                               ? highlight
-                              : Colors.white10,
+                              : theme.dividerColor,
                         ),
                         boxShadow: page == current
                             ? [
                                 BoxShadow(
-                                  color: highlight.withValues(alpha: 0.45),
+                                  color: highlight.withValues(alpha: 0.35),
                                   blurRadius: 12,
                                   offset: const Offset(0, 4),
                                 ),
@@ -340,7 +425,7 @@ class PageBar extends StatelessWidget {
                               : FontWeight.w500,
                           color: page == current
                               ? Colors.white
-                              : Colors.white70,
+                              : theme.hintColor,
                         ),
                       ),
                     ),

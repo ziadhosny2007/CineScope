@@ -35,9 +35,9 @@ class _SeeAllState<C extends Cubit<S>, S> extends State<SeeAll<C, S>> {
                   children: [
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_ios,
-                        color: Colors.white,
+                        color: context.theme.hintColor,
                         size: 28,
                       ),
                     ),
