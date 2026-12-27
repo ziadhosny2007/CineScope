@@ -1,5 +1,5 @@
 import 'package:cinema_scope/core/utlis.dart';
-import 'package:cinema_scope/core/validator.dart';
+import 'package:cinema_scope/core/helper/validator.dart';
 import 'package:cinema_scope/core/widget/btn.dart';
 import 'package:cinema_scope/core/widget/dark_btn.dart';
 import 'package:cinema_scope/core/widget/loading_btn.dart';
@@ -295,6 +295,16 @@ class _SignUpState extends State<SignUp> {
                               style: Theme.of(
                                 context,
                               ).textTheme.titleSmall?.copyWith(fontSize: 13),
+                            ),
+                            14.verticalSpace,
+                            TextButton(
+                              onPressed: () {},
+                              child: Text(
+                                "Prototype demo · Review privacy & security",
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.titleSmall?.copyWith(fontSize: 13),
+                              ),
                             ),
                           ],
                         ),

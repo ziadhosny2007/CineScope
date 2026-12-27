@@ -1,6 +1,6 @@
 import 'package:cinema_scope/core/routes/app_router.dart';
 import 'package:cinema_scope/core/utlis.dart';
-import 'package:cinema_scope/core/validator.dart';
+import 'package:cinema_scope/core/helper/validator.dart';
 import 'package:cinema_scope/core/widget/btn.dart';
 import 'package:cinema_scope/core/widget/dark_btn.dart';
 import 'package:cinema_scope/core/widget/loading_btn.dart';

@@ -1,0 +1,12 @@
+import 'package:cinema_scope/core/network/result.dart';
+import 'package:cinema_scope/features/home/domain/entities/movies_entity.dart';
+import 'package:cinema_scope/features/home/domain/repo/home_repo_interface.dart';
+import 'package:injectable/injectable.dart';
+
+@injectable
+class TopRatedMovieUseCase {
+  TopRatedMovieUseCase(this._repo);
+  final HomeRepoInterface _repo;
+  Future<Result<MoviesEntity>> invoke({int page = 1}) async =>
+      await _repo.getTopRatedMovie(page: page);
+}

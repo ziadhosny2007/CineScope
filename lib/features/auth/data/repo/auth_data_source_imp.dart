@@ -1,4 +1,4 @@
-import 'package:cinema_scope/core/fun.dart';
+import 'package:cinema_scope/core/helper/fun.dart';
 import 'package:cinema_scope/core/network/result.dart';
 import 'package:cinema_scope/features/auth/domain/entity/user_entity.dart';
 import 'package:cinema_scope/features/auth/domain/repo/auth_data_source_interface.dart';

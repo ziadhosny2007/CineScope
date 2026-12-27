@@ -2,7 +2,7 @@ import 'package:cinema_scope/core/di/service_locator.dart';
 import 'package:cinema_scope/features/auth/presentation/view/apply_action.dart';
 import 'package:cinema_scope/features/auth/presentation/view/check_inbox.dart';
 import 'package:cinema_scope/features/auth/presentation/view/forgot_password.dart';
-import 'package:cinema_scope/core/screens/home.dart';
+import 'package:cinema_scope/features/home/presentation/view/screens/home.dart';
 import 'package:cinema_scope/features/auth/presentation/view/login.dart';
 import 'package:cinema_scope/core/screens/onboarding.dart';
 import 'package:cinema_scope/features/auth/presentation/view/password_updated.dart';
@@ -11,6 +11,7 @@ import 'package:cinema_scope/features/auth/presentation/view/sign_up.dart';
 import 'package:cinema_scope/core/screens/splash.dart';
 import 'package:cinema_scope/features/auth/presentation/view/verify_email.dart';
 import 'package:cinema_scope/features/auth/presentation/view_model/auth_cubit_cubit.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -39,6 +40,7 @@ class AppRouter {
         },
       ),
       GoRoute(path: splash, builder: (context, state) => const Splash()),
+
       GoRoute(
         path: passwordUpdated,
         builder: (context, state) => const PasswordUpdated(),
