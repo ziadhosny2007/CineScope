@@ -1,11 +1,10 @@
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:cinema_scope/core/Endpoints/api_endpoints.dart';
 import 'package:cinema_scope/core/network/result.dart';
-import 'package:cinema_scope/core/token.dart';
+import 'package:cinema_scope/core/api_key.dart';
 import 'package:cinema_scope/features/details/data/api/details_api_interface.dart';
 import 'package:cinema_scope/features/details/data/model_dto/movie_details_dto.dart';
 import 'package:cinema_scope/features/details/data/model_dto/person_details_dto.dart';
@@ -22,9 +21,7 @@ class DetailsApiImp implements DetailsApiInterface {
     String? appendToResponse,
   }) async {
     try {
-      final queryParameters = <String, String>{
-        'language': 'en-US',
-      };
+      final queryParameters = <String, String>{'language': 'en-US'};
 
       if (appendToResponse != null) {
         queryParameters['append_to_response'] = appendToResponse;
@@ -36,7 +33,7 @@ class DetailsApiImp implements DetailsApiInterface {
           .get(
             url,
             headers: {
-              'Authorization': 'Bearer ${Token.token}',
+              'Authorization': 'Bearer ${ApiKey.apiKey}',
               'accept': 'application/json',
             },
           )

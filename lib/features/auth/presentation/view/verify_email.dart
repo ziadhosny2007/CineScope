@@ -42,7 +42,7 @@ class _VerifyEmailState extends State<VerifyEmail> {
 
         if (!mounted) return;
 
-        context.go(AppRouter.home);
+        context.go(AppRouter.appSection);
       }
     } catch (e) {
       debugPrint('Verification check failed: $e');
@@ -170,18 +170,19 @@ class _VerifyEmailState extends State<VerifyEmail> {
                     title: "Open email",
                     onPressed: () async {
                       try {
-                      const intent = AndroidIntent(
-                        action: 'android.intent.action.MAIN',
-                        category: 'android.intent.category.APP_EMAIL',
-                        flags: [Flag.FLAG_ACTIVITY_NEW_TASK],
-                      );
-                      await intent.launch();
-                    } catch (_) {
-                      if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('No email app found')),
-                      );
-                    }}
+                        const intent = AndroidIntent(
+                          action: 'android.intent.action.MAIN',
+                          category: 'android.intent.category.APP_EMAIL',
+                          flags: [Flag.FLAG_ACTIVITY_NEW_TASK],
+                        );
+                        await intent.launch();
+                      } catch (_) {
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('No email app found')),
+                        );
+                      }
+                    },
                   ),
                   5.verticalSpace,
 

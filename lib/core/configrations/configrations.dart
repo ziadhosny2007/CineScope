@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class ImageConfig {
   static String base = 'https://image.tmdb.org/t/p/'; // احتياطي
 
-  static Future<void> load(String token) async {
+  static Future<void> load(String apiKey) async {
     final prefs = await SharedPreferences.getInstance();
     final cached = prefs.getString('tmdb_config');
     final at = prefs.getInt('tmdb_config_at') ?? 0;
@@ -17,7 +17,7 @@ class ImageConfig {
       try {
         final r = await http.get(
           Uri.parse('https://api.themoviedb.org/3/configuration'),
-          headers: {'Authorization': 'Bearer $token'},
+          headers: {'Authorization': 'Bearer $apiKey'},
         );
         if (r.statusCode == 200) {
           base = jsonDecode(r.body)['images']['secure_base_url'];

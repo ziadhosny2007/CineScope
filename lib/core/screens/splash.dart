@@ -30,7 +30,7 @@ if (user == null) {
 } else if (!user.emailVerified) {
   context.go(AppRouter.verifyEmail);
 } else {
-  context.go(AppRouter.home);
+  context.go(AppRouter.appSection);
 }
       } else {
         context.go(AppRouter.onboarding);

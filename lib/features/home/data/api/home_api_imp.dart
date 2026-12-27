@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:cinema_scope/core/Endpoints/api_endpoints.dart';
 import 'package:cinema_scope/core/network/result.dart';
-import 'package:cinema_scope/core/token.dart';
+import 'package:cinema_scope/core/api_key.dart';
 import 'package:cinema_scope/features/home/data/api/home_api_interface.dart';
 import 'package:cinema_scope/features/home/data/models/movies_dto.dart';
 import 'package:cinema_scope/features/home/data/models/tv_show_dto.dart';
@@ -27,7 +27,7 @@ class HomeApiImp implements HomeApiInterface {
           .get(
             url,
             headers: {
-              'Authorization': 'Bearer ${Token.token}',
+              'Authorization': 'Bearer ${ApiKey.apiKey}',
               'accept': 'application/json',
             },
           )
