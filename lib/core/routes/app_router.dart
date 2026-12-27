@@ -1,4 +1,5 @@
 import 'package:cinema_scope/core/di/service_locator.dart';
+import 'package:cinema_scope/features/app/view/app_section.dart';
 import 'package:cinema_scope/features/auth/presentation/view/apply_action.dart';
 import 'package:cinema_scope/features/auth/presentation/view/check_inbox.dart';
 import 'package:cinema_scope/features/auth/presentation/view/forgot_password.dart';
@@ -31,6 +32,7 @@ class AppRouter {
   static String passwordUpdated = "/password-update";
   static String details = "/details";
   static String personDetails = "/person-details";
+  static String appSection = "/app-section";
 
   static final GoRouter router = GoRouter(
     initialLocation: splash,
@@ -101,6 +103,7 @@ class AppRouter {
       ),
       GoRoute(path: verifyEmail, builder: (context, state) => VerifyEmail()),
       GoRoute(path: home, builder: (context, state) => const Home()),
+      GoRoute(path: appSection, builder: (context, state) => const AppSection()),
       GoRoute(
         path: login,
         builder: (context, state) => BlocProvider(

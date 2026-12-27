@@ -417,7 +417,9 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
     return Scaffold(
       backgroundColor: _bg,
       body: CustomScrollView(
-        physics: const ClampingScrollPhysics(),
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
         cacheExtent: 350.h,
         slivers: [
           _personAppBar(),
@@ -446,7 +448,7 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
     return SliverAppBar(
       stretch: true,
       pinned: true,
-      expandedHeight: 280.h,
+      expandedHeight: 320.h,
       backgroundColor: _bg,
       surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
@@ -463,7 +465,10 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
       ),
 
       flexibleSpace: FlexibleSpaceBar(
-        stretchModes: const [StretchMode.zoomBackground],
+        stretchModes: const [
+          StretchMode.zoomBackground,
+          StretchMode.blurBackground,
+        ],
         background: Stack(
           fit: StackFit.expand,
           children: [

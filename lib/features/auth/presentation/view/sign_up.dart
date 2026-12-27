@@ -109,7 +109,7 @@ class _SignUpState extends State<SignUp> {
       TextInput.finishAutofillContext();
 
       context.go(
-        state.user.emailVerified ? AppRouter.home : AppRouter.verifyEmail,
+        state.user.emailVerified ? AppRouter.appSection : AppRouter.verifyEmail,
       );
     } else if (state is AuthFailure) {
       TextInput.finishAutofillContext(shouldSave: false);

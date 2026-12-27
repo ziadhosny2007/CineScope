@@ -92,7 +92,7 @@ class _LoginState extends State<Login> {
       await Future.delayed(const Duration(milliseconds: 1500));
       if (!context.mounted) return;
       context.go(
-        state.user.emailVerified ? AppRouter.home : AppRouter.verifyEmail,
+        state.user.emailVerified ? AppRouter.appSection : AppRouter.verifyEmail,
       );
     } else if (state is AuthFailure) {
       trigFail?.fire();

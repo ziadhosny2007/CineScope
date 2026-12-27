@@ -30,7 +30,7 @@ class _ApplyActionState extends State<ApplyAction> {
           FirebaseAuth.instance.currentUser?.emailVerified ?? false;
 
       if (verified) {
-        context.go(AppRouter.home);
+        context.go(AppRouter.appSection);
       } else {
         // التفعيل تم لكن مفيش مستخدم مسجل دخول على الجهاز
         Utlis.showMessage('Email verified. Please log in.', context);

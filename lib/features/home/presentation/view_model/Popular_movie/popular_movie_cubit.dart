@@ -4,7 +4,6 @@ import 'package:cinema_scope/features/home/domain/entities/movies_entity.dart';
 import 'package:cinema_scope/features/home/domain/use_case/popular_movie_use_case.dart';
 import 'package:injectable/injectable.dart';
 import 'package:meta/meta.dart';
-
 part 'popular_movie_state.dart';
 @injectable
 class PopularMovieCubit extends Cubit<PopularMovieState> {

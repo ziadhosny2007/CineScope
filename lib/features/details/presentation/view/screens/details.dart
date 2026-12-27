@@ -153,7 +153,9 @@ class _DetailsState extends State<Details> {
     return Scaffold(
       backgroundColor: _bg,
       body: CustomScrollView(
-        physics: const ClampingScrollPhysics(),
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
         slivers: [
           _appBar(movie),
           SliverPadding(
@@ -179,7 +181,9 @@ class _DetailsState extends State<Details> {
     return Scaffold(
       backgroundColor: _bg,
       body: CustomScrollView(
-        physics: const ClampingScrollPhysics(),
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
         slivers: [
           _tvAppBar(show),
           SliverPadding(
@@ -337,11 +341,12 @@ class _DetailsState extends State<Details> {
     return SliverAppBar(
       stretch: true,
       pinned: true,
-      expandedHeight: 270.h,
+      expandedHeight: 320.h,
       backgroundColor: _bg,
       surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
       leadingWidth: 68.w,
+
       leading: Padding(
         padding: EdgeInsets.only(left: 24.w),
         child: Center(
@@ -369,6 +374,11 @@ class _DetailsState extends State<Details> {
       ],
       flexibleSpace: FlexibleSpaceBar(
         stretchModes: const [StretchMode.zoomBackground],
+        title: Text(
+          movie.tagline.isNotEmpty ? movie.tagline : 'FEATURED FILM',
+          style: _t(11, weight: FontWeight.w700),
+        ),
+        titlePadding: EdgeInsets.only(left: 24.w, bottom: 16.h),
         background: Stack(
           fit: StackFit.expand,
           children: [
@@ -385,14 +395,6 @@ class _DetailsState extends State<Details> {
                   ],
                   stops: const [0, 0.55, 1],
                 ),
-              ),
-            ),
-            Positioned(
-              left: 24.w,
-              bottom: 16.h,
-              child: Text(
-                movie.tagline.isNotEmpty ? movie.tagline : 'FEATURED FILM',
-                style: _t(11, weight: FontWeight.w700),
               ),
             ),
           ],
