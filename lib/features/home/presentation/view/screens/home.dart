@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:cinema_scope/core/helper/context_extension.dart';
 import 'package:cinema_scope/core/di/service_locator.dart';
 import 'package:cinema_scope/core/routes/app_router.dart';
+import 'package:cinema_scope/features/details/presentation/view_model/movie_details/movie_details_cubit.dart';
 import 'package:cinema_scope/features/home/presentation/view/screens/see_all.dart';
 import 'package:cinema_scope/features/home/presentation/view/widget/item_widget.dart';
 import 'package:cinema_scope/features/home/presentation/view/widget/movie_slider_widget.dart';
@@ -34,15 +36,23 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   final name = FirebaseAuth.instance.currentUser?.displayName;
+
   late final StreamSubscription<User?> _authSub;
-  int _selectedIndex = 0; // 0 = Movies, 1 = TV Shows
+
+  int _selectedIndex = 0;
+
+  double get _listHeight => 240.h;
 
   @override
   void initState() {
     super.initState();
+
     _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
       if (!mounted) return;
-      if (user == null) context.go(AppRouter.login);
+
+      if (user == null) {
+        context.go(AppRouter.login);
+      }
     });
   }
 
@@ -51,6 +61,10 @@ class _HomeState extends State<Home> {
     _authSub.cancel();
     super.dispose();
   }
+
+  // --------------------------------------------------
+  // SEE ALL NAVIGATION
+  // --------------------------------------------------
 
   void _openNowPlayingMovies() {
     final cubit = serviceLocator<NowPlayingMovieCubit>()
@@ -240,8 +254,7 @@ class _HomeState extends State<Home> {
   }
 
   void _openComingSoonTv() {
-    final cubit = serviceLocator<ComingSoonTvCubit>()
-      ..getComingSoonTv(page: 1);
+    final cubit = serviceLocator<ComingSoonTvCubit>()..getComingSoonTv(page: 1);
 
     void load(int p) => cubit.getComingSoonTv(page: p);
 
@@ -266,78 +279,106 @@ class _HomeState extends State<Home> {
     );
   }
 
+  // --------------------------------------------------
+  // BUILD
+  // --------------------------------------------------
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
+        BlocProvider(create: (_) => serviceLocator<MovieDetailsCubit>()),
+
         BlocProvider(
           create: (_) => serviceLocator<MoviesTrendCubit>()..getMoviesTrend(),
         ),
-        // الـ TV مش بنحمله غير لما المستخدم يدوس عليه
+
         BlocProvider(create: (_) => serviceLocator<TvShowTrendCubit>()),
+
         BlocProvider(
           create: (_) =>
               serviceLocator<NowPlayingMovieCubit>()
                 ..getNowPlayingMovies(page: 1),
         ),
+
         BlocProvider(create: (_) => serviceLocator<AiringTodayTvCubit>()),
+
         BlocProvider(
           create: (_) =>
               serviceLocator<PopularMovieCubit>()..getPopularMovies(page: 1),
         ),
+
         BlocProvider(create: (_) => serviceLocator<PopularTvCubit>()),
+
         BlocProvider(
           create: (_) =>
               serviceLocator<TopRatedMovieCubit>()..getTopRatedMovie(page: 1),
         ),
+
         BlocProvider(create: (_) => serviceLocator<TopRatedTvCubit>()),
+
         BlocProvider(
           create: (_) =>
               serviceLocator<ComingSoonMovieCubit>()
                 ..getComingSoonMovie(page: 1),
         ),
+
         BlocProvider(create: (_) => serviceLocator<ComingSoonTvCubit>()),
       ],
-      child: Scaffold(
-        body: SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 10.h),
-              child: Column(
-                crossAxisAlignment: .start,
-                children: [
-                  Row(
-                    mainAxisAlignment: .spaceBetween,
+
+      // IMPORTANT:
+      // This Builder gives us a context below MultiBlocProvider.
+      child: Builder(
+        builder: (providerContext) {
+          return Scaffold(
+            body: SafeArea(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 24.w,
+                    vertical: 10.h,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Column(
-                        crossAxisAlignment: .start,
+                      // HEADER
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            "Welcome ${name ?? ""}",
-                            style: context.theme.textTheme.titleSmall,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Welcome ${name ?? ""}",
+                                style:
+                                    providerContext.theme.textTheme.titleSmall,
+                              ),
+                              5.verticalSpace,
+                              Text(
+                                "What’s your scene?",
+                                style: providerContext
+                                    .theme
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(fontSize: 25),
+                              ),
+                            ],
                           ),
-                          5.verticalSpace,
-                          Text(
-                            "What’s your scene?",
-                            style: context.theme.textTheme.titleMedium
-                                ?.copyWith(fontSize: 25),
+                          ClipOval(
+                            child: Image.asset(
+                              "assets/images/o3.jpg",
+                              width: 44,
+                              height: 44,
+                              fit: BoxFit.cover,
+                            ),
                           ),
                         ],
                       ),
-                      ClipOval(
-                        child: Image.asset(
-                          "assets/images/o3.jpg",
-                          width: 44,
-                          height: 44,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ],
-                  ),
-                  8.verticalSpace,
-                  Builder(
-                    builder: (context) {
-                      return FlutterToggle(
+
+                      8.verticalSpace,
+
+                      // MOVIES / TV TOGGLE
+                      FlutterToggle(
                         initialLabelIndex: _selectedIndex,
                         totalSwitches: 2,
                         labels: const ['Movies', 'TV Shows'],
@@ -368,451 +409,717 @@ class _HomeState extends State<Home> {
                         trackBorderColor: Colors.white70,
                         onToggle: (i) {
                           if (i == null) return;
+
                           setState(() => _selectedIndex = i);
 
-                          // أول مرة بس نجيب الـ TV، بعد كده الداتا موجودة
                           if (i == 1) {
-                            final tvTrendCubit = context
+                            // All reads now use providerContext.
+                            final tvTrendCubit = providerContext
                                 .read<TvShowTrendCubit>();
+
                             if (tvTrendCubit.state is TvShowTrendInitial) {
                               tvTrendCubit.getTvShowTrend();
                             }
-                            final airingTodayTv = context
+
+                            final airingTodayTv = providerContext
                                 .read<AiringTodayTvCubit>();
+
                             if (airingTodayTv.state is AiringTodayTvInitial) {
                               airingTodayTv.getAiringTodayTv();
                             }
-                            final popularTv = context.read<PopularTvCubit>();
+
+                            final popularTv = providerContext
+                                .read<PopularTvCubit>();
+
                             if (popularTv.state is PopularTvInitial) {
                               popularTv.getPopularTv();
                             }
-                            final topRatedTv = context.read<TopRatedTvCubit>();
+
+                            final topRatedTv = providerContext
+                                .read<TopRatedTvCubit>();
+
                             if (topRatedTv.state is TopRatedTvInitial) {
                               topRatedTv.getTopRatedTv();
                             }
-                            final comingSoonTv = context
+
+                            final comingSoonTv = providerContext
                                 .read<ComingSoonTvCubit>();
+
                             if (comingSoonTv.state is ComingSoonTvInitial) {
                               comingSoonTv.getComingSoonTv();
                             }
                           }
                         },
-                      );
-                    },
-                  ),
-                  15.verticalSpace,
-                  if (_selectedIndex == 0)
-                    BlocBuilder<MoviesTrendCubit, MoviesTrendState>(
-                      builder: (context, state) => switch (state) {
-                        MoviesTrendSuccess() => MovieSliderWidget(
-                          items: state.data,
+                      ),
+
+                      15.verticalSpace,
+
+                      // TRENDING SLIDER
+                      if (_selectedIndex == 0)
+                        BlocBuilder<MoviesTrendCubit, MoviesTrendState>(
+                          builder: (context, state) => switch (state) {
+                            MoviesTrendSuccess() => MovieSliderWidget(
+                              items: state.data,
+                            ),
+                            MoviesTrendError() => _SliderError(
+                              error: state.error,
+                              onRetry: () => context
+                                  .read<MoviesTrendCubit>()
+                                  .getMoviesTrend(),
+                            ),
+                            _ => const _SliderSkeleton(),
+                          },
+                        )
+                      else
+                        BlocBuilder<TvShowTrendCubit, TvShowTrendState>(
+                          builder: (context, state) => switch (state) {
+                            TvShowTrendSuccess() => TvSliderWidget(
+                              items: state.data,
+                            ),
+                            TvShowTrendError() => _SliderError(
+                              error: state.error,
+                              onRetry: () => context
+                                  .read<TvShowTrendCubit>()
+                                  .getTvShowTrend(),
+                            ),
+                            _ => const _SliderSkeleton(),
+                          },
                         ),
-                        MoviesTrendError() => Text(state.error),
-                        _ => const _SliderSkeleton(),
-                      },
-                    )
-                  else
-                    BlocBuilder<TvShowTrendCubit, TvShowTrendState>(
-                      builder: (context, state) => switch (state) {
-                        TvShowTrendSuccess() => TvSliderWidget(
-                          items: state.data,
-                        ),
-                        TvShowTrendError() => Text(state.error),
-                        _ => const _SliderSkeleton(),
-                      },
-                    ),
-                  10.verticalSpace,
 
-                  Builder(
-                    builder: (context) {
-                      return Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: .spaceBetween,
-                            children: [
-                              Text(
-                                "Tonight’s picks",
-                                style: context.theme.textTheme.titleMedium,
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  if (_selectedIndex == 0) {
-                                    _openNowPlayingMovies();
-                                  } else {
-                                    _openAiringTodayTv();
-                                  }
-                                },
-                                child: Text(
-                                  "See all",
-                                  style: context.theme.textTheme.titleSmall
-                                      ?.copyWith(
-                                        color: context.theme.highlightColor,
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          10.verticalSpace,
-                          if (_selectedIndex == 0)
-                            BlocBuilder<
-                              NowPlayingMovieCubit,
-                              NowPlayingMovieState
-                            >(
-                              builder: (context, state) {
-                                if (state is NowPlayingMovieSuccess) {
-                                  final movies = state.data.results;
+                      10.verticalSpace,
 
-                                  return SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        for (final movie in movies)
-                                          ItemWidget(
-                                            imageUrl: movie.backdropPath,
-                                            name: movie.title,
-                                            rate: movie.voteAverage,
-                                            date: movie.releaseDate,
-                                          ),
-                                      ],
-                                    ),
-                                  );
-                                }
-                                if (state is NowPlayingMovieError) {
-                                  return Text(state.error);
-                                }
-                                return ListItemLoading();
-                              },
-                            )
-                          else
-                            BlocBuilder<AiringTodayTvCubit, AiringTodayTvState>(
-                              builder: (context, state) {
-                                if (state is AiringTodayTvSuccess) {
-                                  final movies = state.data.results;
+                      _buildTonightPicks(providerContext),
 
-                                  return SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        for (final movie in movies)
-                                          ItemWidget(
-                                            imageUrl: movie.backdropPath,
-                                            name: movie.name,
-                                            rate: movie.voteAverage,
-                                            date: movie.firstAirDate,
-                                          ),
-                                      ],
-                                    ),
-                                  );
-                                }
-                                if (state is AiringTodayTvError) {
-                                  return Text(state.error);
-                                }
-                                return ListItemLoading();
-                              },
-                            ),
-                        ],
+                      10.verticalSpace,
+
+                      _buildTopRated(providerContext),
+
+                      10.verticalSpace,
+
+                      _buildPopular(providerContext),
+
+                      10.verticalSpace,
+
+                      _buildComingSoon(providerContext),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // --------------------------------------------------
+  // TONIGHT'S PICKS
+  // --------------------------------------------------
+
+  Widget _buildTonightPicks(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text("Tonight’s picks", style: context.theme.textTheme.titleMedium),
+            TextButton(
+              onPressed: () {
+                if (_selectedIndex == 0) {
+                  _openNowPlayingMovies();
+                } else {
+                  _openAiringTodayTv();
+                }
+              },
+              child: Text(
+                "See all",
+                style: context.theme.textTheme.titleSmall?.copyWith(
+                  color: context.theme.highlightColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        10.verticalSpace,
+
+        if (_selectedIndex == 0)
+          BlocBuilder<NowPlayingMovieCubit, NowPlayingMovieState>(
+            builder: (context, state) {
+              if (state is NowPlayingMovieSuccess) {
+                final movies = state.data.results;
+
+                return SizedBox(
+                  height: _listHeight,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: movies.length,
+                    separatorBuilder: (_, _) => SizedBox(width: 8.w),
+                    itemBuilder: (context, index) {
+                      final movie = movies[index];
+
+                      return ItemWidget(
+                        imageUrl: movie.backdropPath,
+                        name: movie.title,
+                        rate: movie.voteAverage,
+                        date: movie.releaseDate,
+                        id: movie.id,
+                        isMovie: true,
                       );
                     },
                   ),
-                  10.verticalSpace,
-                  Builder(
-                    builder: (context) {
-                      return Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: .spaceBetween,
-                            children: [
-                              Text(
-                                "Top Rated",
-                                style: context.theme.textTheme.titleMedium,
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  if (_selectedIndex == 0) {
-                                    _openTopRatedMovies();
-                                  } else {
-                                    _openTopRatedTv();
-                                  }
-                                },
-                                child: Text(
-                                  "See all",
-                                  style: context.theme.textTheme.titleSmall
-                                      ?.copyWith(
-                                        color: context.theme.highlightColor,
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          10.verticalSpace,
-                          if (_selectedIndex == 0)
-                            BlocBuilder<TopRatedMovieCubit, TopRatedMovieState>(
-                              builder: (context, state) {
-                                if (state is TopRatedMovieSuccess) {
-                                  final movies = state.data.results;
+                );
+              }
 
-                                  return SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        for (final movie in movies)
-                                          ItemWidget(
-                                            imageUrl: movie.backdropPath,
-                                            name: movie.title,
-                                            rate: movie.voteAverage,
-                                            date: movie.releaseDate,
-                                          ),
-                                      ],
-                                    ),
-                                  );
-                                }
-                                if (state is TopRatedMovieError) {
-                                  return Text(state.error);
-                                }
-                                return ListItemLoading();
-                              },
-                            )
-                          else
-                            BlocBuilder<TopRatedTvCubit, TopRatedTvState>(
-                              builder: (context, state) {
-                                if (state is TopRatedTvSuccess) {
-                                  final movies = state.data.results;
+              if (state is NowPlayingMovieError) {
+                return ListItemError(
+                  error: state.error,
+                  onRetry: () => context
+                      .read<NowPlayingMovieCubit>()
+                      .getNowPlayingMovies(page: 1),
+                );
+              }
 
-                                  return SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        for (final movie in movies)
-                                          ItemWidget(
-                                            imageUrl: movie.backdropPath,
-                                            name: movie.name,
-                                            rate: movie.voteAverage,
-                                            date: movie.firstAirDate,
-                                          ),
-                                      ],
-                                    ),
-                                  );
-                                }
-                                if (state is TopRatedTvError) {
-                                  return Text(state.error);
-                                }
-                                return ListItemLoading();
-                              },
-                            ),
-                        ],
+              return const ListItemLoading();
+            },
+          )
+        else
+          BlocBuilder<AiringTodayTvCubit, AiringTodayTvState>(
+            builder: (context, state) {
+              if (state is AiringTodayTvSuccess) {
+                final shows = state.data.results;
+
+                return SizedBox(
+                  height: _listHeight,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: shows.length,
+                    separatorBuilder: (_, _) => SizedBox(width: 8.w),
+                    itemBuilder: (context, index) {
+                      final show = shows[index];
+
+                      return ItemWidget(
+                        imageUrl: show.backdropPath,
+                        name: show.name,
+                        rate: show.voteAverage,
+                        date: show.firstAirDate,
+                        id: show.id,
+                        isMovie: false,
                       );
                     },
                   ),
-                  10.verticalSpace,
-                  Builder(
-                    builder: (context) {
-                      return Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: .spaceBetween,
-                            children: [
-                              Text(
-                                "Popular now",
-                                style: context.theme.textTheme.titleMedium,
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  if (_selectedIndex == 0) {
-                                    _openPopularMovies();
-                                  } else {
-                                    _openPopularTv();
-                                  }
-                                },
-                                child: Text(
-                                  "See all",
-                                  style: context.theme.textTheme.titleSmall
-                                      ?.copyWith(
-                                        color: context.theme.highlightColor,
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          10.verticalSpace,
-                          if (_selectedIndex == 0)
-                            BlocBuilder<PopularMovieCubit, PopularMovieState>(
-                              builder: (context, state) {
-                                if (state is PopularMovieSuccess) {
-                                  final movies = state.data.results;
+                );
+              }
 
-                                  return SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        for (final movie in movies)
-                                          ItemWidget(
-                                            imageUrl: movie.backdropPath,
-                                            name: movie.title,
-                                            rate: movie.voteAverage,
-                                            date: movie.releaseDate,
-                                          ),
-                                      ],
-                                    ),
-                                  );
-                                }
-                                if (state is PopularMovieError) {
-                                  return Text(state.error);
-                                }
-                                return ListItemLoading();
-                              },
-                            )
-                          else
-                            BlocBuilder<PopularTvCubit, PopularTvState>(
-                              builder: (context, state) {
-                                if (state is PopularTvSuccess) {
-                                  final movies = state.data.results;
+              if (state is AiringTodayTvError) {
+                return ListItemError(
+                  error: state.error,
+                  onRetry: () =>
+                      context.read<AiringTodayTvCubit>().getAiringTodayTv(),
+                );
+              }
 
-                                  return SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        for (final movie in movies)
-                                          ItemWidget(
-                                            imageUrl: movie.backdropPath,
-                                            name: movie.name,
-                                            rate: movie.voteAverage,
-                                            date: movie.firstAirDate,
-                                          ),
-                                      ],
-                                    ),
-                                  );
-                                }
-                                if (state is PopularTvError) {
-                                  return Text(state.error);
-                                }
-                                return ListItemLoading();
-                              },
-                            ),
-                        ],
+              return const ListItemLoading();
+            },
+          ),
+      ],
+    );
+  }
+
+  // --------------------------------------------------
+  // TOP RATED
+  // --------------------------------------------------
+
+  Widget _buildTopRated(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text("Top Rated", style: context.theme.textTheme.titleMedium),
+            TextButton(
+              onPressed: () {
+                if (_selectedIndex == 0) {
+                  _openTopRatedMovies();
+                } else {
+                  _openTopRatedTv();
+                }
+              },
+              child: Text(
+                "See all",
+                style: context.theme.textTheme.titleSmall?.copyWith(
+                  color: context.theme.highlightColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        10.verticalSpace,
+
+        if (_selectedIndex == 0)
+          BlocBuilder<TopRatedMovieCubit, TopRatedMovieState>(
+            builder: (context, state) {
+              if (state is TopRatedMovieSuccess) {
+                final movies = state.data.results;
+
+                return SizedBox(
+                  height: _listHeight,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: movies.length,
+                    separatorBuilder: (_, _) => SizedBox(width: 8.w),
+                    itemBuilder: (context, index) {
+                      final movie = movies[index];
+
+                      return ItemWidget(
+                        imageUrl: movie.backdropPath,
+                        name: movie.title,
+                        rate: movie.voteAverage,
+                        date: movie.releaseDate,
+                        id: movie.id,
+                        isMovie: true,
                       );
                     },
                   ),
-                  10.verticalSpace,
-                  Builder(
-                    builder: (context) {
-                      return Column(
-                        crossAxisAlignment: .start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: .spaceBetween,
-                            children: [
-                              Text(
-                                "Coming soon / On the air",
-                                style: context.theme.textTheme.titleMedium,
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  if (_selectedIndex == 0) {
-                                    _openComingSoonMovies();
-                                  } else {
-                                    _openComingSoonTv();
-                                  }
-                                },
-                                child: Text(
-                                  "See all",
-                                  style: context.theme.textTheme.titleSmall
-                                      ?.copyWith(
-                                        color: context.theme.highlightColor,
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          10.verticalSpace,
-                          if (_selectedIndex == 0)
-                            BlocBuilder<
-                              ComingSoonMovieCubit,
-                              ComingSoonMovieState
-                            >(
-                              builder: (context, state) {
-                                if (state is ComingSoonMovieSuccess) {
-                                  final movies = state.data.results;
+                );
+              }
 
-                                  return SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        for (final movie in movies)
-                                          ItemWidget(
-                                            imageUrl: movie.backdropPath,
-                                            name: movie.title,
-                                            rate: movie.voteAverage,
-                                            date: movie.releaseDate,
-                                          ),
-                                      ],
-                                    ),
-                                  );
-                                }
-                                if (state is ComingSoonMovieError) {
-                                  return Text(state.error);
-                                }
-                                return ListItemLoading();
-                              },
-                            )
-                          else
-                            BlocBuilder<ComingSoonTvCubit, ComingSoonTvState>(
-                              builder: (context, state) {
-                                if (state is ComingSoonTvSuccess) {
-                                  final movies = state.data.results;
+              if (state is TopRatedMovieError) {
+                return ListItemError(
+                  error: state.error,
+                  onRetry: () => context
+                      .read<TopRatedMovieCubit>()
+                      .getTopRatedMovie(page: 1),
+                );
+              }
 
-                                  return SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      spacing: 8.w,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        for (final movie in movies)
-                                          ItemWidget(
-                                            imageUrl: movie.backdropPath,
-                                            name: movie.name,
-                                            rate: movie.voteAverage,
-                                            date: movie.firstAirDate,
-                                          ),
-                                      ],
-                                    ),
-                                  );
-                                }
-                                if (state is ComingSoonTvError) {
-                                  return Text(state.error);
-                                }
-                                return ListItemLoading();
-                              },
-                            ),
-                        ],
+              return const ListItemLoading();
+            },
+          )
+        else
+          BlocBuilder<TopRatedTvCubit, TopRatedTvState>(
+            builder: (context, state) {
+              if (state is TopRatedTvSuccess) {
+                final shows = state.data.results;
+
+                return SizedBox(
+                  height: _listHeight,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: shows.length,
+                    separatorBuilder: (_, _) => SizedBox(width: 8.w),
+                    itemBuilder: (context, index) {
+                      final show = shows[index];
+
+                      return ItemWidget(
+                        imageUrl: show.backdropPath,
+                        name: show.name,
+                        rate: show.voteAverage,
+                        date: show.firstAirDate,
+                        id: show.id,
+                        isMovie: false,
                       );
                     },
                   ),
-                ],
+                );
+              }
+
+              if (state is TopRatedTvError) {
+                return ListItemError(
+                  error: state.error,
+                  onRetry: () =>
+                      context.read<TopRatedTvCubit>().getTopRatedTv(),
+                );
+              }
+
+              return const ListItemLoading();
+            },
+          ),
+      ],
+    );
+  }
+
+  // --------------------------------------------------
+  // POPULAR
+  // --------------------------------------------------
+
+  Widget _buildPopular(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text("Popular now", style: context.theme.textTheme.titleMedium),
+            TextButton(
+              onPressed: () {
+                if (_selectedIndex == 0) {
+                  _openPopularMovies();
+                } else {
+                  _openPopularTv();
+                }
+              },
+              child: Text(
+                "See all",
+                style: context.theme.textTheme.titleSmall?.copyWith(
+                  color: context.theme.highlightColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        10.verticalSpace,
+
+        if (_selectedIndex == 0)
+          BlocBuilder<PopularMovieCubit, PopularMovieState>(
+            builder: (context, state) {
+              if (state is PopularMovieSuccess) {
+                final movies = state.data.results;
+
+                return SizedBox(
+                  height: _listHeight,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: movies.length,
+                    separatorBuilder: (_, _) => SizedBox(width: 8.w),
+                    itemBuilder: (context, index) {
+                      final movie = movies[index];
+
+                      return ItemWidget(
+                        imageUrl: movie.backdropPath,
+                        name: movie.title,
+                        rate: movie.voteAverage,
+                        date: movie.releaseDate,
+                        id: movie.id,
+                        isMovie: true,
+                      );
+                    },
+                  ),
+                );
+              }
+
+              if (state is PopularMovieError) {
+                return ListItemError(
+                  error: state.error,
+                  onRetry: () => context
+                      .read<PopularMovieCubit>()
+                      .getPopularMovies(page: 1),
+                );
+              }
+
+              return const ListItemLoading();
+            },
+          )
+        else
+          BlocBuilder<PopularTvCubit, PopularTvState>(
+            builder: (context, state) {
+              if (state is PopularTvSuccess) {
+                final shows = state.data.results;
+
+                return SizedBox(
+                  height: _listHeight,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: shows.length,
+                    separatorBuilder: (_, _) => SizedBox(width: 8.w),
+                    itemBuilder: (context, index) {
+                      final show = shows[index];
+
+                      return ItemWidget(
+                        imageUrl: show.backdropPath,
+                        name: show.name,
+                        rate: show.voteAverage,
+                        date: show.firstAirDate,
+                        id: show.id,
+                        isMovie: false,
+                      );
+                    },
+                  ),
+                );
+              }
+
+              if (state is PopularTvError) {
+                return ListItemError(
+                  error: state.error,
+                  onRetry: () => context.read<PopularTvCubit>().getPopularTv(),
+                );
+              }
+
+              return const ListItemLoading();
+            },
+          ),
+      ],
+    );
+  }
+
+  // --------------------------------------------------
+  // COMING SOON / ON THE AIR
+  // --------------------------------------------------
+
+  Widget _buildComingSoon(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              "Coming soon / On the air",
+              style: context.theme.textTheme.titleMedium,
+            ),
+            TextButton(
+              onPressed: () {
+                if (_selectedIndex == 0) {
+                  _openComingSoonMovies();
+                } else {
+                  _openComingSoonTv();
+                }
+              },
+              child: Text(
+                "See all",
+                style: context.theme.textTheme.titleSmall?.copyWith(
+                  color: context.theme.highlightColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        10.verticalSpace,
+
+        if (_selectedIndex == 0)
+          BlocBuilder<ComingSoonMovieCubit, ComingSoonMovieState>(
+            builder: (context, state) {
+              if (state is ComingSoonMovieSuccess) {
+                final movies = state.data.results;
+
+                return SizedBox(
+                  height: _listHeight,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: movies.length,
+                    separatorBuilder: (_, _) => SizedBox(width: 8.w),
+                    itemBuilder: (context, index) {
+                      final movie = movies[index];
+
+                      return ItemWidget(
+                        imageUrl: movie.backdropPath,
+                        name: movie.title,
+                        rate: movie.voteAverage,
+                        date: movie.releaseDate,
+                        id: movie.id,
+                        isMovie: true,
+                      );
+                    },
+                  ),
+                );
+              }
+
+              if (state is ComingSoonMovieError) {
+                return ListItemError(
+                  error: state.error,
+                  onRetry: () => context
+                      .read<ComingSoonMovieCubit>()
+                      .getComingSoonMovie(page: 1),
+                );
+              }
+
+              return const ListItemLoading();
+            },
+          )
+        else
+          BlocBuilder<ComingSoonTvCubit, ComingSoonTvState>(
+            builder: (context, state) {
+              if (state is ComingSoonTvSuccess) {
+                final shows = state.data.results;
+
+                return SizedBox(
+                  height: _listHeight,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: shows.length,
+                    separatorBuilder: (_, _) => SizedBox(width: 8.w),
+                    itemBuilder: (context, index) {
+                      final show = shows[index];
+
+                      return ItemWidget(
+                        imageUrl: show.backdropPath,
+                        name: show.name,
+                        rate: show.voteAverage,
+                        date: show.firstAirDate,
+                        id: show.id,
+                        isMovie: false,
+                      );
+                    },
+                  ),
+                );
+              }
+
+              if (state is ComingSoonTvError) {
+                return ListItemError(
+                  error: state.error,
+                  onRetry: () =>
+                      context.read<ComingSoonTvCubit>().getComingSoonTv(),
+                );
+              }
+
+              return const ListItemLoading();
+            },
+          ),
+      ],
+    );
+  }
+}
+
+// --------------------------------------------------
+// SLIDER SKELETON
+// --------------------------------------------------
+
+class _SliderSkeleton extends StatelessWidget {
+  const _SliderSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Skeletonizer.zone(
+      effect: ShimmerEffect(
+        baseColor: theme.hoverColor,
+        highlightColor: theme.highlightColor.withValues(alpha: 0.35),
+        duration: const Duration(milliseconds: 1500),
+      ),
+      child: Container(
+        width: 342.w,
+        height: 304.h,
+        padding: EdgeInsets.all(18.w),
+        decoration: BoxDecoration(
+          color: theme.hoverColor,
+          borderRadius: BorderRadius.circular(22.r),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Bone(
+              width: 210.w,
+              height: 22.h,
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            12.verticalSpace,
+            Bone(
+              width: 135.w,
+              height: 12.h,
+              borderRadius: BorderRadius.circular(6.r),
+            ),
+            24.verticalSpace,
+            Bone(
+              width: 105.w,
+              height: 36.h,
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// --------------------------------------------------
+// SLIDER ERROR
+// --------------------------------------------------
+
+class _SliderError extends StatelessWidget {
+  const _SliderError({required this.error, required this.onRetry});
+
+  final String error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        const Opacity(opacity: 0.5, child: _SliderSkeleton()),
+        Container(
+          margin: EdgeInsets.symmetric(horizontal: 24.w),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+          decoration: BoxDecoration(
+            color: theme.scaffoldBackgroundColor.withValues(alpha: 0.92),
+            borderRadius: BorderRadius.circular(16.r),
+            border: Border.all(
+              color: theme.highlightColor.withValues(alpha: 0.5),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.wifi_off_rounded, color: theme.highlightColor),
+              8.verticalSpace,
+              Text(
+                error,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.textTheme.bodyMedium?.color,
+                ),
+              ),
+              TextButton(
+                onPressed: onRetry,
+                child: Text(
+                  "Retry",
+                  style: TextStyle(color: theme.highlightColor),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// --------------------------------------------------
+// LIST ITEM LOADING
+// --------------------------------------------------
+
+class ListItemLoading extends StatelessWidget {
+  const ListItemLoading({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Skeletonizer(
+      enabled: true,
+      effect: ShimmerEffect(
+        baseColor: theme.hoverColor,
+        highlightColor: theme.highlightColor.withValues(alpha: 0.35),
+        duration: const Duration(milliseconds: 1500),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const NeverScrollableScrollPhysics(),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: 12.h),
+          child: Row(
+            spacing: 8.w,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: List.generate(
+              5,
+              (index) => const ItemWidget(
+                imageUrl: null,
+                rate: 0,
+                name: 'Loading title',
+                date: '2025',
+                id: null,
+                isMovie: null,
               ),
             ),
           ),
@@ -822,40 +1129,73 @@ class _HomeState extends State<Home> {
   }
 }
 
-class ListItemLoading extends StatelessWidget {
-  const ListItemLoading({super.key});
+// --------------------------------------------------
+// LIST ITEM ERROR
+// --------------------------------------------------
+
+class ListItemError extends StatelessWidget {
+  const ListItemError({super.key, required this.error, this.onRetry});
+
+  final String error;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
-    return Skeletonizer.zone(
-      enabled: true,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          spacing: 8.w,
+    final theme = Theme.of(context);
 
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: List.generate(
-            5,
-            (_) => const ItemWidget(imageUrl: "", name: "", rate: 0, date: ""),
+    return Stack(
+      children: [
+        const IgnorePointer(
+          child: Opacity(opacity: 0.35, child: ListItemLoading()),
+        ),
+        Positioned.fill(
+          child: Center(
+            child: Container(
+              margin: EdgeInsets.symmetric(horizontal: 12.w),
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+              decoration: BoxDecoration(
+                color: theme.scaffoldBackgroundColor.withValues(alpha: 0.92),
+                borderRadius: BorderRadius.circular(16.r),
+                border: Border.all(
+                  color: theme.highlightColor.withValues(alpha: 0.5),
+                ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black38,
+                    blurRadius: 18,
+                    offset: Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.wifi_off_rounded, color: theme.highlightColor),
+                  10.horizontalSpace,
+                  Flexible(
+                    child: Text(
+                      error,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                  if (onRetry != null) ...[
+                    8.horizontalSpace,
+                    TextButton(
+                      onPressed: onRetry,
+                      child: Text(
+                        "Retry",
+                        style: TextStyle(color: theme.highlightColor),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _SliderSkeleton extends StatelessWidget {
-  const _SliderSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return Skeletonizer.zone(
-      child: Bone(
-        width: 342.w,
-        height: 304.h,
-        borderRadius: BorderRadius.circular(22.r),
-      ),
+      ],
     );
   }
 }

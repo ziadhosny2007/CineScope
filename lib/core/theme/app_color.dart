@@ -5,7 +5,7 @@ class AppColor {
   static Color onAccentDark = Color(0xff1B1009);
   static Color onAccentLight = Color(0xffffffff);
 
-  static Color accentLight = Color(0xff713AE8);
+  static Color accentLight = Color.fromARGB(255, 82, 8, 241);
   static Color backgroundDark = Color(0xff0D0F12);
   static Color backgroundLight = Color(0xffFAF9FD);
   static Color surfaceDark = Color(0xff181B21);
