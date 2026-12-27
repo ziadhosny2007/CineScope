@@ -1,8 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cinema_scope/core/di/service_locator.dart';
+import 'package:cinema_scope/core/helper/context_extension.dart';
 import 'package:cinema_scope/features/details/domain/entities/movie_details_entity.dart';
 import 'package:cinema_scope/features/details/domain/entities/tv_details_entity.dart'
     as tv;
+import 'package:cinema_scope/features/details/presentation/view/screens/person_details_view.dart';
 import 'package:cinema_scope/features/details/presentation/view/screens/tv_season_details.dart';
 import 'package:cinema_scope/features/details/presentation/view_model/movie_details/movie_details_cubit.dart';
 import 'package:cinema_scope/features/details/presentation/view_model/tv_details/tv_show_details_cubit.dart';
@@ -75,6 +77,18 @@ class _DetailsState extends State<Details> {
   }
 
   // =========================================================
+  // OPEN PERSON DETAILS
+  // =========================================================
+
+  void _openPersonDetails(int personId) {
+    if (personId <= 0) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => PersonDetailsView(personId: personId)),
+    );
+  }
+
+  // =========================================================
   // MOVIE PROVIDER
   // =========================================================
 
@@ -139,7 +153,7 @@ class _DetailsState extends State<Details> {
     return Scaffold(
       backgroundColor: _bg,
       body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
+        physics: const ClampingScrollPhysics(),
         slivers: [
           _appBar(movie),
           SliverPadding(
@@ -165,7 +179,7 @@ class _DetailsState extends State<Details> {
     return Scaffold(
       backgroundColor: _bg,
       body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
+        physics: const ClampingScrollPhysics(),
         slivers: [
           _tvAppBar(show),
           SliverPadding(
@@ -449,10 +463,7 @@ class _DetailsState extends State<Details> {
         ),
       ),
       SizedBox(height: 12.h),
-
-      // WATCHLIST BUTTONS
       _watchlistButtons(),
-
       SizedBox(height: 26.h),
       Text('The story', style: _t(18, weight: FontWeight.w700)),
       SizedBox(height: 10.h),
@@ -631,10 +642,7 @@ class _DetailsState extends State<Details> {
         ),
       ),
       SizedBox(height: 12.h),
-
-      // WATCHLIST BUTTONS FOR TV SHOWS
       _watchlistButtons(),
-
       SizedBox(height: 24.h),
       Text('The story', style: _t(18, weight: FontWeight.w700)),
       SizedBox(height: 10.h),
@@ -675,7 +683,7 @@ class _DetailsState extends State<Details> {
   }
 
   // =========================================================
-  // WATCHLIST BUTTONS - MOVIE & TV
+  // WATCHLIST BUTTONS
   // =========================================================
 
   Widget _watchlistButtons() {
@@ -730,13 +738,21 @@ class _DetailsState extends State<Details> {
   // =========================================================
 
   Future<void> _watchTrailer(MovieDetailsEntity movie) async {
-    final videos = movie.videos.results
-        .where(
-          (video) =>
-              video.site.toLowerCase() == 'youtube' &&
-              video.key.trim().isNotEmpty,
-        )
-        .toList();
+    final videos = movie.videos.results.where((video) {
+      return video.site.trim().toLowerCase() == 'youtube' &&
+          video.key.trim().isNotEmpty;
+    }).toList();
+
+    debugPrint('========== MOVIE TRAILER ==========');
+    debugPrint('Movie: ${movie.title}');
+    debugPrint('Total YouTube videos: ${videos.length}');
+
+    for (final video in videos) {
+      debugPrint(
+        'Name: ${video.name} | Type: ${video.type} | '
+        'Official: ${video.official} | Key: ${video.key}',
+      );
+    }
 
     final trailer = _selectTrailer(videos);
 
@@ -745,21 +761,32 @@ class _DetailsState extends State<Details> {
       return;
     }
 
+    debugPrint('Selected movie trailer: ${trailer.name}');
     await _openYoutubeVideo(trailer.key);
   }
 
   // =========================================================
-  // TRAILER - TV
+  // TRAILER - TV SHOW
   // =========================================================
 
   Future<void> _watchTvTrailer(tv.TvShowDetailsEntity show) async {
-    final videos = show.videos
-        .where(
-          (video) =>
-              video.site.toLowerCase() == 'youtube' &&
-              video.key.trim().isNotEmpty,
-        )
-        .toList();
+    final videos = show.videos.where((video) {
+      return video.site.trim().toLowerCase() == 'youtube' &&
+          video.key.trim().isNotEmpty;
+    }).toList();
+
+    debugPrint('========== TV SHOW TRAILER ==========');
+    debugPrint('TV Show: ${show.name}');
+    debugPrint('Total videos: ${show.videos.length}');
+    debugPrint('Total YouTube videos: ${videos.length}');
+
+    for (final video in show.videos) {
+      debugPrint(
+        'Name: ${video.name} | Site: ${video.site} | '
+        'Type: ${video.type} | Official: ${video.official} | '
+        'Key: ${video.key}',
+      );
+    }
 
     final trailer = _selectTrailer(videos);
 
@@ -768,18 +795,28 @@ class _DetailsState extends State<Details> {
       return;
     }
 
+    debugPrint('Selected TV trailer: ${trailer.name}');
+    debugPrint('Selected TV trailer key: ${trailer.key}');
+
     await _openYoutubeVideo(trailer.key);
   }
 
   // =========================================================
-  // SELECT TRAILER
+  // SELECT BEST TRAILER
   // =========================================================
 
   T? _selectTrailer<T>(List<T> videos) {
     if (videos.isEmpty) return null;
 
-    dynamic getType(T video) {
-      return (video as dynamic).type.toString().toLowerCase();
+    String getType(T video) =>
+        (video as dynamic).type.toString().trim().toLowerCase();
+
+    bool isOfficial(T video) => (video as dynamic).official == true;
+
+    for (final video in videos) {
+      if (getType(video) == 'trailer' && isOfficial(video)) {
+        return video;
+      }
     }
 
     for (final video in videos) {
@@ -802,28 +839,45 @@ class _DetailsState extends State<Details> {
   // =========================================================
 
   Future<void> _openYoutubeVideo(String key) async {
-    final youtubeUrl = Uri.https('www.youtube.com', '/watch', {'v': key});
+    final cleanKey = key.trim();
+
+    if (cleanKey.isEmpty) {
+      _showTrailerMessage('Invalid trailer link');
+      return;
+    }
+
+    final youtubeUrl = Uri.https('www.youtube.com', '/watch', {'v': cleanKey});
+
+    final fallbackUrl = Uri.https('youtu.be', '/$cleanKey');
 
     try {
+      debugPrint('Opening YouTube URL: $youtubeUrl');
+
       final opened = await launchUrl(
         youtubeUrl,
         mode: LaunchMode.externalApplication,
       );
 
-      if (!opened) {
-        final fallbackUrl = Uri.https('youtu.be', '/$key');
-
-        final fallbackOpened = await launchUrl(
-          fallbackUrl,
-          mode: LaunchMode.externalApplication,
-        );
-
-        if (!fallbackOpened) {
-          _showTrailerMessage('Could not open the trailer');
-        }
+      if (opened) {
+        debugPrint('YouTube opened successfully');
+        return;
       }
-    } catch (e) {
+
+      debugPrint('Primary URL failed. Trying fallback URL.');
+
+      final fallbackOpened = await launchUrl(
+        fallbackUrl,
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (fallbackOpened) {
+        debugPrint('Fallback URL opened successfully');
+      } else {
+        _showTrailerMessage('Could not open the trailer');
+      }
+    } catch (e, stackTrace) {
       debugPrint('YouTube launch error: $e');
+      debugPrintStack(stackTrace: stackTrace);
       _showTrailerMessage('Could not open the trailer');
     }
   }
@@ -837,7 +891,16 @@ class _DetailsState extends State<Details> {
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: TextStyle(color: context.theme.hintColor),
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: _card,
+        ),
+      );
   }
 
   // =========================================================
@@ -869,6 +932,7 @@ class _DetailsState extends State<Details> {
         actor.name,
         actor.character.isNotEmpty ? 'As ${actor.character}' : 'Cast member',
         actor.profilePath,
+        actor.id,
       );
     }).toList();
 
@@ -896,6 +960,7 @@ class _DetailsState extends State<Details> {
         actor.name,
         actor.character.isNotEmpty ? 'As ${actor.character}' : 'Cast member',
         actor.profilePath,
+        actor.id,
       );
     }).toList();
 
@@ -919,35 +984,28 @@ class _DetailsState extends State<Details> {
     }
 
     return SizedBox(
-      height: 250.h,
-      child: ListView.separated(
-        padding: EdgeInsets.symmetric(horizontal: 24.w),
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        itemCount: similar.length,
-        separatorBuilder: (_, __) => SizedBox(width: 10.w),
-        itemBuilder: (context, index) {
-          final item = similar[index];
+      height: 210.h,
+      child: ScrollConfiguration(
+        behavior: const MaterialScrollBehavior().copyWith(overscroll: false),
+        child: ListView.separated(
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          scrollDirection: Axis.horizontal,
+          physics: const ClampingScrollPhysics(),
+          itemCount: similar.length,
+          separatorBuilder: (_, __) => SizedBox(width: 10.w),
+          itemBuilder: (context, index) {
+            final item = similar[index];
 
-          return InkWell(
-            borderRadius: BorderRadius.circular(12.r),
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => Details(id: item.id, isMovie: true),
-                ),
-              );
-            },
-            child: ItemWidget(
+            return ItemWidget(
               imageUrl: item.posterPath,
               name: item.title,
               rate: item.voteAverage,
               date: item.releaseDate,
               id: item.id,
               isMovie: true,
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -964,35 +1022,28 @@ class _DetailsState extends State<Details> {
     }
 
     return SizedBox(
-      height: 250.h,
-      child: ListView.separated(
-        padding: EdgeInsets.symmetric(horizontal: 24.w),
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        itemCount: similar.length,
-        separatorBuilder: (_, __) => SizedBox(width: 10.w),
-        itemBuilder: (context, index) {
-          final item = similar[index];
+      height: 210.h,
+      child: ScrollConfiguration(
+        behavior: const MaterialScrollBehavior().copyWith(overscroll: false),
+        child: ListView.separated(
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          scrollDirection: Axis.horizontal,
+          physics: const ClampingScrollPhysics(),
+          itemCount: similar.length,
+          separatorBuilder: (_, __) => SizedBox(width: 10.w),
+          itemBuilder: (context, index) {
+            final item = similar[index];
 
-          return InkWell(
-            borderRadius: BorderRadius.circular(12.r),
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => Details(id: item.id, isMovie: false),
-                ),
-              );
-            },
-            child: ItemWidget(
+            return ItemWidget(
               imageUrl: item.posterPath,
               name: item.name,
               rate: item.voteAverage,
               date: item.firstAirDate,
               id: item.id,
               isMovie: false,
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -1013,7 +1064,7 @@ class _DetailsState extends State<Details> {
       child: ListView.separated(
         padding: EdgeInsets.symmetric(horizontal: 24.w),
         scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
+        physics: const ClampingScrollPhysics(),
         itemCount: seasons.length,
         separatorBuilder: (_, __) => SizedBox(width: 12.w),
         itemBuilder: (context, index) {
@@ -1190,7 +1241,7 @@ class _DetailsState extends State<Details> {
   // =========================================================
 
   Widget _horizontalItems(
-    List<(String, String, String)> items, {
+    List<(String, String, String, int)> items, {
     required double imageHeight,
     required double cardWidth,
     String imageSize = 'w500',
@@ -1199,41 +1250,45 @@ class _DetailsState extends State<Details> {
       height: imageHeight + 60.h,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
+        physics: const ClampingScrollPhysics(),
         padding: EdgeInsets.symmetric(horizontal: 24.w),
         itemCount: items.length,
         separatorBuilder: (_, __) => SizedBox(width: 12.w),
         itemBuilder: (context, index) {
-          final (name, subtitle, imagePath) = items[index];
+          final (name, subtitle, imagePath, personId) = items[index];
 
-          return SizedBox(
-            width: cardWidth,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12.r),
-                  child: SizedBox(
-                    height: imageHeight,
-                    width: cardWidth,
-                    child: _networkImage(imagePath, size: imageSize),
+          return InkWell(
+            borderRadius: BorderRadius.circular(12.r),
+            onTap: () => _openPersonDetails(personId),
+            child: SizedBox(
+              width: cardWidth,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12.r),
+                    child: SizedBox(
+                      height: imageHeight,
+                      width: cardWidth,
+                      child: _networkImage(imagePath, size: imageSize),
+                    ),
                   ),
-                ),
-                SizedBox(height: 8.h),
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _t(12, weight: FontWeight.w600),
-                ),
-                SizedBox(height: 3.h),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _t(10, color: _muted),
-                ),
-              ],
+                  SizedBox(height: 8.h),
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _t(12, weight: FontWeight.w600),
+                  ),
+                  SizedBox(height: 3.h),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _t(10, color: _muted),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -1294,7 +1349,7 @@ class _DetailsState extends State<Details> {
   }
 
   // =========================================================
-  // NETWORK IMAGE - CACHED NETWORK IMAGE + SHIMMER
+  // NETWORK IMAGE
   // =========================================================
 
   Widget _networkImage(String path, {String size = 'w500'}) {

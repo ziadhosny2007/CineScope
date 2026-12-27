@@ -38,6 +38,8 @@ import 'package:cinema_scope/features/details/domain/repo/details_data_source_in
     as _i816;
 import 'package:cinema_scope/features/details/domain/repo/details_repo_interface.dart'
     as _i878;
+import 'package:cinema_scope/features/details/domain/use_case/get_person_details_use_case.dart'
+    as _i369;
 import 'package:cinema_scope/features/details/domain/use_case/get_tv_season_details_use_case.dart'
     as _i726;
 import 'package:cinema_scope/features/details/domain/use_case/get_tv_show_details_use_case.dart'
@@ -46,6 +48,8 @@ import 'package:cinema_scope/features/details/domain/use_case/movie_details_use_
     as _i96;
 import 'package:cinema_scope/features/details/presentation/view_model/movie_details/movie_details_cubit.dart'
     as _i801;
+import 'package:cinema_scope/features/details/presentation/view_model/person/person_details_cubit.dart'
+    as _i310;
 import 'package:cinema_scope/features/details/presentation/view_model/tv_details/tv_show_details_cubit.dart'
     as _i343;
 import 'package:cinema_scope/features/details/presentation/view_model/tv_season_details/tv_season_details_cubit.dart'
@@ -119,6 +123,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i166.AuthDataSourceInterface>(() => _i227.AuthDataSourceImp());
     gh.factory<_i878.DetailsRepoInterface>(
       () => _i956.DetailsRepoImp(gh<_i816.DetailsDataSourceInterface>()),
+    );
+    gh.factory<_i369.GetPersonDetailsUseCase>(
+      () => _i369.GetPersonDetailsUseCase(gh<_i878.DetailsRepoInterface>()),
+    );
+    gh.factory<_i310.PersonDetailsCubit>(
+      () => _i310.PersonDetailsCubit(gh<_i369.GetPersonDetailsUseCase>()),
     );
     gh.factory<_i623.AuthRepoInterface>(
       () => _i674.AuthRepoImp(gh<_i166.AuthDataSourceInterface>()),

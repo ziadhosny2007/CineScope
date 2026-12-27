@@ -1,5 +1,6 @@
 import 'package:cinema_scope/core/network/result.dart';
 import 'package:cinema_scope/features/details/domain/entities/movie_details_entity.dart';
+import 'package:cinema_scope/features/details/domain/entities/person_details_entity.dart';
 import 'package:cinema_scope/features/details/domain/entities/tv_details_entity.dart';
 import 'package:cinema_scope/features/details/domain/entities/tv_season_details_entity.dart';
 import 'package:cinema_scope/features/details/domain/repo/details_repo_interface.dart';
@@ -47,6 +48,19 @@ class DetailsRepoImp implements DetailsRepoInterface {
       id: id,
       seasonNumber: seasonNumber,
     );
+
+    switch (res) {
+      case Success():
+        return Success(res.data.toEntity());
+
+      case Error():
+        return Error(res.error);
+    }
+  }
+
+  @override
+  Future<Result<PersonDetailsEntity>> getPersonDetails(int personId) async {
+    final res = await _dataSource.getPersonDetails(personId);
 
     switch (res) {
       case Success():

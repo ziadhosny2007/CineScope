@@ -119,7 +119,7 @@ class _OnboardingState extends State<Onboarding> {
                   effect: ExpandingDotsEffect(
                     dotHeight: 10.h,
                     dotWidth: 10.h,
-                    activeDotColor: Theme.of(context).primaryColor,
+                    activeDotColor: Theme.of(context).highlightColor,
                   ),
                 ),
               ],

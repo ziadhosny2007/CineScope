@@ -3,6 +3,7 @@ import 'package:cinema_scope/features/auth/presentation/view/apply_action.dart';
 import 'package:cinema_scope/features/auth/presentation/view/check_inbox.dart';
 import 'package:cinema_scope/features/auth/presentation/view/forgot_password.dart';
 import 'package:cinema_scope/features/details/presentation/view/screens/details.dart';
+import 'package:cinema_scope/features/details/presentation/view/screens/person_details_view.dart';
 import 'package:cinema_scope/features/home/presentation/view/screens/home.dart';
 import 'package:cinema_scope/features/auth/presentation/view/login.dart';
 import 'package:cinema_scope/core/screens/onboarding.dart';
@@ -29,6 +30,7 @@ class AppRouter {
   static String checkInbox = "/check-inbox";
   static String passwordUpdated = "/password-update";
   static String details = "/details";
+  static String personDetails = "/person-details";
 
   static final GoRouter router = GoRouter(
     initialLocation: splash,
@@ -47,10 +49,18 @@ class AppRouter {
           final id = state.uri.queryParameters['id'];
           final isMovie = state.uri.queryParameters['isMovie'];
 
-          return Details(id: int.parse(id!),isMovie: bool.parse(isMovie!),);
+          return Details(id: int.parse(id!), isMovie: bool.parse(isMovie!));
         },
       ),
       GoRoute(path: splash, builder: (context, state) => const Splash()),
+      GoRoute(
+        path: '/person/:personId',
+        builder: (context, state) {
+          final personId = int.parse(state.pathParameters['personId']!);
+
+          return PersonDetailsView(personId: personId);
+        },
+      ),
       GoRoute(
         path: passwordUpdated,
         builder: (context, state) => const PasswordUpdated(),

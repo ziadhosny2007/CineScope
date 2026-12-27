@@ -61,7 +61,7 @@ class ApiEndpoints {
   /// Values for the `append_to_response` query parameter.
   /// One request returns the details plus the extra data.
   static const movieDetailsAppend = 'credits,videos,similar';
-  static const tvDetailsAppend = 'credits';
+  static const String tvDetailsAppend = 'credits,videos,similar';
   static const personDetailsAppend = 'combined_credits';
 
   // ---------------------------------------------------------------------------

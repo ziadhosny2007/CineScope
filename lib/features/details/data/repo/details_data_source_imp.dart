@@ -1,6 +1,7 @@
 import 'package:cinema_scope/core/network/result.dart';
 import 'package:cinema_scope/features/details/data/api/details_api_interface.dart';
 import 'package:cinema_scope/features/details/data/model_dto/movie_details_dto.dart';
+import 'package:cinema_scope/features/details/data/model_dto/person_details_dto.dart';
 import 'package:cinema_scope/features/details/data/model_dto/tv_details_dto.dart';
 import 'package:cinema_scope/features/details/data/model_dto/tv_season_details_dto.dart';
 import 'package:cinema_scope/features/details/domain/repo/details_data_source_interface.dart';
@@ -29,4 +30,8 @@ class DetailsDataSourceImp implements DetailsDataSourceInterface {
   Future<Result<TvShowDetailsDto>> getTvShowDetails(int id) {
     return _api.getTvShowDetails(id);
   }
+
+  @override
+  Future<Result<PersonDetailsDto>> getPersonDetails(int personId) async =>
+      await _api.getPersonDetails(personId);
 }
