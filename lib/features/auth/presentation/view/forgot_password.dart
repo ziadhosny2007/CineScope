@@ -81,7 +81,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 10.h),
               child: Column(
-                crossAxisAlignment: .start,
+                crossAxisAlignment: .center,
                 children: [
                   GestureDetector(
                     onTap: () {

@@ -45,17 +45,3 @@ class MyApp extends StatelessWidget {
 
 //screen util height .h ,width .w ,fontsize .sp, padding .w ,border radius .r , 30.verticalSpace, 50% width of Screen .5.sw
 
-// Route smoothRoute(Widget page) => PageRouteBuilder(
-//   transitionDuration: const Duration(milliseconds: 300),
-//   pageBuilder: (_, __, ___) => page,
-//   transitionsBuilder: (_, animation, __, child) {
-//     final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
-//     return FadeTransition(
-//       opacity: curved,
-//       child: SlideTransition(
-//         position: Tween(begin: const Offset(0, 0.05), end: Offset.zero).animate(curved),
-//         child: child,
-//       ),
-//     );
-//   },
-// );

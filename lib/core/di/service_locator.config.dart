@@ -10,6 +10,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'package:cinema_scope/core/di/firebase_module.dart' as _i685;
 import 'package:cinema_scope/features/auth/data/repo/auth_data_source_imp.dart'
     as _i227;
 import 'package:cinema_scope/features/auth/data/repo/auth_repo_imp.dart'
@@ -54,6 +55,8 @@ import 'package:cinema_scope/features/details/presentation/view_model/tv_details
     as _i343;
 import 'package:cinema_scope/features/details/presentation/view_model/tv_season_details/tv_season_details_cubit.dart'
     as _i239;
+import 'package:cinema_scope/features/details/presentation/view_model/watchList/watchlist.dart'
+    as _i585;
 import 'package:cinema_scope/features/home/data/api/home_api_imp.dart' as _i158;
 import 'package:cinema_scope/features/home/data/api/home_api_interface.dart'
     as _i391;
@@ -105,6 +108,20 @@ import 'package:cinema_scope/features/home/presentation/view_model/TopRated_Tv/t
     as _i193;
 import 'package:cinema_scope/features/home/presentation/view_model/TvShow_trend/tv_show_trend_cubit.dart'
     as _i477;
+import 'package:cinema_scope/features/watchList/data/repo/library_remote_data_source_imp.dart'
+    as _i737;
+import 'package:cinema_scope/features/watchList/data/repo/library_repository_impl.dart'
+    as _i262;
+import 'package:cinema_scope/features/watchList/domain/repo/library_remote_data_source_interface.dart'
+    as _i365;
+import 'package:cinema_scope/features/watchList/domain/repo/library_repository_interface.dart'
+    as _i665;
+import 'package:cinema_scope/features/watchList/domain/use_case/usecases.dart'
+    as _i645;
+import 'package:cinema_scope/features/watchList/presentation/view_model/watch_list_cubit.dart'
+    as _i442;
+import 'package:cloud_firestore/cloud_firestore.dart' as _i974;
+import 'package:firebase_auth/firebase_auth.dart' as _i59;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 
@@ -115,6 +132,15 @@ extension GetItInjectableX on _i174.GetIt {
     _i526.EnvironmentFilter? environmentFilter,
   }) {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    final firebaseModule = _$FirebaseModule();
+    gh.lazySingleton<_i974.FirebaseFirestore>(() => firebaseModule.firestore);
+    gh.lazySingleton<_i59.FirebaseAuth>(() => firebaseModule.auth);
+    gh.factory<_i365.LibraryRemoteDataSource>(
+      () => _i737.LibraryRemoteDataSourceImpl(
+        gh<_i974.FirebaseFirestore>(),
+        gh<_i59.FirebaseAuth>(),
+      ),
+    );
     gh.factory<_i896.DetailsApiInterface>(() => _i85.DetailsApiImp());
     gh.factory<_i816.DetailsDataSourceInterface>(
       () => _i987.DetailsDataSourceImp(gh<_i896.DetailsApiInterface>()),
@@ -126,6 +152,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i369.GetPersonDetailsUseCase>(
       () => _i369.GetPersonDetailsUseCase(gh<_i878.DetailsRepoInterface>()),
+    );
+    gh.factory<_i665.LibraryRepository>(
+      () => _i262.LibraryRepositoryImpl(gh<_i365.LibraryRemoteDataSource>()),
     );
     gh.factory<_i310.PersonDetailsCubit>(
       () => _i310.PersonDetailsCubit(gh<_i369.GetPersonDetailsUseCase>()),
@@ -152,6 +181,18 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i951.HomeDataSourceInterface>(
       () => _i106.HomeDataSourceImp(gh<_i391.HomeApiInterface>()),
     );
+    gh.factory<_i645.AddToList>(
+      () => _i645.AddToList(gh<_i665.LibraryRepository>()),
+    );
+    gh.factory<_i645.RemoveFromList>(
+      () => _i645.RemoveFromList(gh<_i665.LibraryRepository>()),
+    );
+    gh.factory<_i645.GetStatus>(
+      () => _i645.GetStatus(gh<_i665.LibraryRepository>()),
+    );
+    gh.factory<_i645.GetWatchList>(
+      () => _i645.GetWatchList(gh<_i665.LibraryRepository>()),
+    );
     gh.factory<_i726.GetTvSeasonDetailsUseCase>(
       () => _i726.GetTvSeasonDetailsUseCase(gh<_i878.DetailsRepoInterface>()),
     );
@@ -172,6 +213,19 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i239.TvSeasonDetailsCubit>(
       () => _i239.TvSeasonDetailsCubit(gh<_i726.GetTvSeasonDetailsUseCase>()),
+    );
+    gh.factory<_i442.WatchlistCubit>(
+      () => _i442.WatchlistCubit(
+        gh<_i645.GetWatchList>(),
+        gh<_i645.RemoveFromList>(),
+      ),
+    );
+    gh.factory<_i585.MediaStatusCubit>(
+      () => _i585.MediaStatusCubit(
+        gh<_i645.GetStatus>(),
+        gh<_i645.AddToList>(),
+        gh<_i645.RemoveFromList>(),
+      ),
     );
     gh.factory<_i803.AiringTodayTvUseCase>(
       () => _i803.AiringTodayTvUseCase(gh<_i415.HomeRepoInterface>()),
@@ -236,3 +290,5 @@ extension GetItInjectableX on _i174.GetIt {
     return this;
   }
 }
+
+class _$FirebaseModule extends _i685.FirebaseModule {}

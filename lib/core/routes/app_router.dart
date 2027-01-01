@@ -14,12 +14,15 @@ import 'package:cinema_scope/features/auth/presentation/view/sign_up.dart';
 import 'package:cinema_scope/core/screens/splash.dart';
 import 'package:cinema_scope/features/auth/presentation/view/verify_email.dart';
 import 'package:cinema_scope/features/auth/presentation/view_model/auth_cubit_cubit.dart';
+import 'package:cinema_scope/features/watchList/presentation/view/screens/watch_list.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class AppRouter {
   static String splash = "/splash";
+  static String watchList = "/watch-list";
+
   static String resetPassword = "/reset-password";
   static String applyAction = "/apply-action";
   static String onboarding = "/onboarding";
@@ -55,6 +58,7 @@ class AppRouter {
         },
       ),
       GoRoute(path: splash, builder: (context, state) => const Splash()),
+      GoRoute(path: watchList, builder: (context, state) => const WatchList()),
       GoRoute(
         path: '/person/:personId',
         builder: (context, state) {
@@ -103,7 +107,10 @@ class AppRouter {
       ),
       GoRoute(path: verifyEmail, builder: (context, state) => VerifyEmail()),
       GoRoute(path: home, builder: (context, state) => const Home()),
-      GoRoute(path: appSection, builder: (context, state) => const AppSection()),
+      GoRoute(
+        path: appSection,
+        builder: (context, state) => const AppSection(),
+      ),
       GoRoute(
         path: login,
         builder: (context, state) => BlocProvider(
