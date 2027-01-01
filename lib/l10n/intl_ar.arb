@@ -1,0 +1,346 @@
+{
+  "@@locale": "ar",
+  "appName": "سينما سكوب",
+  "findNextObsession": "اكتشف شغفك السينمائي القادم.",
+  "worldOfStories": "عالم من الحكايات",
+  "skip": "تخطي",
+  "curatedForYou": "مختارة لك",
+  "lessScrollingMoreStories": "تصفح أقل.\nواكتشف حكايات أكثر.",
+  "discoverRemarkableFilms": "اكتشف أفلامًا مميزة وأعمالًا مخفية قد تصبح من مفضلاتك على الإطلاق.",
+  "madeForMovieNights": "صُممت لأمسيات الأفلام",
+  "yourTasteYourWatchlist": "ذوقك.\nوقائمتك للمشاهدة.",
+  "saveFilmsForLater": "احفظ الأفلام التي تلفت انتباهك، واجعل كل ليلة سينمائية مميزة.",
+  "yourNextChapter": "فصلك السينمائي القادم يبدأ هنا",
+  "welcomeBack": "مرحبًا بعودتك.",
+  "goodStoriesWaiting": "هناك حكايات رائعة بانتظارك.",
+  "emailAddress": "البريد الإلكتروني",
+  "password": "كلمة المرور",
+  "forgotPassword": "نسيت كلمة المرور؟",
+  "orContinueWith": "أو المتابعة باستخدام",
+  "newToAppCreateAccount": "جديد على سينما سكوب؟ أنشئ حسابًا",
+  "logIn": "تسجيل الدخول",
+  "startYourStory": "ابدأ حكايتك.",
+  "cinemaTailoredToYou": "عالم من السينما، مصمم ليناسب ذوقك.",
+  "fullName": "الاسم بالكامل",
+  "passwordRequirements": "استخدم 8 أحرف على الأقل، ورقمًا ورمزًا خاصًا.",
+  "privacyNotice": "إشعار الخصوصية",
+  "google": "Google",
+  "alreadyHaveAccount": "لديك حساب بالفعل؟ تسجيل الدخول",
+  "forgotYourPassword": "نسيت\nكلمة المرور؟",
+  "resetPasswordDescription": "لا تقلق. أدخل بريدك الإلكتروني وسنرسل إليك رابطًا آمنًا لإعادة تعيين كلمة المرور.",
+  "sendResetLink": "إرسال رابط إعادة التعيين",
+  "rememberPassword": "تذكرت كلمة المرور؟ تسجيل الدخول",
+  "checkYourInbox": "تحقق من بريدك الوارد",
+  "resetLinkSentTo": "أرسلنا رابط إعادة تعيين كلمة المرور إلى",
+  "followEmailLink": "اتبع الرابط في بريدك الإلكتروني لاختيار كلمة مرور جديدة. تنتهي صلاحية الرابط خلال 15 دقيقة.",
+  "didNotReceiveEmail": "لم تصلك الرسالة؟",
+  "resendEmail": "إعادة إرسال البريد",
+  "backToLogIn": "العودة إلى تسجيل الدخول",
+  "freshStart": "بداية جديدة.",
+  "chooseStrongPassword": "اختر كلمة مرور قوية للحفاظ على أمان حسابك.",
+  "newPassword": "كلمة المرور الجديدة",
+  "strongPassword": "كلمة مرور قوية",
+  "confirmPassword": "تأكيد كلمة المرور",
+  "atLeastEightCharacters": "8 أحرف على الأقل",
+  "numberAndSpecialCharacter": "رقم ورمز خاص",
+  "allSet": "أصبحت جاهزًا!",
+  "passwordUpdated": "تم تحديث كلمة المرور.",
+  "logInAndReturnToCinema": "سجّل الدخول وعد إلى عالم السينما.",
+  "secureAccountEndlessStories": "حساب آمن. حكايات بلا حدود.",
+  "goodEvening": "مساء الخير، {name}",
+  "whatsYourScene": "ما الذي يناسب مزاجك الليلة؟",
+  "tonightsPicks": "اختيارات الليلة",
+  "seeAll": "عرض الكل",
+  "thriller": "إثارة",
+  "sciFi": "خيال علمي",
+  "mystery": "غموض",
+  "findNextFavorite": "اعثر على فيلمك المفضل القادم.",
+  "popularRightNow": "الأكثر رواجًا الآن",
+  "filmCount": "{count} أفلام",
+  "refineYourScene": "حدد ما يناسب مزاجك",
+  "discoveryFilterDescription": "ابحث عن نوع القصة التي ترغب في مشاهدتها.",
+  "genre": "النوع",
+  "releaseYear": "سنة الإصدار",
+  "minimumRating": "أقل تقييم",
+  "sortBy": "ترتيب حسب",
+  "mostPopular": "الأكثر شعبية",
+  "resetAll": "إعادة ضبط الكل",
+  "yourWatchlist": "قائمة مشاهداتك",
+  "goodFilmsSaved": "أفلام رائعة محفوظة لليلة مميزة.",
+  "recentlyAdded": "أُضيفت مؤخرًا",
+  "markWatched": "تحديد كمُشاهَد",
+  "swipeHint": "اسحب للإزالة",
+  "yourSpace": "مساحتك",
+  "accountSection": "قسم الحساب",
+  "logOut": "تسجيل الخروج",
+  "appVersionMadeFor": "سينما سكوب {version} · لعشاق الأفلام",
+  "editProfile": "تعديل الملف الشخصي",
+  "appearance": "المظهر",
+  "dark": "داكن",
+  "light": "فاتح",
+  "privacySecurity": "الخصوصية والأمان",
+  "aboutCredits": "حول التطبيق والاعتمادات",
+  "deleteAccount": "حذف الحساب",
+  "featuredFilm": "الفيلم المميز",
+  "theStory": "القصة",
+  "director": "المخرج",
+  "language": "اللغة",
+  "library": "المكتبة",
+  "readFullSynopsis": "قراءة ملخص القصة كاملًا",
+  "cast": "طاقم التمثيل",
+  "castMember": "أحد أفراد طاقم التمثيل",
+  "supportingCast": "ممثل مساعد",
+  "similarMovies": "أفلام مشابهة",
+  "noMatchTitle": "فيلم من عالم آخر",
+  "noMatchHeadline": "لا توجد مفاجآت في الحبكة هنا.",
+  "noMatchDescription": "لم نتمكن من العثور على نتيجة. جرّب عنوانًا آخر أو نوعًا مختلفًا، أو امسح عوامل التصفية.",
+  "back": "رجوع",
+  "backToSignUp": "العودة إلى إنشاء الحساب",
+  "checkYourInboxUpper": "تحقق من بريدك الوارد",
+  "verifyYourEmail": "تحقق من بريدك الإلكتروني.",
+  "verificationLinkSentTo": "أرسلنا رابط التحقق إلى",
+  "openEmailLink": "افتح الرابط في بريدك الوارد، ثم عُد إلى هنا.",
+  "notVerifiedYet": "لم يتم التحقق بعد. افتح رابط البريد الإلكتروني ثم حاول مرة أخرى.",
+  "resendAvailableIn": "يمكنك إعادة الإرسال خلال {seconds} ثانية",
+  "didntGetItResend": "لم يصلك الرابط؟ يمكنك إرسال رابط جديد الآن.",
+  "demoMarkVerified": "تجربة توضيحية: تحديد البريد كمُتحقق منه",
+  "noEmailSentDemo": "لن يتم إرسال أي بريد إلكتروني في هذا النموذج التجريبي.",
+  "youreAllSet": "أصبحت جاهزًا!",
+  "emailVerified": "تم التحقق من البريد الإلكتروني.",
+  "accountReadyDiscover": "أصبح حسابك جاهزًا. اكتشف فيلمك الرائع القادم.",
+  "accountConfirmed": "تم تأكيد الحساب",
+  "verificationSimulated": "تجربة توضيحية: عملية التحقق محاكاة في هذا النموذج.",
+  "makeItYours": "اجعله يعبر عنك",
+  "movieLovingIdentity": "هويتك بصفتك من عشاق الأفلام.",
+  "emailReadOnly": "البريد الإلكتروني · للقراءة فقط",
+  "editProfileDemoHint": "تجربة توضيحية: اضغط على اسمك لمعاينة التعديل. لن يتم حفظ أي تغييرات.",
+  "cancel": "إلغاء",
+  "saved": "تم الحفظ",
+  "lookingGood": "يبدو رائعًا.",
+  "profileChangesSaved": "تم حفظ تغييرات ملفك الشخصي في هذا النموذج التجريبي.",
+  "aboutApp": "حول سينما سكوب",
+  "madeForMovieLovers": "صُنع لعشاق الأفلام.",
+  "findNextFilmKeepFavorites": "اعثر على فيلمك القادم واحتفظ بالأفلام التي تحبها.",
+  "movieDataProvider": "مزود بيانات الأفلام",
+  "tmdbDisclaimer": "يستخدم هذا المنتج واجهة TMDB API، لكنه غير معتمد أو مدعوم من TMDB.",
+  "visitTmdb": "زيارة قاعدة بيانات الأفلام",
+  "logoAttribution": "إرشادات الشعار ونسب المصدر",
+  "prototypeDataDisclosure": "إفصاح بيانات النموذج التجريبي",
+  "prototypeDemo": "نموذج تجريبي",
+  "yourAccountYourChoices": "حسابك، واختياراتك",
+  "prototypeNotLive": "هذا نموذج أولي للمنتج وليس خدمة فعلية.",
+  "profileInformation": "معلومات الملف الشخصي",
+  "viewDemoProfile": "اعرض اسمك وبريدك الإلكتروني التجريبيين أو جرّب تعديلهما.",
+  "accountDeletion": "حذف الحساب",
+  "reviewDeletion": "راجع ما سيتم حذفه قبل التأكيد",
+  "reviewAccountDeletion": "مراجعة حذف الحساب",
+  "deleteAccountQuestion": "هل تريد حذف الحساب؟",
+  "actionPermanent": "هذا الإجراء نهائي.",
+  "deleteAccountExplanation": "سيؤدي حذف حسابك إلى إزالة ملفك الشخصي وأفلامك المحفوظة وبيانات الحساب.",
+  "beforeYouContinue": "قبل المتابعة",
+  "confirmPasswordNext": "ستحتاج إلى تأكيد كلمة المرور في الخطوة التالية.",
+  "keepMyAccount": "الاحتفاظ بحسابي",
+  "demoNoRealDeletion": "للتجربة فقط · لن يتم حذف أي حساب أو بيانات فعلية.",
+  "confirmItsYou": "تأكيد هويتك",
+  "confirmPasswordForEmail": "لحذف الحساب {email}، أكّد كلمة المرور.",
+  "enterPasswordToContinue": "أدخل كلمة المرور للمتابعة.",
+  "simulatedValidation": "تجربة توضيحية: اضغط على الحقل لإدخال كلمة مرور صحيحة بشكل تجريبي.",
+  "cancelKeepAccount": "إلغاء والاحتفاظ بالحساب",
+  "accountDeletedUpper": "تم حذف الحساب",
+  "accountDeleted": "تم\nحذف حسابك.",
+  "deletionDemoComplete": "اكتملت تجربة حذف الحساب. لم يتم حذف أي حساب حقيقي أو بيانات فعلية.",
+  "prototypeDemoConfirmation": "تأكيد النموذج التجريبي",
+  "loadingMovies": "جارٍ تحميل الأفلام…",
+  "loadingResults": "جارٍ تحميل النتائج…",
+  "loadingMovieDetails": "جارٍ تحميل تفاصيل الفيلم…",
+  "plotTwist": "مفاجأة غير متوقعة",
+  "couldNotLoadMovies": "تعذر تحميل الأفلام في الوقت الحالي.",
+  "pleaseTryAgain": "يرجى المحاولة مرة أخرى.",
+  "savedMoviesUnchanged": "لم تتغير أفلامك المحفوظة.",
+  "offline": "أنت غير متصل بالإنترنت",
+  "checkInternet": "تحقق من اتصالك بالإنترنت لاكتشاف المزيد من الأفلام.",
+  "discoveryNeedsInternet": "تحتاج خاصية الاستكشاف إلى اتصال بالإنترنت.",
+  "trailer": "الإعلان",
+  "glimpseOfStory": "لمحة من القصة",
+  "conceptFilmDemoPlayer": "فيلم تجريبي • مشغل توضيحي",
+  "noVideoAttached": "لا يوجد فيديو مرفق. تظهر عناصر التحكم لأغراض التصميم فقط.",
+  "findTrailersOnYoutube": "ابحث عن الإعلانات على YouTube",
+  "backToMovie": "العودة إلى الفيلم",
+  "noTrailerAvailable": "لا يتوفر إعلان",
+  "noTrailerForMovie": "لا يتوفر إعلان لهذا الفيلم حتى الآن.",
+  "youCanStillExplore": "لا يزال بإمكانك استكشاف تفاصيل الفيلم.",
+  "trailerAvailabilityNote": "يعتمد توفر الإعلان على مصدر بيانات الفيلم.",
+  "fourFilmsFourWorlds": "أربعة أفلام. أربعة عوالم لتعيش فيها.",
+  "curatedForMovieNight": "اختيارات مميزة لليلة السينمائية القادمة",
+  "personDetails": "تفاصيل الشخص",
+  "acting": "التمثيل",
+  "conceptCast": "طاقم تمثيل تجريبي",
+  "biography": "السيرة الذاتية",
+  "knownFor": "أعمال معروفة",
+  "movieCredits": "{count} أعمال سينمائية",
+  "apiStates": "حالات API",
+  "previewLoadingStates": "معاينة حالات تحميل الأفلام والاتصال: التحميل والخطأ وانقطاع الاتصال.",
+  "designPreviewOnly": "معاينة التصميم • ليست إعدادًا داخل التطبيق",
+  "watchedRecently": "شوهدت مؤخرًا",
+  "finishedThisStory": "لقد أنهيت هذه الحكاية.",
+  "findNextOneHome": "اعثر على حكايتك التالية في الرئيسية.",
+  "emptyWatchlistTitle": "حكايتك القادمة تبدأ هنا.",
+  "emptyWatchlistDescription": "احفظ فيلمًا في قائمة «للمشاهدة» واستعد لليلة سينمائية تستحق الانتظار.",
+  "remove": "إزالة",
+  "removedFromToWatch": "تمت الإزالة من قائمة «للمشاهدة»",
+  "undo": "تراجع",
+  "sortYourLibrary": "ترتيب مكتبتك",
+  "keepMovieEasyToFind": "اجعل العثور على فيلمك القادم أسهل.",
+  "titleAZ": "العنوان من أ إلى ي",
+  "highestRated": "الأعلى تقييمًا",
+  "newestRelease": "أحدث إصدار",
+  "applySort": "تطبيق الترتيب",
+  "theFullStory": "القصة كاملة",
+  "conceptFilmDemoSynopsis": "فيلم تجريبي · ملخص توضيحي",
+  "toWatch": "للمشاهدة",
+  "watched": "تمت مشاهدته",
+  "favorites": "المفضلة",
+  "search": "بحث",
+  "home": "الرئيسية",
+  "profile": "الملف الشخصي",
+  "activeFilterSummary": "ملخص عوامل التصفية النشطة",
+  "featureLabel": "عنوان الميزة",
+  "personalizedDiscoveryHeadline": "عنوان الاستكشاف المخصص",
+  "filterDiscoveryDescription": "وصف تصفية الأفلام",
+  "accountEmailPlaceholder": "you@example.com",
+  "demoEmail": "alex@email.com",
+  "demoName": "Alex Morgan",
+  "movieBeyondDunes": "ما وراء الكثبان",
+  "movieNeonAfterglow": "توهج النيون",
+  "movieLastOrbit": "المدار الأخير",
+  "movieSilentTide": "المد الصامت",
+  "genreAdventure": "مغامرة",
+  "genreDrama": "دراما",
+  "ratingOutOfTen": "{rating} / 10",
+  "ratingCount": "{count} تقييم",
+  "movieRuntime": "{hours} س {minutes} د",
+  "releaseYearGenre": "{year} · {genre}",
+  "ratingMinimum": "{rating}+",
+  "passwordResendCountdown": "{seconds}",
+  "directorName": "لينا ريفرز",
+  "languageEnglish": "الإنجليزية",
+  "miraSolis": "ميرا سوليس",
+  "jonahReed": "جونا ريد",
+  "ayaChen": "آيا تشين",
+  "asTheTraveler": "بدور المسافر",
+  "beyondDunesSynopsis": "في عالم تشكّلت ملامحه بفعل الرمال المتحركة، يتبع مسافر شاب إشارة غامضة قد تغيّر مستقبل البشرية.\n\nلكل اختيار ثمن. ومع اختبار الولاءات وتصاعد المخاطر، يتعين على الشخصيات تحديد ما هي مستعدة للتضحية به من أجل الأشخاص والأماكن التي تعتبرها موطنًا لها.\n\nحكاية تتمحور حول الشخصيات، وتتناول الشجاعة والانتماء والروابط غير المتوقعة التي تغيّر مجرى الحياة.",
+  "neonAfterglowSynopsis": "تقود صورة مفقودة صحفيًا يعمل في نوبة ليلية إلى عالم مدينة مضاء بالنيون، حيث لكل سر ثمن.\n\nلكل اختيار ثمن. ومع اختبار الولاءات وتصاعد المخاطر، يتعين على الشخصيات تحديد ما هي مستعدة للتضحية به من أجل الأشخاص والأماكن التي تعتبرها موطنًا لها.\n\nحكاية تتمحور حول الشخصيات، وتتناول الشجاعة والانتماء والروابط غير المتوقعة التي تغيّر مجرى الحياة.",
+  "lastOrbitSynopsis": "بعد أن تقطعت به السبل عند أطراف نظام شمسي آخذ في الخفوت، يجد رائد فضاء نفسه أمام خيار بين طريق العودة واكتشاف سيغيّر كل شيء.\n\nلكل اختيار ثمن. ومع اختبار الولاءات وتصاعد المخاطر، يتعين على الشخصيات تحديد ما هي مستعدة للتضحية به من أجل الأشخاص والأماكن التي تعتبرها موطنًا لها.\n\nحكاية تتمحور حول الشخصيات، وتتناول الشجاعة والانتماء والروابط غير المتوقعة التي تغيّر مجرى الحياة.",
+  "silentTideSynopsis": "عندما يختفي حارس منارة قبل عاصفة عنيفة، تعود ابنته إلى الساحل لتكشف الأسرار التي أخفتها الجزيرة.\n\nلكل اختيار ثمن. ومع اختبار الولاءات وتصاعد المخاطر، يتعين على الشخصيات تحديد ما هي مستعدة للتضحية به من أجل الأشخاص والأماكن التي تعتبرها موطنًا لها.\n\nحكاية تتمحور حول الشخصيات، وتتناول الشجاعة والانتماء والروابط غير المتوقعة التي تغيّر مجرى الحياة.",
+  "conceptPersonBiography": "ميرا سوليس ممثلة خيالية ابتُكرت ضمن التصور السينمائي لتطبيق سينما سكوب.",
+  "personMovieCreditCount": "{count} عمل سينمائي",
+    "system": "حسب الجهاز",
+  "english": "الإنجليزية",
+  "arabic": "العربية",
+  "guest": "ضيف",
+  "guestAccount": "أنت تستخدم حساب ضيف.",
+  "guestLosesLists": "حساب الضيف سيفقد قوائمه.",
+  "logInAgainRetry": "سجّل الدخول من جديد ثم حاول مرة أخرى.",
+  "resetEmailSent": "تم إرسال رسالة إعادة تعيين كلمة المرور.",
+  "somethingWentWrong": "حدث خطأ غير متوقع.",
+  "couldNotSave": "تعذر حفظ التغييرات.",
+  "changePassword": "تغيير كلمة المرور",
+  "logOutQuestion": "هل تريد تسجيل الخروج؟",
+  "@goodEvening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@filmCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@appVersionMadeFor": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@resendAvailableIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "@confirmPasswordForEmail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "@movieCredits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@ratingOutOfTen": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "@ratingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@movieRuntime": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@releaseYearGenre": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "@ratingMinimum": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "@passwordResendCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "@personMovieCreditCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

@@ -11,6 +11,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'package:cinema_scope/core/di/firebase_module.dart' as _i685;
+import 'package:cinema_scope/core/di/prefs_module.dart' as _i474;
 import 'package:cinema_scope/features/auth/data/repo/auth_data_source_imp.dart'
     as _i227;
 import 'package:cinema_scope/features/auth/data/repo/auth_repo_imp.dart'
@@ -108,6 +109,26 @@ import 'package:cinema_scope/features/home/presentation/view_model/TopRated_Tv/t
     as _i193;
 import 'package:cinema_scope/features/home/presentation/view_model/TvShow_trend/tv_show_trend_cubit.dart'
     as _i477;
+import 'package:cinema_scope/features/profile/data/datasources/profile_remote_data_source.dart'
+    as _i900;
+import 'package:cinema_scope/features/profile/data/repositories/profile_repository_impl.dart'
+    as _i195;
+import 'package:cinema_scope/features/profile/data/repositories/settings_repository_impl.dart'
+    as _i228;
+import 'package:cinema_scope/features/profile/domain/repositories/profile_repository.dart'
+    as _i367;
+import 'package:cinema_scope/features/profile/domain/repositories/settings_repository.dart'
+    as _i873;
+import 'package:cinema_scope/features/profile/domain/usecases/profile_usecases.dart'
+    as _i813;
+import 'package:cinema_scope/features/profile/presentation/cubit/account_cubit.dart'
+    as _i331;
+import 'package:cinema_scope/features/profile/presentation/cubit/profile_cubit.dart'
+    as _i528;
+import 'package:cinema_scope/features/profile/presentation/cubit/settings_cubit.dart'
+    as _i187;
+import 'package:cinema_scope/features/profile/presentation/cubit/stats_cubit.dart'
+    as _i142;
 import 'package:cinema_scope/features/watchList/data/repo/library_remote_data_source_imp.dart'
     as _i737;
 import 'package:cinema_scope/features/watchList/data/repo/library_repository_impl.dart'
@@ -124,6 +145,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' as _i974;
 import 'package:firebase_auth/firebase_auth.dart' as _i59;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -133,8 +155,13 @@ extension GetItInjectableX on _i174.GetIt {
   }) {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final firebaseModule = _$FirebaseModule();
+    final prefsModule = _$PrefsModule();
     gh.lazySingleton<_i974.FirebaseFirestore>(() => firebaseModule.firestore);
     gh.lazySingleton<_i59.FirebaseAuth>(() => firebaseModule.auth);
+    gh.lazySingleton<_i460.SharedPreferencesAsync>(() => prefsModule.prefs);
+    gh.lazySingleton<_i873.SettingsRepository>(
+      () => _i228.SettingsRepositoryImpl(gh<_i460.SharedPreferencesAsync>()),
+    );
     gh.factory<_i365.LibraryRemoteDataSource>(
       () => _i737.LibraryRemoteDataSourceImpl(
         gh<_i974.FirebaseFirestore>(),
@@ -146,12 +173,21 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i987.DetailsDataSourceImp(gh<_i896.DetailsApiInterface>()),
     );
     gh.factory<_i391.HomeApiInterface>(() => _i158.HomeApiImp());
+    gh.lazySingleton<_i900.ProfileRemoteDataSource>(
+      () => _i900.ProfileRemoteDataSource(
+        gh<_i59.FirebaseAuth>(),
+        gh<_i974.FirebaseFirestore>(),
+      ),
+    );
     gh.factory<_i166.AuthDataSourceInterface>(() => _i227.AuthDataSourceImp());
     gh.factory<_i878.DetailsRepoInterface>(
       () => _i956.DetailsRepoImp(gh<_i816.DetailsDataSourceInterface>()),
     );
     gh.factory<_i369.GetPersonDetailsUseCase>(
       () => _i369.GetPersonDetailsUseCase(gh<_i878.DetailsRepoInterface>()),
+    );
+    gh.factory<_i187.SettingsCubit>(
+      () => _i187.SettingsCubit(gh<_i873.SettingsRepository>()),
     );
     gh.factory<_i665.LibraryRepository>(
       () => _i262.LibraryRepositoryImpl(gh<_i365.LibraryRemoteDataSource>()),
@@ -170,6 +206,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i568.AuthSignWithGoogleUseCase>(
       () => _i568.AuthSignWithGoogleUseCase(gh<_i623.AuthRepoInterface>()),
+    );
+    gh.lazySingleton<_i367.ProfileRepository>(
+      () => _i195.ProfileRepositoryImpl(gh<_i900.ProfileRemoteDataSource>()),
     );
     gh.factory<_i926.AuthCubit>(
       () => _i926.AuthCubit(
@@ -202,8 +241,33 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i96.MovieDetailsUseCase>(
       () => _i96.MovieDetailsUseCase(gh<_i878.DetailsRepoInterface>()),
     );
+    gh.factory<_i142.StatsCubit>(
+      () => _i142.StatsCubit(gh<_i645.GetWatchList>()),
+    );
+    gh.lazySingleton<_i813.WatchProfile>(
+      () => _i813.WatchProfile(gh<_i367.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i813.UpdateName>(
+      () => _i813.UpdateName(gh<_i367.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i813.SendPasswordReset>(
+      () => _i813.SendPasswordReset(gh<_i367.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i813.SignOut>(
+      () => _i813.SignOut(gh<_i367.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i813.DeleteAccount>(
+      () => _i813.DeleteAccount(gh<_i367.ProfileRepository>()),
+    );
     gh.factory<_i343.TvShowDetailsCubit>(
       () => _i343.TvShowDetailsCubit(gh<_i662.GetTvShowDetailsUseCase>()),
+    );
+    gh.factory<_i331.AccountCubit>(
+      () => _i331.AccountCubit(
+        gh<_i813.SignOut>(),
+        gh<_i813.DeleteAccount>(),
+        gh<_i813.SendPasswordReset>(),
+      ),
     );
     gh.factory<_i801.MovieDetailsCubit>(
       () => _i801.MovieDetailsCubit(gh<_i96.MovieDetailsUseCase>()),
@@ -226,6 +290,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i645.AddToList>(),
         gh<_i645.RemoveFromList>(),
       ),
+    );
+    gh.factory<_i528.ProfileCubit>(
+      () =>
+          _i528.ProfileCubit(gh<_i813.WatchProfile>(), gh<_i813.UpdateName>()),
     );
     gh.factory<_i803.AiringTodayTvUseCase>(
       () => _i803.AiringTodayTvUseCase(gh<_i415.HomeRepoInterface>()),
@@ -292,3 +360,5 @@ extension GetItInjectableX on _i174.GetIt {
 }
 
 class _$FirebaseModule extends _i685.FirebaseModule {}
+
+class _$PrefsModule extends _i474.PrefsModule {}
