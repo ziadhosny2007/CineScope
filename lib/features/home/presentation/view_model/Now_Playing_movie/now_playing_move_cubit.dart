@@ -15,7 +15,6 @@ class NowPlayingMovieCubit extends Cubit<NowPlayingMovieState> {
     emit(NowPlayingMovieLoading());
 
     final res = await _useCase.invoke(page: page);
-      print('CUBIT page: $page');
 
     switch (res) {
       case Success():

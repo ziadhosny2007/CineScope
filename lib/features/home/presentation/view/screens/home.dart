@@ -339,7 +339,7 @@ class _HomeState extends State<Home> {
                     vertical: 10.h,
                   ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       // HEADER
                       Row(

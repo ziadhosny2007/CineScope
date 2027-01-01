@@ -8,7 +8,9 @@ import 'package:cinema_scope/features/details/presentation/view/screens/person_d
 import 'package:cinema_scope/features/details/presentation/view/screens/tv_season_details.dart';
 import 'package:cinema_scope/features/details/presentation/view_model/movie_details/movie_details_cubit.dart';
 import 'package:cinema_scope/features/details/presentation/view_model/tv_details/tv_show_details_cubit.dart';
+import 'package:cinema_scope/features/details/presentation/view_model/watchList/watchlist.dart';
 import 'package:cinema_scope/features/home/presentation/view/widget/item_widget.dart';
+import 'package:cinema_scope/features/watchList/domain/entities/media_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,18 +29,11 @@ class Details extends StatefulWidget {
 }
 
 class _DetailsState extends State<Details> {
-  bool toWatch = true;
-  bool watched = false;
-  bool saved = true;
   bool expanded = false;
-  bool bookmarked = false;
 
   static const String _imageBaseUrl = 'https://image.tmdb.org/t/p/';
 
-  // =========================================================
   // COLORS
-  // =========================================================
-
   ThemeData get _theme => Theme.of(context);
   Color get _bg => _theme.scaffoldBackgroundColor;
   Color get _card => _theme.hoverColor;
@@ -62,24 +57,49 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
   // BUILD
-  // =========================================================
-
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: ThemeData.estimateBrightnessForColor(_bg) == Brightness.dark
-          ? SystemUiOverlayStyle.light
-          : SystemUiOverlayStyle.dark,
-      child: widget.isMovie ? _movieProvider() : _tvProvider(),
+    final mediaType = widget.isMovie ? 'movie' : 'tv';
+
+    return BlocProvider(
+      create: (_) =>
+          serviceLocator<MediaStatusCubit>()..load('${mediaType}_${widget.id}'),
+      child: BlocListener<MediaStatusCubit, MediaStatusState>(
+        listenWhen: (_, current) => current.error != null,
+        listener: (_, state) => _showMessage(state.error!),
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: ThemeData.estimateBrightnessForColor(_bg) == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
+          child: widget.isMovie ? _movieProvider() : _tvProvider(),
+        ),
+      ),
     );
   }
 
-  // =========================================================
-  // OPEN PERSON DETAILS
-  // =========================================================
+  // WATCHLIST ITEMS
+  MediaItem _movieItem(MovieDetailsEntity movie) => MediaItem(
+        id: movie.id,
+        mediaType: 'movie',
+        title: movie.title,
+        posterPath: movie.posterPath,
+        year: movie.releaseDate.split('-').first,
+        genre: movie.genres.isEmpty ? '' : movie.genres.first.name,
+        rating: movie.voteAverage.toDouble(),
+      );
 
+  MediaItem _tvItem(tv.TvShowDetailsEntity show) => MediaItem(
+        id: show.id,
+        mediaType: 'tv',
+        title: show.name,
+        posterPath: show.posterPath,
+        year: show.firstAirDate.split('-').first,
+        genre: show.genres.isEmpty ? '' : show.genres.first.name,
+        rating: show.voteAverage.toDouble(),
+      );
+
+  // PERSON DETAILS
   void _openPersonDetails(int personId) {
     if (personId <= 0) return;
 
@@ -88,10 +108,7 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
-  // MOVIE PROVIDER
-  // =========================================================
-
+  // PROVIDERS
   Widget _movieProvider() {
     return BlocProvider(
       create: (_) =>
@@ -116,10 +133,6 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
-  // TV SHOW PROVIDER
-  // =========================================================
-
   Widget _tvProvider() {
     return BlocProvider(
       create: (_) =>
@@ -134,8 +147,8 @@ class _DetailsState extends State<Details> {
             return _error(
               state.message,
               () => context.read<TvShowDetailsCubit>().getTvShowDetails(
-                widget.id,
-              ),
+                    widget.id,
+                  ),
             );
           }
 
@@ -145,10 +158,7 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
-  // MOVIE CONTENT
-  // =========================================================
-
+  // CONTENT
   Widget _movieContent(MovieDetailsEntity movie) {
     return Scaffold(
       backgroundColor: _bg,
@@ -172,10 +182,6 @@ class _DetailsState extends State<Details> {
       ),
     );
   }
-
-  // =========================================================
-  // TV SHOW CONTENT
-  // =========================================================
 
   Widget _tvShowContent(tv.TvShowDetailsEntity show) {
     return Scaffold(
@@ -203,10 +209,7 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
   // LOADING
-  // =========================================================
-
   Widget _loading([String message = 'Loading details...']) {
     Widget bone(double width, double height, [double radius = 8]) {
       return Bone(
@@ -271,10 +274,7 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
   // ERROR
-  // =========================================================
-
   Widget _error(String message, VoidCallback onRetry) {
     return Scaffold(
       backgroundColor: _bg,
@@ -322,10 +322,6 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
-  // BACK BUTTON
-  // =========================================================
-
   Widget _backButton() {
     return IconButton(
       onPressed: () => Navigator.maybePop(context),
@@ -333,10 +329,7 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
   // MOVIE APP BAR
-  // =========================================================
-
   Widget _appBar(MovieDetailsEntity movie) {
     return SliverAppBar(
       stretch: true,
@@ -346,7 +339,6 @@ class _DetailsState extends State<Details> {
       surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
       leadingWidth: 68.w,
-
       leading: Padding(
         padding: EdgeInsets.only(left: 24.w),
         child: Center(
@@ -366,10 +358,7 @@ class _DetailsState extends State<Details> {
           child: Text('Library', style: _t(13)),
         ),
         SizedBox(width: 12.w),
-        _iconButton(
-          bookmarked ? Icons.bookmark : Icons.bookmark_border,
-          () => setState(() => bookmarked = !bookmarked),
-        ),
+        _bookmarkButton(_movieItem(movie)),
         SizedBox(width: 24.w),
       ],
       flexibleSpace: FlexibleSpaceBar(
@@ -403,10 +392,7 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
   // MOVIE INFORMATION
-  // =========================================================
-
   List<Widget> _info(MovieDetailsEntity movie) {
     final year = movie.releaseDate.isNotEmpty
         ? movie.releaseDate.split('-').first
@@ -465,7 +451,7 @@ class _DetailsState extends State<Details> {
         ),
       ),
       SizedBox(height: 12.h),
-      _watchlistButtons(),
+      _watchlistButtons(_movieItem(movie)),
       SizedBox(height: 26.h),
       Text('The story', style: _t(18, weight: FontWeight.w700)),
       SizedBox(height: 10.h),
@@ -486,10 +472,7 @@ class _DetailsState extends State<Details> {
     ];
   }
 
-  // =========================================================
-  // TV SHOW APP BAR
-  // =========================================================
-
+  // TV APP BAR
   Widget _tvAppBar(tv.TvShowDetailsEntity show) {
     return SliverAppBar(
       stretch: true,
@@ -518,10 +501,7 @@ class _DetailsState extends State<Details> {
           child: Text('TV SERIES', style: _t(11, weight: FontWeight.w700)),
         ),
         SizedBox(width: 12.w),
-        _iconButton(
-          bookmarked ? Icons.bookmark : Icons.bookmark_border,
-          () => setState(() => bookmarked = !bookmarked),
-        ),
+        _bookmarkButton(_tvItem(show)),
         SizedBox(width: 24.w),
       ],
       flexibleSpace: FlexibleSpaceBar(
@@ -575,10 +555,7 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
-  // TV SHOW INFORMATION
-  // =========================================================
-
+  // TV INFORMATION
   List<Widget> _tvInfo(tv.TvShowDetailsEntity show) {
     final year = show.firstAirDate.isNotEmpty
         ? show.firstAirDate.split('-').first
@@ -644,7 +621,7 @@ class _DetailsState extends State<Details> {
         ),
       ),
       SizedBox(height: 12.h),
-      _watchlistButtons(),
+      _watchlistButtons(_tvItem(show)),
       SizedBox(height: 24.h),
       Text('The story', style: _t(18, weight: FontWeight.w700)),
       SizedBox(height: 10.h),
@@ -684,40 +661,52 @@ class _DetailsState extends State<Details> {
     ];
   }
 
-  // =========================================================
   // WATCHLIST BUTTONS
-  // =========================================================
+  Widget _bookmarkButton(MediaItem item) {
+    return BlocBuilder<MediaStatusCubit, MediaStatusState>(
+      builder: (context, state) => _iconButton(
+        state.lists.contains(ListType.toWatch)
+            ? Icons.bookmark
+            : Icons.bookmark_border,
+        () => context.read<MediaStatusCubit>().toggle(ListType.toWatch, item),
+      ),
+    );
+  }
 
-  Widget _watchlistButtons() {
-    return Row(
-      children: [
-        Expanded(
-          flex: 4,
-          child: _chip(
-            toWatch ? '✓ To watch' : 'To watch',
-            toWatch,
-            () => setState(() => toWatch = !toWatch),
+  Widget _watchlistButtons(MediaItem item) {
+    return BlocBuilder<MediaStatusCubit, MediaStatusState>(
+      builder: (context, state) {
+        Widget button(ListType type, String off, String on) {
+          final active = state.lists.contains(type);
+
+          return _chip(
+            active ? on : off,
+            active,
+            () => context.read<MediaStatusCubit>().toggle(type, item),
+          );
+        }
+
+        return Opacity(
+          opacity: state.isLoading ? 0.5 : 1,
+          child: Row(
+            spacing: 10.w,
+            children: [
+              Expanded(
+                flex: 4,
+                child: button(ListType.toWatch, 'To watch', '✓ To watch'),
+              ),
+              Expanded(
+                flex: 4,
+                child: button(ListType.watched, 'Watched', '✓ Watched'),
+              ),
+              Expanded(
+                flex: 3,
+                child: button(ListType.favorites, '♡ Save', '♥ Saved'),
+              ),
+            ],
           ),
-        ),
-        SizedBox(width: 10.w),
-        Expanded(
-          flex: 4,
-          child: _chip(
-            watched ? '✓ Watched' : 'Watched',
-            watched,
-            () => setState(() => watched = !watched),
-          ),
-        ),
-        SizedBox(width: 10.w),
-        Expanded(
-          flex: 3,
-          child: _chip(
-            saved ? '♥ Saved' : '♡ Save',
-            saved,
-            () => setState(() => saved = !saved),
-          ),
-        ),
-      ],
+        );
+      },
     );
   }
 
@@ -735,41 +724,22 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
-  // TRAILER - MOVIE
-  // =========================================================
-
+  // TRAILERS
   Future<void> _watchTrailer(MovieDetailsEntity movie) async {
     final videos = movie.videos.results.where((video) {
       return video.site.trim().toLowerCase() == 'youtube' &&
           video.key.trim().isNotEmpty;
     }).toList();
 
-    debugPrint('========== MOVIE TRAILER ==========');
-    debugPrint('Movie: ${movie.title}');
-    debugPrint('Total YouTube videos: ${videos.length}');
-
-    for (final video in videos) {
-      debugPrint(
-        'Name: ${video.name} | Type: ${video.type} | '
-        'Official: ${video.official} | Key: ${video.key}',
-      );
-    }
-
     final trailer = _selectTrailer(videos);
 
     if (trailer == null) {
-      _showTrailerMessage('Trailer is not available for this movie');
+      _showMessage('Trailer is not available for this movie');
       return;
     }
 
-    debugPrint('Selected movie trailer: ${trailer.name}');
     await _openYoutubeVideo(trailer.key);
   }
-
-  // =========================================================
-  // TRAILER - TV SHOW
-  // =========================================================
 
   Future<void> _watchTvTrailer(tv.TvShowDetailsEntity show) async {
     final videos = show.videos.where((video) {
@@ -777,35 +747,15 @@ class _DetailsState extends State<Details> {
           video.key.trim().isNotEmpty;
     }).toList();
 
-    debugPrint('========== TV SHOW TRAILER ==========');
-    debugPrint('TV Show: ${show.name}');
-    debugPrint('Total videos: ${show.videos.length}');
-    debugPrint('Total YouTube videos: ${videos.length}');
-
-    for (final video in show.videos) {
-      debugPrint(
-        'Name: ${video.name} | Site: ${video.site} | '
-        'Type: ${video.type} | Official: ${video.official} | '
-        'Key: ${video.key}',
-      );
-    }
-
     final trailer = _selectTrailer(videos);
 
     if (trailer == null) {
-      _showTrailerMessage('Trailer is not available for this TV show');
+      _showMessage('Trailer is not available for this TV show');
       return;
     }
 
-    debugPrint('Selected TV trailer: ${trailer.name}');
-    debugPrint('Selected TV trailer key: ${trailer.key}');
-
     await _openYoutubeVideo(trailer.key);
   }
-
-  // =========================================================
-  // SELECT BEST TRAILER
-  // =========================================================
 
   T? _selectTrailer<T>(List<T> videos) {
     if (videos.isEmpty) return null;
@@ -816,79 +766,52 @@ class _DetailsState extends State<Details> {
     bool isOfficial(T video) => (video as dynamic).official == true;
 
     for (final video in videos) {
-      if (getType(video) == 'trailer' && isOfficial(video)) {
-        return video;
-      }
+      if (getType(video) == 'trailer' && isOfficial(video)) return video;
     }
 
     for (final video in videos) {
-      if (getType(video) == 'trailer') {
-        return video;
-      }
+      if (getType(video) == 'trailer') return video;
     }
 
     for (final video in videos) {
-      if (getType(video) == 'teaser') {
-        return video;
-      }
+      if (getType(video) == 'teaser') return video;
     }
 
     return videos.first;
   }
 
-  // =========================================================
-  // OPEN YOUTUBE VIDEO
-  // =========================================================
-
   Future<void> _openYoutubeVideo(String key) async {
     final cleanKey = key.trim();
 
     if (cleanKey.isEmpty) {
-      _showTrailerMessage('Invalid trailer link');
+      _showMessage('Invalid trailer link');
       return;
     }
 
     final youtubeUrl = Uri.https('www.youtube.com', '/watch', {'v': cleanKey});
-
     final fallbackUrl = Uri.https('youtu.be', '/$cleanKey');
 
     try {
-      debugPrint('Opening YouTube URL: $youtubeUrl');
-
       final opened = await launchUrl(
         youtubeUrl,
         mode: LaunchMode.externalApplication,
       );
-
-      if (opened) {
-        debugPrint('YouTube opened successfully');
-        return;
-      }
-
-      debugPrint('Primary URL failed. Trying fallback URL.');
+      if (opened) return;
 
       final fallbackOpened = await launchUrl(
         fallbackUrl,
         mode: LaunchMode.externalApplication,
       );
-
-      if (fallbackOpened) {
-        debugPrint('Fallback URL opened successfully');
-      } else {
-        _showTrailerMessage('Could not open the trailer');
-      }
+      if (!fallbackOpened) _showMessage('Could not open the trailer');
     } catch (e, stackTrace) {
       debugPrint('YouTube launch error: $e');
       debugPrintStack(stackTrace: stackTrace);
-      _showTrailerMessage('Could not open the trailer');
+      _showMessage('Could not open the trailer');
     }
   }
 
-  // =========================================================
-  // TRAILER MESSAGE
-  // =========================================================
-
-  void _showTrailerMessage(String message) {
+  // SNACKBAR
+  void _showMessage(String message) {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context)
@@ -905,10 +828,7 @@ class _DetailsState extends State<Details> {
       );
   }
 
-  // =========================================================
   // SECTION TITLE
-  // =========================================================
-
   Widget _title(String text) {
     return SliverPadding(
       padding: EdgeInsets.fromLTRB(24.w, 26.h, 24.w, 14.h),
@@ -918,10 +838,7 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
-  // MOVIE CAST
-  // =========================================================
-
+  // CAST
   Widget _cast(MovieDetailsEntity movie) {
     final cast = movie.credits.cast;
 
@@ -945,10 +862,6 @@ class _DetailsState extends State<Details> {
       imageSize: 'w185',
     );
   }
-
-  // =========================================================
-  // TV CAST
-  // =========================================================
 
   Widget _tvCast(tv.TvShowDetailsEntity show) {
     final cast = show.credits.cast;
@@ -974,10 +887,7 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
-  // SIMILAR MOVIES
-  // =========================================================
-
+  // SIMILAR
   Widget _similar(MovieDetailsEntity movie) {
     final similar = movie.similar.results;
 
@@ -1011,10 +921,6 @@ class _DetailsState extends State<Details> {
       ),
     );
   }
-
-  // =========================================================
-  // SIMILAR TV SHOWS
-  // =========================================================
 
   Widget _tvSimilar(tv.TvShowDetailsEntity show) {
     final similar = show.similar;
@@ -1050,10 +956,7 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
-  // TV SEASONS
-  // =========================================================
-
+  // SEASONS
   Widget _tvSeasons(tv.TvShowDetailsEntity show) {
     final seasons = show.seasons;
 
@@ -1150,10 +1053,7 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
-  // MOVIE CREW
-  // =========================================================
-
+  // CREW
   Widget _crew(MovieDetailsEntity movie) {
     MovieCrewEntity? director;
 
@@ -1192,10 +1092,6 @@ class _DetailsState extends State<Details> {
       ),
     );
   }
-
-  // =========================================================
-  // TV CREW
-  // =========================================================
 
   Widget _tvCrew(tv.TvShowDetailsEntity show) {
     final creators = show.createdBy;
@@ -1238,10 +1134,7 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
   // HORIZONTAL ITEMS
-  // =========================================================
-
   Widget _horizontalItems(
     List<(String, String, String, int)> items, {
     required double imageHeight,
@@ -1298,10 +1191,6 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
-  // EMPTY SECTION
-  // =========================================================
-
   Widget _emptySection(String message) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
@@ -1311,10 +1200,7 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
   // CHIP
-  // =========================================================
-
   Widget _chip(String label, bool active, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
@@ -1330,10 +1216,7 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
   // ICON BUTTON
-  // =========================================================
-
   Widget _iconButton(IconData icon, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
@@ -1350,10 +1233,7 @@ class _DetailsState extends State<Details> {
     );
   }
 
-  // =========================================================
   // NETWORK IMAGE
-  // =========================================================
-
   Widget _networkImage(String path, {String size = 'w500'}) {
     Widget imagePlaceholder() {
       return SizedBox.expand(
@@ -1378,10 +1258,8 @@ class _DetailsState extends State<Details> {
       return errorPlaceholder();
     }
 
-    final imageUrl = '$_imageBaseUrl$size$path';
-
     return CachedNetworkImage(
-      imageUrl: imageUrl,
+      imageUrl: '$_imageBaseUrl$size$path',
       width: double.infinity,
       fit: BoxFit.cover,
       placeholder: (context, url) => imagePlaceholder(),
