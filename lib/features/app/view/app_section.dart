@@ -1,6 +1,6 @@
 import 'package:cinema_scope/features/app/view_model/app_section_cubit.dart';
 import 'package:cinema_scope/features/home/presentation/view/screens/home.dart';
-import 'package:cinema_scope/features/profile.dart';
+import 'package:cinema_scope/features/profile/presentation/view/screens/profile_screen.dart';
 import 'package:cinema_scope/features/search.dart';
 import 'package:cinema_scope/features/watchList/presentation/view/screens/watch_list.dart';
 import 'package:flutter/cupertino.dart';
@@ -44,7 +44,7 @@ class _AppSectionViewState extends State<AppSectionView> {
       case 2:
         return WatchList();
       case 3:
-        return Profile();
+        return ProfileScreen();
       default:
         return const SizedBox.shrink();
     }

@@ -11,9 +11,12 @@ part 'coming_soon_tv_state.dart';
 class ComingSoonTvCubit extends Cubit<ComingSoonTvState> {
   ComingSoonTvCubit(this._useCase) : super(ComingSoonTvInitial());
   final ComingSoonTvUseCase _useCase;
-  Future<void> getComingSoonTv({int page = 1}) async {
+  Future<void> getComingSoonTv({
+    int page = 1,
+    String language = 'en-US',
+  }) async {
     emit(ComingSoonTvLoading());
-    final res = await _useCase.invoke(page: page);
+    final res = await _useCase.invoke(page: page, language: language);
     switch (res) {
       case Success():
         emit(ComingSoonTvSuccess(res.data));

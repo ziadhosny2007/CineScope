@@ -5,11 +5,24 @@ import 'package:cinema_scope/features/details/domain/entities/tv_details_entity.
 import 'package:cinema_scope/features/details/domain/entities/tv_season_details_entity.dart';
 
 abstract class DetailsRepoInterface {
-  Future<Result<MovieDetailsEntity>> getMovieDetails(int id);
-  Future<Result<TvShowDetailsEntity>> getTvShowDetails(int id);
+  Future<Result<MovieDetailsEntity>> getMovieDetails(
+    int id, {
+    String language = 'en-US',
+  });
+
+  Future<Result<TvShowDetailsEntity>> getTvShowDetails(
+    int id, {
+    String language = 'en-US',
+  });
+
   Future<Result<TvSeasonDetailsEntity>> getTvSeasonDetails({
     required int id,
     required int seasonNumber,
+    String language = 'en-US',
   });
-  Future<Result<PersonDetailsEntity>> getPersonDetails(int personId);
+
+  Future<Result<PersonDetailsEntity>> getPersonDetails(
+    int personId, {
+    String language = 'en-US',
+  });
 }

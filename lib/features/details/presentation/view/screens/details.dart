@@ -10,13 +10,17 @@ import 'package:cinema_scope/features/details/presentation/view_model/movie_deta
 import 'package:cinema_scope/features/details/presentation/view_model/tv_details/tv_show_details_cubit.dart';
 import 'package:cinema_scope/features/details/presentation/view_model/watchList/watchlist.dart';
 import 'package:cinema_scope/features/home/presentation/view/widget/item_widget.dart';
+import 'package:cinema_scope/features/profile/presentation/cubit/settings_cubit.dart';
 import 'package:cinema_scope/features/watchList/domain/entities/media_item.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+// أضف Import ملف SettingsCubit هنا.
 
 class Details extends StatefulWidget {
   const Details({super.key, required this.id, required this.isMovie});
@@ -32,6 +36,23 @@ class _DetailsState extends State<Details> {
   bool expanded = false;
 
   static const String _imageBaseUrl = 'https://image.tmdb.org/t/p/';
+
+  S get _l10n => S.of(context);
+
+  // LANGUAGE
+  String _getApiLanguage(String languageCode) {
+    return languageCode == 'ar' ? 'ar-SA' : 'en-US';
+  }
+
+  String get _currentApiLanguage {
+    final languageCode = context
+        .read<SettingsCubit>()
+        .state
+        .locale
+        .languageCode;
+
+    return _getApiLanguage(languageCode);
+  }
 
   // COLORS
   ThemeData get _theme => Theme.of(context);
@@ -80,24 +101,24 @@ class _DetailsState extends State<Details> {
 
   // WATCHLIST ITEMS
   MediaItem _movieItem(MovieDetailsEntity movie) => MediaItem(
-        id: movie.id,
-        mediaType: 'movie',
-        title: movie.title,
-        posterPath: movie.posterPath,
-        year: movie.releaseDate.split('-').first,
-        genre: movie.genres.isEmpty ? '' : movie.genres.first.name,
-        rating: movie.voteAverage.toDouble(),
-      );
+    id: movie.id,
+    mediaType: 'movie',
+    title: movie.title,
+    posterPath: movie.posterPath,
+    year: movie.releaseDate.split('-').first,
+    genre: movie.genres.isEmpty ? '' : movie.genres.first.name,
+    rating: movie.voteAverage.toDouble(),
+  );
 
   MediaItem _tvItem(tv.TvShowDetailsEntity show) => MediaItem(
-        id: show.id,
-        mediaType: 'tv',
-        title: show.name,
-        posterPath: show.posterPath,
-        year: show.firstAirDate.split('-').first,
-        genre: show.genres.isEmpty ? '' : show.genres.first.name,
-        rating: show.voteAverage.toDouble(),
-      );
+    id: show.id,
+    mediaType: 'tv',
+    title: show.name,
+    posterPath: show.posterPath,
+    year: show.firstAirDate.split('-').first,
+    genre: show.genres.isEmpty ? '' : show.genres.first.name,
+    rating: show.voteAverage.toDouble(),
+  );
 
   // PERSON DETAILS
   void _openPersonDetails(int personId) {
@@ -111,49 +132,86 @@ class _DetailsState extends State<Details> {
   // PROVIDERS
   Widget _movieProvider() {
     return BlocProvider(
-      create: (_) =>
-          serviceLocator<MovieDetailsCubit>()..getMovieDetails(widget.id),
-      child: BlocBuilder<MovieDetailsCubit, MovieDetailsState>(
-        builder: (context, state) {
-          if (state is MovieDetailsSuccess) {
-            return _movieContent(state.data);
-          }
+      create: (context) {
+        final language = _getApiLanguage(
+          context.read<SettingsCubit>().state.locale.languageCode,
+        );
 
-          if (state is MovieDetailsError) {
-            return _error(
-              state.error,
-              () =>
-                  context.read<MovieDetailsCubit>().getMovieDetails(widget.id),
-            );
-          }
+        return serviceLocator<MovieDetailsCubit>()
+          ..getMovieDetails(widget.id, language: language);
+      },
+      child: BlocListener<SettingsCubit, SettingsState>(
+        listenWhen: (previous, current) =>
+            previous.locale.languageCode != current.locale.languageCode,
+        listener: (context, state) {
+          final language = _getApiLanguage(state.locale.languageCode);
 
-          return _loading('Loading movie details...');
+          context.read<MovieDetailsCubit>().getMovieDetails(
+            widget.id,
+            language: language,
+          );
         },
+        child: BlocBuilder<MovieDetailsCubit, MovieDetailsState>(
+          builder: (context, state) {
+            if (state is MovieDetailsSuccess) {
+              return _movieContent(state.data);
+            }
+
+            if (state is MovieDetailsError) {
+              return _error(state.error, () {
+                context.read<MovieDetailsCubit>().getMovieDetails(
+                  widget.id,
+                  language: _currentApiLanguage,
+                );
+              });
+            }
+
+            return _loading(_l10n.loadingMovieDetails);
+          },
+        ),
       ),
     );
   }
 
   Widget _tvProvider() {
     return BlocProvider(
-      create: (_) =>
-          serviceLocator<TvShowDetailsCubit>()..getTvShowDetails(widget.id),
-      child: BlocBuilder<TvShowDetailsCubit, TvShowDetailsState>(
-        builder: (context, state) {
-          if (state is TvShowDetailsSuccess) {
-            return _tvShowContent(state.data);
-          }
+      create: (context) {
+        final language = _getApiLanguage(
+          context.read<SettingsCubit>().state.locale.languageCode,
+        );
 
-          if (state is TvShowDetailsError) {
-            return _error(
-              state.message,
-              () => context.read<TvShowDetailsCubit>().getTvShowDetails(
-                    widget.id,
-                  ),
-            );
-          }
+        return serviceLocator<TvShowDetailsCubit>()
+          ..getTvShowDetails(widget.id, language: language);
+      },
+      child: BlocListener<SettingsCubit, SettingsState>(
+        listenWhen: (previous, current) =>
+            previous.locale.languageCode != current.locale.languageCode,
+        listener: (context, state) {
+          final language = _getApiLanguage(state.locale.languageCode);
 
-          return _loading('Loading TV show details...');
+          context.read<TvShowDetailsCubit>().getTvShowDetails(
+            widget.id,
+            language: language,
+          );
         },
+        child: BlocBuilder<TvShowDetailsCubit, TvShowDetailsState>(
+          builder: (context, state) {
+            if (state is TvShowDetailsSuccess) {
+              return _tvShowContent(state.data);
+            }
+
+            if (state is TvShowDetailsError) {
+              return _error(state.message, () {
+                context.read<TvShowDetailsCubit>().getTvShowDetails(
+                  widget.id,
+                  language: _currentApiLanguage,
+                );
+              });
+            }
+
+            return _loading(_l10n.loadingTvDetails);
+          },
+        ),
       ),
     );
   }
@@ -172,10 +230,10 @@ class _DetailsState extends State<Details> {
             padding: EdgeInsets.fromLTRB(24.w, 16.h, 24.w, 0),
             sliver: SliverList.list(children: _info(movie)),
           ),
-          _title('Cast'),
+          _title(_l10n.cast),
           SliverToBoxAdapter(child: _cast(movie)),
           SliverToBoxAdapter(child: _crew(movie)),
-          _title('Similar movies'),
+          _title(_l10n.similarMovies),
           SliverToBoxAdapter(child: _similar(movie)),
           SliverToBoxAdapter(child: SizedBox(height: 32.h)),
         ],
@@ -196,12 +254,12 @@ class _DetailsState extends State<Details> {
             padding: EdgeInsets.fromLTRB(24.w, 16.h, 24.w, 0),
             sliver: SliverList.list(children: _tvInfo(show)),
           ),
-          _title('Seasons'),
+          _title(_l10n.seasons),
           SliverToBoxAdapter(child: _tvSeasons(show)),
-          _title('Cast'),
+          _title(_l10n.cast),
           SliverToBoxAdapter(child: _tvCast(show)),
           SliverToBoxAdapter(child: _tvCrew(show)),
-          _title('Similar TV Shows'),
+          _title(_l10n.similarTvShows),
           SliverToBoxAdapter(child: _tvSimilar(show)),
           SliverToBoxAdapter(child: SizedBox(height: 32.h)),
         ],
@@ -210,7 +268,7 @@ class _DetailsState extends State<Details> {
   }
 
   // LOADING
-  Widget _loading([String message = 'Loading details...']) {
+  Widget _loading([String? message]) {
     Widget bone(double width, double height, [double radius = 8]) {
       return Bone(
         width: width,
@@ -256,7 +314,10 @@ class _DetailsState extends State<Details> {
                       SizedBox(height: 10.h),
                       bone(220.w, 11.h),
                       SizedBox(height: 24.h),
-                      Text(message, style: _t(11, color: _muted)),
+                      Text(
+                        message ?? _l10n.loadingDetails,
+                        style: _t(11, color: _muted),
+                      ),
                     ],
                   ),
                 ),
@@ -265,7 +326,7 @@ class _DetailsState extends State<Details> {
           ),
           SafeArea(
             child: Padding(
-              padding: EdgeInsets.only(left: 16.w, top: 8.h),
+              padding: EdgeInsetsDirectional.only(start: 16.w, top: 8.h),
               child: _backButton(),
             ),
           ),
@@ -290,7 +351,7 @@ class _DetailsState extends State<Details> {
                     Icon(Icons.error_outline, color: _accent, size: 48.r),
                     SizedBox(height: 16.h),
                     Text(
-                      'Something went wrong',
+                      _l10n.somethingWentWrong,
                       style: _t(18, weight: FontWeight.w700),
                     ),
                     SizedBox(height: 8.h),
@@ -306,14 +367,14 @@ class _DetailsState extends State<Details> {
                         backgroundColor: _accent,
                         foregroundColor: _onAccent,
                       ),
-                      child: const Text('Try again'),
+                      child: Text(_l10n.tryAgain),
                     ),
                   ],
                 ),
               ),
             ),
             Padding(
-              padding: EdgeInsets.only(left: 16.w, top: 8.h),
+              padding: EdgeInsetsDirectional.only(start: 16.w, top: 8.h),
               child: _backButton(),
             ),
           ],
@@ -340,7 +401,7 @@ class _DetailsState extends State<Details> {
       automaticallyImplyLeading: false,
       leadingWidth: 68.w,
       leading: Padding(
-        padding: EdgeInsets.only(left: 24.w),
+        padding: EdgeInsetsDirectional.only(start: 24.w),
         child: Center(
           child: _iconButton(
             Icons.arrow_back_ios_new,
@@ -355,7 +416,7 @@ class _DetailsState extends State<Details> {
             color: _bg,
             borderRadius: BorderRadius.circular(10.r),
           ),
-          child: Text('Library', style: _t(13)),
+          child: Text(_l10n.library, style: _t(13)),
         ),
         SizedBox(width: 12.w),
         _bookmarkButton(_movieItem(movie)),
@@ -364,10 +425,10 @@ class _DetailsState extends State<Details> {
       flexibleSpace: FlexibleSpaceBar(
         stretchModes: const [StretchMode.zoomBackground],
         title: Text(
-          movie.tagline.isNotEmpty ? movie.tagline : 'FEATURED FILM',
+          movie.tagline.isNotEmpty ? movie.tagline : _l10n.featuredFilm,
           style: _t(11, weight: FontWeight.w700),
         ),
-        titlePadding: EdgeInsets.only(left: 24.w, bottom: 16.h),
+        titlePadding: EdgeInsetsDirectional.only(start: 24.w, bottom: 16.h),
         background: Stack(
           fit: StackFit.expand,
           children: [
@@ -396,14 +457,14 @@ class _DetailsState extends State<Details> {
   List<Widget> _info(MovieDetailsEntity movie) {
     final year = movie.releaseDate.isNotEmpty
         ? movie.releaseDate.split('-').first
-        : 'Unknown';
+        : _l10n.unknown;
 
     final hours = movie.runtime ~/ 60;
     final minutes = movie.runtime % 60;
 
     final duration = movie.runtime > 0
-        ? '${hours}h ${minutes}m'
-        : 'Unknown duration';
+        ? _l10n.movieRuntime(hours, minutes)
+        : _l10n.unknownDuration;
 
     final genres = movie.genres.map((genre) => genre.name).join('  |  ');
 
@@ -424,14 +485,14 @@ class _DetailsState extends State<Details> {
             style: _t(16, weight: FontWeight.w700),
           ),
           Text(
-            ' / 10  •  ${movie.voteCount} ratings',
+            ' / 10  •  ${_l10n.ratingCount(movie.voteCount)}',
             style: _t(12, color: _muted),
           ),
         ],
       ),
       SizedBox(height: 10.h),
       Text(
-        genres.isEmpty ? 'No genres available' : genres,
+        genres.isEmpty ? _l10n.noGenres : genres,
         style: _t(12, color: _accent),
       ),
       SizedBox(height: 20.h),
@@ -446,17 +507,17 @@ class _DetailsState extends State<Details> {
           ),
         ),
         child: Text(
-          'Watch trailer',
+          _l10n.watchTrailer,
           style: _t(14, color: _onAccent, weight: FontWeight.w700),
         ),
       ),
       SizedBox(height: 12.h),
       _watchlistButtons(_movieItem(movie)),
       SizedBox(height: 26.h),
-      Text('The story', style: _t(18, weight: FontWeight.w700)),
+      Text(_l10n.theStory, style: _t(18, weight: FontWeight.w700)),
       SizedBox(height: 10.h),
       Text(
-        movie.overview.isNotEmpty ? movie.overview : 'No overview available.',
+        movie.overview.isNotEmpty ? movie.overview : _l10n.noOverview,
         maxLines: expanded ? null : 3,
         overflow: expanded ? null : TextOverflow.ellipsis,
         style: _t(13, color: _muted, height: 1.6),
@@ -465,7 +526,7 @@ class _DetailsState extends State<Details> {
       GestureDetector(
         onTap: () => setState(() => expanded = !expanded),
         child: Text(
-          expanded ? 'Show less' : 'Read more',
+          expanded ? _l10n.showLess : _l10n.readMore,
           style: _t(13, color: _accent, weight: FontWeight.w600),
         ),
       ),
@@ -483,7 +544,7 @@ class _DetailsState extends State<Details> {
       automaticallyImplyLeading: false,
       leadingWidth: 68.w,
       leading: Padding(
-        padding: EdgeInsets.only(left: 24.w),
+        padding: EdgeInsetsDirectional.only(start: 24.w),
         child: Center(
           child: _iconButton(
             Icons.arrow_back_ios_new,
@@ -498,7 +559,7 @@ class _DetailsState extends State<Details> {
             color: _bg,
             borderRadius: BorderRadius.circular(10.r),
           ),
-          child: Text('TV SERIES', style: _t(11, weight: FontWeight.w700)),
+          child: Text(_l10n.tvSeries, style: _t(11, weight: FontWeight.w700)),
         ),
         SizedBox(width: 12.w),
         _bookmarkButton(_tvItem(show)),
@@ -534,7 +595,7 @@ class _DetailsState extends State<Details> {
                   Text(
                     show.tagline.isNotEmpty
                         ? show.tagline
-                        : 'YOUR NEXT FAVORITE SERIES',
+                        : _l10n.nextFavoriteSeries,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: _t(11, color: Colors.white, weight: FontWeight.w700),
@@ -559,11 +620,11 @@ class _DetailsState extends State<Details> {
   List<Widget> _tvInfo(tv.TvShowDetailsEntity show) {
     final year = show.firstAirDate.isNotEmpty
         ? show.firstAirDate.split('-').first
-        : 'Unknown';
+        : _l10n.unknown;
 
     final runtime = show.episodeRunTime.isNotEmpty
-        ? '${show.episodeRunTime.first} min / episode'
-        : 'Unknown duration';
+        ? _l10n.episodeRuntime(show.episodeRunTime.first)
+        : _l10n.unknownDuration;
 
     final genres = show.genres.map((genre) => genre.name).join('  |  ');
 
@@ -584,7 +645,7 @@ class _DetailsState extends State<Details> {
             style: _t(16, weight: FontWeight.w700),
           ),
           Text(
-            ' / 10  •  ${show.voteCount} ratings',
+            ' / 10  •  ${_l10n.ratingCount(show.voteCount)}',
             style: _t(12, color: _muted),
           ),
         ],
@@ -594,14 +655,14 @@ class _DetailsState extends State<Details> {
         spacing: 8.w,
         runSpacing: 8.h,
         children: [
-          _tvTag('${show.numberOfSeasons} Seasons'),
-          _tvTag('${show.numberOfEpisodes} Episodes'),
-          _tvTag(show.status.isEmpty ? 'Unknown status' : show.status),
+          _tvTag(_l10n.seasonsCount(show.numberOfSeasons)),
+          _tvTag(_l10n.episodesCount(show.numberOfEpisodes)),
+          _tvTag(show.status.isEmpty ? _l10n.unknownStatus : show.status),
         ],
       ),
       SizedBox(height: 16.h),
       Text(
-        genres.isEmpty ? 'No genres available' : genres,
+        genres.isEmpty ? _l10n.noGenres : genres,
         style: _t(12, color: _accent),
       ),
       SizedBox(height: 20.h),
@@ -616,17 +677,17 @@ class _DetailsState extends State<Details> {
           ),
         ),
         child: Text(
-          'Watch trailer',
+          _l10n.watchTrailer,
           style: _t(14, color: _onAccent, weight: FontWeight.w700),
         ),
       ),
       SizedBox(height: 12.h),
       _watchlistButtons(_tvItem(show)),
       SizedBox(height: 24.h),
-      Text('The story', style: _t(18, weight: FontWeight.w700)),
+      Text(_l10n.theStory, style: _t(18, weight: FontWeight.w700)),
       SizedBox(height: 10.h),
       Text(
-        show.overview.isNotEmpty ? show.overview : 'No overview available.',
+        show.overview.isNotEmpty ? show.overview : _l10n.noOverview,
         maxLines: expanded ? null : 4,
         overflow: expanded ? null : TextOverflow.ellipsis,
         style: _t(13, color: _muted, height: 1.6),
@@ -635,13 +696,13 @@ class _DetailsState extends State<Details> {
       GestureDetector(
         onTap: () => setState(() => expanded = !expanded),
         child: Text(
-          expanded ? 'Show less' : 'Read more',
+          expanded ? _l10n.showLess : _l10n.readMore,
           style: _t(13, color: _accent, weight: FontWeight.w600),
         ),
       ),
       SizedBox(height: 20.h),
       if (show.networks.isNotEmpty) ...[
-        Text('Available on', style: _t(15, weight: FontWeight.w700)),
+        Text(_l10n.availableOn, style: _t(15, weight: FontWeight.w700)),
         SizedBox(height: 12.h),
         Wrap(
           spacing: 10.w,
@@ -693,15 +754,27 @@ class _DetailsState extends State<Details> {
             children: [
               Expanded(
                 flex: 4,
-                child: button(ListType.toWatch, 'To watch', '✓ To watch'),
+                child: button(
+                  ListType.toWatch,
+                  _l10n.toWatch,
+                  '✓ ${_l10n.toWatch}',
+                ),
               ),
               Expanded(
                 flex: 4,
-                child: button(ListType.watched, 'Watched', '✓ Watched'),
+                child: button(
+                  ListType.watched,
+                  _l10n.watched,
+                  '✓ ${_l10n.watched}',
+                ),
               ),
               Expanded(
                 flex: 3,
-                child: button(ListType.favorites, '♡ Save', '♥ Saved'),
+                child: button(
+                  ListType.favorites,
+                  '♡ ${_l10n.save}',
+                  '♥ ${_l10n.savedItem}',
+                ),
               ),
             ],
           ),
@@ -734,7 +807,7 @@ class _DetailsState extends State<Details> {
     final trailer = _selectTrailer(videos);
 
     if (trailer == null) {
-      _showMessage('Trailer is not available for this movie');
+      _showMessage(_l10n.noTrailerForMovie);
       return;
     }
 
@@ -750,7 +823,7 @@ class _DetailsState extends State<Details> {
     final trailer = _selectTrailer(videos);
 
     if (trailer == null) {
-      _showMessage('Trailer is not available for this TV show');
+      _showMessage(_l10n.noTrailerForTvShow);
       return;
     }
 
@@ -766,7 +839,9 @@ class _DetailsState extends State<Details> {
     bool isOfficial(T video) => (video as dynamic).official == true;
 
     for (final video in videos) {
-      if (getType(video) == 'trailer' && isOfficial(video)) return video;
+      if (getType(video) == 'trailer' && isOfficial(video)) {
+        return video;
+      }
     }
 
     for (final video in videos) {
@@ -781,14 +856,16 @@ class _DetailsState extends State<Details> {
   }
 
   Future<void> _openYoutubeVideo(String key) async {
+    final l10n = S.of(context);
     final cleanKey = key.trim();
 
     if (cleanKey.isEmpty) {
-      _showMessage('Invalid trailer link');
+      _showMessage(l10n.invalidTrailerLink);
       return;
     }
 
     final youtubeUrl = Uri.https('www.youtube.com', '/watch', {'v': cleanKey});
+
     final fallbackUrl = Uri.https('youtu.be', '/$cleanKey');
 
     try {
@@ -796,17 +873,21 @@ class _DetailsState extends State<Details> {
         youtubeUrl,
         mode: LaunchMode.externalApplication,
       );
+
       if (opened) return;
 
       final fallbackOpened = await launchUrl(
         fallbackUrl,
         mode: LaunchMode.externalApplication,
       );
-      if (!fallbackOpened) _showMessage('Could not open the trailer');
+
+      if (!fallbackOpened) {
+        _showMessage(l10n.couldNotOpenTrailer);
+      }
     } catch (e, stackTrace) {
       debugPrint('YouTube launch error: $e');
       debugPrintStack(stackTrace: stackTrace);
-      _showMessage('Could not open the trailer');
+      _showMessage(l10n.couldNotOpenTrailer);
     }
   }
 
@@ -843,13 +924,15 @@ class _DetailsState extends State<Details> {
     final cast = movie.credits.cast;
 
     if (cast.isEmpty) {
-      return _emptySection('No cast information available');
+      return _emptySection(_l10n.noCastInfo);
     }
 
     final items = cast.map((actor) {
       return (
         actor.name,
-        actor.character.isNotEmpty ? 'As ${actor.character}' : 'Cast member',
+        actor.character.isNotEmpty
+            ? _l10n.asCharacter(actor.character)
+            : _l10n.castMember,
         actor.profilePath,
         actor.id,
       );
@@ -867,13 +950,15 @@ class _DetailsState extends State<Details> {
     final cast = show.credits.cast;
 
     if (cast.isEmpty) {
-      return _emptySection('No cast information available');
+      return _emptySection(_l10n.noCastInfo);
     }
 
     final items = cast.map((actor) {
       return (
         actor.name,
-        actor.character.isNotEmpty ? 'As ${actor.character}' : 'Cast member',
+        actor.character.isNotEmpty
+            ? _l10n.asCharacter(actor.character)
+            : _l10n.castMember,
         actor.profilePath,
         actor.id,
       );
@@ -892,7 +977,7 @@ class _DetailsState extends State<Details> {
     final similar = movie.similar.results;
 
     if (similar.isEmpty) {
-      return _emptySection('No similar movies available');
+      return _emptySection(_l10n.noSimilarMovies);
     }
 
     return SizedBox(
@@ -926,7 +1011,7 @@ class _DetailsState extends State<Details> {
     final similar = show.similar;
 
     if (similar.isEmpty) {
-      return _emptySection('No similar TV shows available');
+      return _emptySection(_l10n.noSimilarTvShows);
     }
 
     return SizedBox(
@@ -961,7 +1046,7 @@ class _DetailsState extends State<Details> {
     final seasons = show.seasons;
 
     if (seasons.isEmpty) {
-      return _emptySection('No seasons available');
+      return _emptySection(_l10n.noSeasons);
     }
 
     return SizedBox(
@@ -1016,7 +1101,7 @@ class _DetailsState extends State<Details> {
                           ),
                           SizedBox(height: 5.h),
                           Text(
-                            '${season.episodeCount} Episodes',
+                            _l10n.episodesCount(season.episodeCount),
                             style: _t(10, color: _muted),
                           ),
                           const Spacer(),
@@ -1086,8 +1171,8 @@ class _DetailsState extends State<Details> {
       ),
       child: Row(
         children: [
-          item('DIRECTOR', director?.name ?? 'Unknown'),
-          item('LANGUAGE', movie.originalLanguage.toUpperCase()),
+          item(_l10n.director, director?.name ?? _l10n.unknown),
+          item(_l10n.language, movie.originalLanguage.toUpperCase()),
         ],
       ),
     );
@@ -1098,7 +1183,7 @@ class _DetailsState extends State<Details> {
     final companies = show.productionCompanies;
 
     if (creators.isEmpty && companies.isEmpty) {
-      return _emptySection('No production information available');
+      return _emptySection(_l10n.noProductionInfo);
     }
 
     return Container(
@@ -1112,7 +1197,7 @@ class _DetailsState extends State<Details> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (creators.isNotEmpty) ...[
-            Text('CREATED BY', style: _t(10, color: _muted)),
+            Text(_l10n.createdBy, style: _t(10, color: _muted)),
             SizedBox(height: 8.h),
             Text(
               creators.map((creator) => creator.name).join(', '),
@@ -1122,7 +1207,7 @@ class _DetailsState extends State<Details> {
           if (creators.isNotEmpty && companies.isNotEmpty)
             SizedBox(height: 16.h),
           if (companies.isNotEmpty) ...[
-            Text('PRODUCTION', style: _t(10, color: _muted)),
+            Text(_l10n.production, style: _t(10, color: _muted)),
             SizedBox(height: 8.h),
             Text(
               companies.map((company) => company.name).join(', '),

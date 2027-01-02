@@ -1,18 +1,22 @@
+
+import 'package:cinema_scope/core/helper/validator.dart';
 import 'package:cinema_scope/core/routes/app_router.dart';
 import 'package:cinema_scope/core/utlis.dart';
-import 'package:cinema_scope/core/helper/validator.dart';
 import 'package:cinema_scope/core/widget/btn.dart';
 import 'package:cinema_scope/core/widget/dark_btn.dart';
 import 'package:cinema_scope/core/widget/loading_btn.dart';
 import 'package:cinema_scope/core/widget/textfield.dart';
 import 'package:cinema_scope/features/auth/presentation/view_model/auth_cubit_cubit.dart';
 import 'package:cinema_scope/features/auth/presentation/view_model/auth_cubit_state.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rive/rive.dart';
+
+// أضف import ملف S من المسار الموجود عندك.
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -88,8 +92,9 @@ class _LoginState extends State<Login> {
     if (state is AuthSuccess) {
       TextInput.finishAutofillContext();
       trigSuccess?.fire();
-      // مدة أنيميشن النجاح، ظبطها حسب ملف الـ .riv
+
       await Future.delayed(const Duration(milliseconds: 1500));
+
       if (!context.mounted) return;
       context.go(
         state.user.emailVerified ? AppRouter.appSection : AppRouter.verifyEmail,
@@ -97,6 +102,7 @@ class _LoginState extends State<Login> {
     } else if (state is AuthFailure) {
       trigFail?.fire();
       TextInput.finishAutofillContext(shouldSave: false);
+
       // لو اليوزر لغى تسجيل الدخول بجوجل منظهرش رسالة
       if (state.message == 'Sign in cancelled') return;
       Utlis.showMessage(state.message, context);
@@ -119,6 +125,8 @@ class _LoginState extends State<Login> {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+
     final titleStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
       fontSize: 15.sp,
       fontWeight: FontWeight.w300,
@@ -154,7 +162,7 @@ class _LoginState extends State<Login> {
                           child: const Icon(Icons.play_arrow_outlined),
                         ),
                         Text(
-                          "Cinema Scope",
+                          s.appName,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ],
@@ -197,7 +205,7 @@ class _LoginState extends State<Login> {
                     25.verticalSpace,
 
                     Text(
-                      "Welcome back.",
+                      s.welcomeBack,
                       style: Theme.of(
                         context,
                       ).textTheme.titleMedium?.copyWith(fontSize: 30.sp),
@@ -206,7 +214,7 @@ class _LoginState extends State<Login> {
                     5.verticalSpace,
 
                     Text(
-                      "Good stories are waiting for you.",
+                      s.goodStoriesAreWaiting,
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
 
@@ -218,7 +226,7 @@ class _LoginState extends State<Login> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text("Email address", style: titleStyle),
+                            Text(s.emailAddress, style: titleStyle),
                             10.verticalSpace,
                             TextFiledWidget(
                               hint: "alex@email.com",
@@ -232,10 +240,10 @@ class _LoginState extends State<Login> {
                               autofillHints: const [AutofillHints.email],
                             ),
                             10.verticalSpace,
-                            Text("Password", style: titleStyle),
+                            Text(s.password, style: titleStyle),
                             10.verticalSpace,
                             TextFiledWidget(
-                              hint: "Enter your password",
+                              hint: s.enterYourPassword,
                               isSecure: true,
                               controller: password,
                               focusNode: passwordFocus,
@@ -253,15 +261,13 @@ class _LoginState extends State<Login> {
                                     context.push(AppRouter.forgotPassword);
                                   },
                                   child: Text(
-                                    "Forgot password?",
+                                    s.forgotPassword,
                                     style: Theme.of(context)
                                         .textTheme
                                         .titleMedium
                                         ?.copyWith(
                                           fontSize: 13.sp,
-                                          color: Theme.of(
-                                            context,
-                                          ).highlightColor,
+                                          color: Theme.of(context).highlightColor,
                                         ),
                                   ),
                                 ),
@@ -278,7 +284,7 @@ class _LoginState extends State<Login> {
                         builder: (context, state) {
                           return state is AuthLoading
                               ? LoadingBtn()
-                              : Btn(title: "Login", onPressed: _login);
+                              : Btn(title: s.logIn, onPressed: _login);
                         },
                       ),
                     ),
@@ -289,7 +295,7 @@ class _LoginState extends State<Login> {
                         Expanded(child: Divider(height: 1.h)),
                         Expanded(
                           child: Text(
-                            " or continue with",
+                            s.orContinueWith,
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ),
@@ -314,12 +320,12 @@ class _LoginState extends State<Login> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              "New to Cinema scope?  ",
+                              s.newToCinemaScope,
                               style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(fontSize: 13.sp),
                             ),
                             Text(
-                              "Create an account",
+                              s.createAnAccount,
                               style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(
                                     fontSize: 13.sp,

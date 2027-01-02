@@ -1,6 +1,7 @@
 import 'package:cinema_scope/features/home/domain/entities/movies_entity.dart';
 import 'package:cinema_scope/features/home/domain/entities/tv_show_entity.dart';
 import 'package:cinema_scope/features/home/presentation/view/widget/item_widget.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -142,16 +143,14 @@ class _PostersGridState extends State<PostersGrid> {
     }
   }
 
-  EdgeInsets get _padding =>
-      EdgeInsets.fromLTRB(24.w, 10.h, 24.w, 12.h);
+  EdgeInsets get _padding => EdgeInsets.fromLTRB(24.w, 10.h, 24.w, 12.h);
 
-  SliverGridDelegate get _delegate =>
-      SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 14.w,
-        mainAxisSpacing: 16.h,
-        childAspectRatio: 0.62,
-      );
+  SliverGridDelegate get _delegate => SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: 2,
+    crossAxisSpacing: 14.w,
+    mainAxisSpacing: 16.h,
+    childAspectRatio: 0.62,
+  );
 
   Widget _loading(BuildContext context) {
     final theme = Theme.of(context);
@@ -172,6 +171,7 @@ class _PostersGridState extends State<PostersGrid> {
         itemBuilder: (_, _) => const ItemWidget(
           imageUrl: null,
           rate: 0,
+          // Placeholder only: hidden behind the skeleton effect.
           name: 'Loading title',
           date: '2025',
           id: null,
@@ -187,27 +187,17 @@ class _PostersGridState extends State<PostersGrid> {
 
     return Stack(
       children: [
-        IgnorePointer(
-          child: Opacity(
-            opacity: 0.35,
-            child: _loading(context),
-          ),
-        ),
+        IgnorePointer(child: Opacity(opacity: 0.35, child: _loading(context))),
         Positioned(
           top: 150.h,
           left: 24.w,
           right: 24.w,
           child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: 14.w,
-              vertical: 16.h,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 16.h),
             decoration: BoxDecoration(
               color: theme.scaffoldBackgroundColor.withValues(alpha: 0.95),
               borderRadius: BorderRadius.circular(16.r),
-              border: Border.all(
-                color: accent.withValues(alpha: 0.5),
-              ),
+              border: Border.all(color: accent.withValues(alpha: 0.5)),
               boxShadow: const [
                 BoxShadow(
                   color: Colors.black38,
@@ -219,10 +209,7 @@ class _PostersGridState extends State<PostersGrid> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.wifi_off_rounded,
-                  color: accent,
-                ),
+                Icon(Icons.wifi_off_rounded, color: accent),
                 SizedBox(height: 8.h),
                 Text(
                   error,
@@ -233,7 +220,7 @@ class _PostersGridState extends State<PostersGrid> {
                 TextButton(
                   onPressed: () => widget.onPageSelected(_page),
                   child: Text(
-                    'Retry',
+                    S.of(context).retry,
                     style: TextStyle(color: accent),
                   ),
                 ),
@@ -276,20 +263,16 @@ class _PostersGridState extends State<PostersGrid> {
       physics: const BouncingScrollPhysics(),
       slivers: [
         if (widget.error != null)
-          SliverToBoxAdapter(
-            child: _errorWidget(context, widget.error!),
-          )
+          SliverToBoxAdapter(child: _errorWidget(context, widget.error!))
         else if (data == null)
-          SliverToBoxAdapter(
-            child: _loading(context),
-          )
+          SliverToBoxAdapter(child: _loading(context))
         else if (data.posters.isEmpty)
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.only(top: 100.h),
               child: Center(
                 child: Text(
-                  'No results found',
+                  S.of(context).noResultsFound,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ),
@@ -301,15 +284,8 @@ class _PostersGridState extends State<PostersGrid> {
         if (data != null && data.totalPages > 1)
           SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.only(
-                top: 20.h,
-                bottom: 30.h,
-              ),
-              child: PageBar(
-                current: _page,
-                total: _total,
-                onTap: _select,
-              ),
+              padding: EdgeInsets.only(top: 20.h, bottom: 30.h),
+              child: PageBar(current: _page, total: _total, onTap: _select),
             ),
           ),
       ],
@@ -335,8 +311,7 @@ class PageBar extends StatelessWidget {
       total,
       for (var i = current - 1; i <= current + 1; i++)
         if (i >= 1 && i <= total) i,
-    }.toList()
-      ..sort();
+    }.toList()..sort();
 
     final result = <int?>[];
 
@@ -360,11 +335,8 @@ class PageBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'Page $current of $total',
-          style: TextStyle(
-            fontSize: 11.sp,
-            color: theme.hintColor,
-          ),
+          S.of(context).pageOfTotal(current, total),
+          style: TextStyle(fontSize: 11.sp, color: theme.hintColor),
         ),
         SizedBox(height: 8.h),
         Wrap(
@@ -378,17 +350,14 @@ class PageBar extends StatelessWidget {
                   width: 24.w,
                   height: 40.h,
                   child: Center(
-                    child: Text(
-                      '…',
-                      style: TextStyle(color: theme.hintColor),
-                    ),
+                    child: Text('…', style: TextStyle(color: theme.hintColor)),
                   ),
                 )
               else
                 Semantics(
                   button: true,
                   selected: page == current,
-                  label: 'Page $page',
+                  label: S.of(context).pageNumber(page),
                   child: GestureDetector(
                     onTap: page == current ? null : () => onTap(page),
                     child: AnimatedContainer(
@@ -397,9 +366,7 @@ class PageBar extends StatelessWidget {
                       height: 40.h,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: page == current
-                            ? highlight
-                            : theme.hoverColor,
+                        color: page == current ? highlight : theme.hoverColor,
                         borderRadius: BorderRadius.circular(12.r),
                         border: Border.all(
                           color: page == current

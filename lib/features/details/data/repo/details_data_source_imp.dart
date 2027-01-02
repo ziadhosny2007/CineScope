@@ -14,24 +14,39 @@ class DetailsDataSourceImp implements DetailsDataSourceInterface {
   final DetailsApiInterface _api;
 
   @override
-  Future<Result<MovieDetailsDto>> getMovieDetails(int id) {
-    return _api.getMovieDetails(id);
+  Future<Result<MovieDetailsDto>> getMovieDetails(
+    int id, {
+    String language = 'en-US',
+  }) {
+    return _api.getMovieDetails(id, language: language);
   }
 
   @override
   Future<Result<TvSeasonDetailsDto>> getTvSeasonDetails({
     required int id,
     required int seasonNumber,
+    String language = 'en-US',
   }) {
-    return _api.getTvSeasonDetails(id: id, seasonNumber: seasonNumber);
+    return _api.getTvSeasonDetails(
+      id: id,
+      seasonNumber: seasonNumber,
+      language: language,
+    );
   }
 
   @override
-  Future<Result<TvShowDetailsDto>> getTvShowDetails(int id) {
-    return _api.getTvShowDetails(id);
+  Future<Result<TvShowDetailsDto>> getTvShowDetails(
+    int id, {
+    String language = 'en-US',
+  }) {
+    return _api.getTvShowDetails(id, language: language);
   }
 
   @override
-  Future<Result<PersonDetailsDto>> getPersonDetails(int personId) async =>
-      await _api.getPersonDetails(personId);
+  Future<Result<PersonDetailsDto>> getPersonDetails(
+    int personId, {
+    String language = 'en-US',
+  }) {
+    return _api.getPersonDetails(personId, language: language);
+  }
 }

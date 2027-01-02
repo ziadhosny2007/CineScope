@@ -6,15 +6,19 @@ import 'package:injectable/injectable.dart';
 import 'package:meta/meta.dart';
 
 part 'now_playing_move_state.dart';
+
 @injectable
 class NowPlayingMovieCubit extends Cubit<NowPlayingMovieState> {
   NowPlayingMovieCubit(this._useCase) : super(NowPlayingMovieInitial());
   final NowPlayingUseCase _useCase;
 
-  Future<void> getNowPlayingMovies({int page=1}) async {
+  Future<void> getNowPlayingMovies({
+    int page = 1,
+    String language = 'en-US',
+  }) async {
     emit(NowPlayingMovieLoading());
 
-    final res = await _useCase.invoke(page: page);
+    final res = await _useCase.invoke(page: page, language: language);
 
     switch (res) {
       case Success():

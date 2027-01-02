@@ -11,9 +11,12 @@ part 'coming_soon_movie_state.dart';
 class ComingSoonMovieCubit extends Cubit<ComingSoonMovieState> {
   ComingSoonMovieCubit(this._useCase) : super(ComingSoonMovieInitial());
   final ComingSoonMovieUseCase _useCase;
-  Future<void> getComingSoonMovie({int page = 1}) async {
+  Future<void> getComingSoonMovie({
+    int page = 1,
+    String language = 'en-US',
+  }) async {
     emit(ComingSoonMovieLoading());
-    final res = await _useCase.invoke(page: page);
+    final res = await _useCase.invoke(page: page, language: language);
     switch (res) {
       case Success():
         emit(ComingSoonMovieSuccess(res.data));

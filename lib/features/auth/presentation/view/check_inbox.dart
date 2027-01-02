@@ -3,6 +3,7 @@ import 'package:android_intent_plus/flag.dart';
 import 'package:cinema_scope/core/routes/app_router.dart';
 import 'package:cinema_scope/core/widget/btn.dart';
 import 'package:cinema_scope/core/widget/dark_btn.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -10,12 +11,16 @@ import 'package:go_router/go_router.dart';
 
 class CheckInbox extends StatefulWidget {
   const CheckInbox({super.key, required this.email});
+
   final String email;
+
   @override
   State<CheckInbox> createState() => _CheckInboxState();
 }
 
 class _CheckInboxState extends State<CheckInbox> {
+  bool isLoading = false;
+
   Future<String?> sendResetLink(String email) async {
     try {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: email.trim());
@@ -24,48 +29,60 @@ class _CheckInboxState extends State<CheckInbox> {
     } on FirebaseAuthException catch (e) {
       return _errorMessage(e.code);
     } catch (_) {
-      return 'Something went wrong. Please try again.';
+      return S.of(context).somethingWentWrong;
     }
   }
 
   Future<void> _resend() async {
     if (isLoading) return;
+
     setState(() => isLoading = true);
 
     final error = await sendResetLink(widget.email);
 
     if (!mounted) return;
+
     setState(() => isLoading = false);
 
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(error ?? 'Reset link sent again')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(error ?? S.of(context).resetEmailSent)),
+    );
   }
 
   String _errorMessage(String code) {
+    final s = S.of(context);
+
     switch (code) {
       case 'invalid-email':
-        return 'The email address is not valid.';
+        return s.invalidEmail;
+
       case 'user-not-found':
-        return 'No account found with this email.';
+        return s.userNotFound;
+
       case 'expired-action-code':
-        return 'This link has expired. Please request a new one.';
+        return s.expiredActionCode;
+
       case 'invalid-action-code':
-        return 'This link is invalid or has already been used.';
+        return s.invalidActionCode;
+
       case 'weak-password':
-        return 'The password is too weak. Please choose a stronger one.';
+        return s.weakPassword;
+
       case 'too-many-requests':
-        return 'Too many attempts. Please try again later.';
+        return s.tooManyRequests;
+
       case 'network-request-failed':
-        return 'Network error. Please check your internet connection.';
+        return s.networkRequestFailed;
+
       default:
-        return 'Something went wrong. Please try again.';
+        return s.somethingWentWrong;
     }
   }
 
-  bool isLoading = false;
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -116,20 +133,19 @@ class _CheckInboxState extends State<CheckInbox> {
                     ),
                     30.verticalSpace,
                     Text(
-                      "Check your inbox",
+                      s.checkYourInbox,
                       style: Theme.of(
                         context,
                       ).textTheme.titleMedium?.copyWith(fontSize: 28.sp),
                     ),
                     5.verticalSpace,
                     Text(
-                      "We sent a password reset link to",
+                      s.resetLinkSentTo,
                       style: Theme.of(
                         context,
                       ).textTheme.titleSmall?.copyWith(fontSize: 14.sp),
                     ),
                     5.verticalSpace,
-
                     Text(
                       widget.email,
                       style: Theme.of(
@@ -137,10 +153,9 @@ class _CheckInboxState extends State<CheckInbox> {
                       ).textTheme.titleMedium?.copyWith(fontSize: 16.sp),
                     ),
                     5.verticalSpace,
-
                     Text(
+                      s.followEmailLink,
                       textAlign: .center,
-                      "Follow the link in your email to choose a new password. The link expires in 15 minutes.",
                       style: Theme.of(
                         context,
                       ).textTheme.titleSmall?.copyWith(fontSize: 12.sp),
@@ -161,7 +176,7 @@ class _CheckInboxState extends State<CheckInbox> {
               mainAxisSize: .min,
               children: [
                 Btn(
-                  title: "Open email",
+                  title: s.openEmail,
                   onPressed: () async {
                     try {
                       const intent = AndroidIntent(
@@ -169,17 +184,18 @@ class _CheckInboxState extends State<CheckInbox> {
                         category: 'android.intent.category.APP_EMAIL',
                         flags: [Flag.FLAG_ACTIVITY_NEW_TASK],
                       );
+
                       await intent.launch();
                     } catch (_) {
                       if (!mounted) return;
+
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('No email app found')),
+                        SnackBar(content: Text(s.noEmailAppFound)),
                       );
                     }
                   },
                 ),
                 5.verticalSpace,
-
                 TextButton(
                   onPressed: isLoading ? null : _resend,
                   child: isLoading
@@ -191,7 +207,7 @@ class _CheckInboxState extends State<CheckInbox> {
                           ),
                         )
                       : Text(
-                          "Didn’t receive it? Resend email",
+                          '${s.didNotReceiveEmail} ${s.resendEmail}',
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(
                                 fontSize: 13.sp,
@@ -201,7 +217,7 @@ class _CheckInboxState extends State<CheckInbox> {
                 ),
                 5.verticalSpace,
                 DarkBtn(
-                  title: "Back to log in",
+                  title: s.backToLogIn,
                   onPressed: () {
                     context.go(AppRouter.login);
                   },

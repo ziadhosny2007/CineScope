@@ -6,13 +6,14 @@ import 'package:injectable/injectable.dart';
 import 'package:meta/meta.dart';
 
 part 'popular_tv_state.dart';
+
 @injectable
 class PopularTvCubit extends Cubit<PopularTvState> {
   PopularTvCubit(this._useCase) : super(PopularTvInitial());
   final PopularTvUseCase _useCase;
-  Future<void> getPopularTv({int page = 1}) async {
+  Future<void> getPopularTv({int page = 1, String language = 'en-US'}) async {
     emit(PopularTvLoading());
-    final res = await _useCase.invoke(page: page);
+    final res = await _useCase.invoke(page: page, language: language);
     switch (res) {
       case Success():
         emit(PopularTvSuccess(res.data));

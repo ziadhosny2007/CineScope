@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cinema_scope/core/helper/context_extension.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -103,7 +104,7 @@ class MovieCard extends StatelessWidget {
                       mainAxisAlignment: .spaceBetween,
                       children: [
                         Text(
-                          "View details",
+                          S.of(context).viewDetails,
                           style: TextStyle(
                             color: context.theme.highlightColor,
                             fontSize: 13.sp,

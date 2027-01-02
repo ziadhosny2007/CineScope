@@ -14,8 +14,11 @@ class DetailsRepoImp implements DetailsRepoInterface {
   final DetailsDataSourceInterface _dataSource;
 
   @override
-  Future<Result<MovieDetailsEntity>> getMovieDetails(int id) async {
-    final res = await _dataSource.getMovieDetails(id);
+  Future<Result<MovieDetailsEntity>> getMovieDetails(
+    int id, {
+    String language = 'en-US',
+  }) async {
+    final res = await _dataSource.getMovieDetails(id, language: language);
 
     switch (res) {
       case Success():
@@ -27,8 +30,11 @@ class DetailsRepoImp implements DetailsRepoInterface {
   }
 
   @override
-  Future<Result<TvShowDetailsEntity>> getTvShowDetails(int id) async {
-    final res = await _dataSource.getTvShowDetails(id);
+  Future<Result<TvShowDetailsEntity>> getTvShowDetails(
+    int id, {
+    String language = 'en-US',
+  }) async {
+    final res = await _dataSource.getTvShowDetails(id, language: language);
 
     switch (res) {
       case Success():
@@ -43,10 +49,12 @@ class DetailsRepoImp implements DetailsRepoInterface {
   Future<Result<TvSeasonDetailsEntity>> getTvSeasonDetails({
     required int id,
     required int seasonNumber,
+    String language = 'en-US',
   }) async {
     final res = await _dataSource.getTvSeasonDetails(
       id: id,
       seasonNumber: seasonNumber,
+      language: language,
     );
 
     switch (res) {
@@ -59,8 +67,14 @@ class DetailsRepoImp implements DetailsRepoInterface {
   }
 
   @override
-  Future<Result<PersonDetailsEntity>> getPersonDetails(int personId) async {
-    final res = await _dataSource.getPersonDetails(personId);
+  Future<Result<PersonDetailsEntity>> getPersonDetails(
+    int personId, {
+    String language = 'en-US',
+  }) async {
+    final res = await _dataSource.getPersonDetails(
+      personId,
+      language: language,
+    );
 
     switch (res) {
       case Success():

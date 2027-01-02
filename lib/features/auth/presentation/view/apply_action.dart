@@ -1,11 +1,14 @@
+
 import 'package:cinema_scope/core/routes/app_router.dart';
 import 'package:cinema_scope/core/utlis.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class ApplyAction extends StatefulWidget {
   final String oobCode;
+
   const ApplyAction({super.key, required this.oobCode});
 
   @override
@@ -32,24 +35,33 @@ class _ApplyActionState extends State<ApplyAction> {
       if (verified) {
         context.go(AppRouter.appSection);
       } else {
-        // التفعيل تم لكن مفيش مستخدم مسجل دخول على الجهاز
-        Utlis.showMessage('Email verified. Please log in.', context);
+        Utlis.showMessage(
+          S.of(context).emailVerifiedPleaseLogin,
+          context,
+        );
         context.go(AppRouter.login);
       }
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
+
       Utlis.showMessage(
-        e.code == 'expired-action-code' || e.code == 'invalid-action-code'
-            ? 'This link is invalid or expired. Please request a new one.'
-            : 'Verification failed. Please try again.',
+        e.code == 'expired-action-code' ||
+                e.code == 'invalid-action-code'
+            ? S.of(context).verificationLinkExpired
+            : S.of(context).verificationFailed,
         context,
       );
+
       context.go(AppRouter.verifyEmail);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    return const Scaffold(
+      body: Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
   }
 }

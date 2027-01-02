@@ -1,13 +1,18 @@
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cinema_scope/core/di/service_locator.dart';
 import 'package:cinema_scope/features/details/domain/entities/person_details_entity.dart';
 import 'package:cinema_scope/features/details/presentation/view_model/person/person_details_cubit.dart';
 import 'package:cinema_scope/features/home/presentation/view/widget/item_widget.dart';
+import 'package:cinema_scope/features/profile/presentation/cubit/settings_cubit.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+
+// أضف Import ملف SettingsCubit هنا.
 
 class PersonDetailsView extends StatefulWidget {
   const PersonDetailsView({super.key, required this.personId});
@@ -19,6 +24,8 @@ class PersonDetailsView extends StatefulWidget {
 }
 
 class _PersonDetailsViewState extends State<PersonDetailsView> {
+  S get _l10n => S.of(context);
+
   ThemeData get _theme => Theme.of(context);
 
   Color get _bg => _theme.scaffoldBackgroundColor;
@@ -28,6 +35,20 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
   Color get _soft => _theme.canvasColor;
   Color get _muted => _theme.unselectedWidgetColor;
   Color get _text => _theme.textTheme.titleMedium!.color!;
+
+  String _getApiLanguage(String languageCode) {
+    return languageCode == 'ar' ? 'ar-SA' : 'en-US';
+  }
+
+  String get _currentApiLanguage {
+    final languageCode = context
+        .read<SettingsCubit>()
+        .state
+        .locale
+        .languageCode;
+
+    return _getApiLanguage(languageCode);
+  }
 
   TextStyle _t(
     double size, {
@@ -50,29 +71,52 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
           ? SystemUiOverlayStyle.light
           : SystemUiOverlayStyle.dark,
       child: BlocProvider(
-        create: (_) =>
-            serviceLocator<PersonDetailsCubit>()
-              ..getPersonDetails(widget.personId),
-        child: BlocBuilder<PersonDetailsCubit, PersonDetailsState>(
-          builder: (context, state) {
-            if (state is PersonDetailsSuccess) {
-              return PersonDetailsContent(
-                key: ValueKey(widget.personId),
-                person: state.person,
-              );
-            }
+        create: (context) {
+          final language = _getApiLanguage(
+            context.read<SettingsCubit>().state.locale.languageCode,
+          );
 
-            if (state is PersonDetailsError) {
-              return _error(
-                state.message,
-                () => context.read<PersonDetailsCubit>().getPersonDetails(
-                  widget.personId,
-                ),
-              );
-            }
+          return serviceLocator<PersonDetailsCubit>()
+            ..getPersonDetails(
+              widget.personId,
+              language: language,
+            );
+        },
+        child: BlocListener<SettingsCubit, SettingsState>(
+          listenWhen: (previous, current) =>
+              previous.locale.languageCode != current.locale.languageCode,
+          listener: (context, state) {
+            final language = _getApiLanguage(
+              state.locale.languageCode,
+            );
 
-            return _loading();
+            context.read<PersonDetailsCubit>().getPersonDetails(
+              widget.personId,
+              language: language,
+            );
           },
+          child: BlocBuilder<PersonDetailsCubit, PersonDetailsState>(
+            builder: (context, state) {
+              if (state is PersonDetailsSuccess) {
+                return PersonDetailsContent(
+                  key: ValueKey(widget.personId),
+                  person: state.person,
+                );
+              }
+
+              if (state is PersonDetailsError) {
+                return _error(
+                  state.message,
+                  () => context.read<PersonDetailsCubit>().getPersonDetails(
+                    widget.personId,
+                    language: _currentApiLanguage,
+                  ),
+                );
+              }
+
+              return _loading();
+            },
+          ),
         ),
       ),
     );
@@ -104,7 +148,6 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
               physics: const NeverScrollableScrollPhysics(),
               children: [
                 bone(double.infinity, 280.h + topInset, 0),
-
                 Padding(
                   padding: EdgeInsets.fromLTRB(24.w, 20.h, 24.w, 24.h),
                   child: Column(
@@ -114,7 +157,6 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                       SizedBox(height: 12.h),
                       bone(140.w, 13.h),
                       SizedBox(height: 22.h),
-
                       Row(
                         children: [
                           Expanded(child: bone(80.w, 48.h, 10)),
@@ -124,11 +166,9 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                           Expanded(child: bone(80.w, 48.h, 10)),
                         ],
                       ),
-
                       SizedBox(height: 26.h),
                       bone(180.w, 20.h),
                       SizedBox(height: 20.h),
-
                       ...List.generate(
                         5,
                         (index) => Padding(
@@ -142,7 +182,6 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                           ),
                         ),
                       ),
-
                       SizedBox(height: 12.h),
                       bone(110.w, 20.h),
                       SizedBox(height: 18.h),
@@ -151,11 +190,9 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                       bone(double.infinity, 12.h),
                       SizedBox(height: 10.h),
                       bone(220.w, 12.h),
-
                       SizedBox(height: 28.h),
                       bone(130.w, 20.h),
                       SizedBox(height: 18.h),
-
                       Row(
                         children: [
                           Expanded(child: bone(double.infinity, 38.h, 10)),
@@ -165,9 +202,7 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                           Expanded(child: bone(double.infinity, 38.h, 10)),
                         ],
                       ),
-
                       SizedBox(height: 20.h),
-
                       GridView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -197,11 +232,9 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                           );
                         },
                       ),
-
                       SizedBox(height: 24.h),
-
                       Text(
-                        'Loading person details...',
+                        _l10n.loadingPersonDetails,
                         style: _t(11, color: _muted),
                       ),
                     ],
@@ -210,10 +243,9 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
               ],
             ),
           ),
-
           SafeArea(
             child: Padding(
-              padding: EdgeInsets.only(left: 16.w, top: 8.h),
+              padding: EdgeInsetsDirectional.only(start: 16.w, top: 8.h),
               child: _backButton(),
             ),
           ),
@@ -240,37 +272,31 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                   children: [
                     Icon(Icons.error_outline, color: _accent, size: 48.r),
                     SizedBox(height: 16.h),
-
                     Text(
-                      'Something went wrong',
+                      _l10n.somethingWentWrong,
                       style: _t(18, weight: FontWeight.w700),
                     ),
-
                     SizedBox(height: 8.h),
-
                     Text(
                       message,
                       textAlign: TextAlign.center,
                       style: _t(13, color: _muted, height: 1.5),
                     ),
-
                     SizedBox(height: 24.h),
-
                     FilledButton(
                       onPressed: onRetry,
                       style: FilledButton.styleFrom(
                         backgroundColor: _accent,
                         foregroundColor: _onAccent,
                       ),
-                      child: const Text('Try again'),
+                      child: Text(_l10n.tryAgain),
                     ),
                   ],
                 ),
               ),
             ),
-
             Padding(
-              padding: EdgeInsets.only(left: 16.w, top: 8.h),
+              padding: EdgeInsetsDirectional.only(start: 16.w, top: 8.h),
               child: _backButton(),
             ),
           ],
@@ -336,6 +362,8 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
   // =========================================================
   // COLORS
   // =========================================================
+
+  S get _l10n => S.of(context);
 
   ThemeData get _theme => Theme.of(context);
 
@@ -423,17 +451,11 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
         cacheExtent: 350.h,
         slivers: [
           _personAppBar(),
-
           SliverToBoxAdapter(child: _personOverview()),
-
           SliverToBoxAdapter(child: _personalInformation()),
-
           _biography(),
-
           _filmographyHeader(),
-
           _creditsGrid(),
-
           SliverToBoxAdapter(child: SizedBox(height: 35.h)),
         ],
       ),
@@ -453,9 +475,8 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
       surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
       leadingWidth: 68.w,
-
       leading: Padding(
-        padding: EdgeInsets.only(left: 16.w),
+        padding: EdgeInsetsDirectional.only(start: 16.w),
         child: Center(
           child: _iconButton(
             Icons.arrow_back_ios_new,
@@ -463,7 +484,6 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
           ),
         ),
       ),
-
       flexibleSpace: FlexibleSpaceBar(
         stretchModes: const [
           StretchMode.zoomBackground,
@@ -478,7 +498,6 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
               memCacheWidth: 1000,
               fallbackIcon: Icons.person_outline_rounded,
             ),
-
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -493,7 +512,6 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
                 ),
               ),
             ),
-
             Positioned(
               left: 24.w,
               right: 24.w,
@@ -507,13 +525,11 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
                     overflow: TextOverflow.ellipsis,
                     style: _t(25, color: Colors.white, weight: FontWeight.w800),
                   ),
-
                   SizedBox(height: 7.h),
-
                   Text(
                     person.knownForDepartment.isNotEmpty
                         ? person.knownForDepartment
-                        : 'Unknown Department',
+                        : _l10n.unknownDepartment,
                     style: _t(
                       12,
                       color: Colors.white70,
@@ -547,29 +563,25 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
             Expanded(
               child: _overviewItem(
                 icon: Icons.trending_up_rounded,
-                title: 'Popularity',
+                title: _l10n.popularity,
                 value: person.popularity.toStringAsFixed(1),
               ),
             ),
-
             _verticalDivider(),
-
             Expanded(
               child: _overviewItem(
                 icon: Icons.movie_creation_outlined,
-                title: 'Credits',
+                title: _l10n.credits,
                 value: '${_allCredits.length}',
               ),
             ),
-
             _verticalDivider(),
-
             Expanded(
               child: _overviewItem(
                 icon: Icons.work_outline_rounded,
-                title: 'Department',
+                title: _l10n.department,
                 value: person.knownForDepartment.isEmpty
-                    ? 'Unknown'
+                    ? _l10n.unknown
                     : person.knownForDepartment,
               ),
             ),
@@ -587,18 +599,14 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
     return Column(
       children: [
         Icon(icon, color: _accent, size: 21.r),
-
         SizedBox(height: 8.h),
-
         Text(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: _t(13, weight: FontWeight.w700),
         ),
-
         SizedBox(height: 4.h),
-
         Text(
           title,
           maxLines: 1,
@@ -629,31 +637,23 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _sectionTitle(
-              'Personal Information',
+              _l10n.personalInformation,
               icon: Icons.person_outline_rounded,
             ),
-
             SizedBox(height: 18.h),
-
-            _informationRow('Birthday', person.birthday ?? 'Unknown'),
-
-            _informationRow('Deathday', person.deathday ?? '—'),
-
-            _informationRow('Place of Birth', person.placeOfBirth ?? 'Unknown'),
-
-            _informationRow('Gender', _genderName(person.gender)),
-
-            _informationRow('Department', person.knownForDepartment),
-
-            _informationRow('IMDb ID', person.imdbId ?? '—'),
-
+            _informationRow(_l10n.birthday, person.birthday ?? _l10n.unknown),
+            _informationRow(_l10n.deathday, person.deathday ?? '—'),
+            _informationRow(
+              _l10n.placeOfBirth,
+              person.placeOfBirth ?? _l10n.unknown,
+            ),
+            _informationRow(_l10n.gender, _genderName(person.gender)),
+            _informationRow(_l10n.department, person.knownForDepartment),
+            _informationRow(_l10n.imdbId, person.imdbId ?? '—'),
             if (person.alsoKnownAs.isNotEmpty) ...[
               SizedBox(height: 8.h),
-
-              Text('Also Known As', style: _t(12, color: _muted)),
-
+              Text(_l10n.alsoKnownAs, style: _t(12, color: _muted)),
               SizedBox(height: 10.h),
-
               Wrap(
                 spacing: 7.w,
                 runSpacing: 7.h,
@@ -673,11 +673,9 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
                 }).toList(),
               ),
             ],
-
             if (person.homepage != null && person.homepage!.isNotEmpty) ...[
               SizedBox(height: 15.h),
-
-              _informationRow('Homepage', person.homepage!),
+              _informationRow(_l10n.homepage, person.homepage!),
             ],
           ],
         ),
@@ -699,7 +697,6 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
             width: 105.w,
             child: Text(title, style: _t(11, color: _muted)),
           ),
-
           Expanded(
             child: Text(value, style: _t(11, weight: FontWeight.w500)),
           ),
@@ -711,13 +708,13 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
   String _genderName(int gender) {
     switch (gender) {
       case 1:
-        return 'Female';
+        return _l10n.female;
       case 2:
-        return 'Male';
+        return _l10n.male;
       case 3:
-        return 'Non-binary';
+        return _l10n.nonBinary;
       default:
-        return 'Not specified';
+        return _l10n.notSpecified;
     }
   }
 
@@ -737,20 +734,17 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _sectionTitle('Biography', icon: Icons.menu_book_rounded),
-
+              _sectionTitle(_l10n.biography, icon: Icons.menu_book_rounded),
               SizedBox(height: 13.h),
-
               Text(
                 _showFullBiography || person.biography.length <= 300
                     ? person.biography
                     : '${person.biography.substring(0, 300)}...',
                 style: _t(12, color: _muted, height: 1.8),
               ),
-
               if (person.biography.length > 300)
                 Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: TextButton(
                     onPressed: () {
                       setState(() {
@@ -762,7 +756,7 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
                       foregroundColor: _accent,
                     ),
                     child: Text(
-                      _showFullBiography ? 'Show Less' : 'Read More',
+                      _showFullBiography ? _l10n.showLess : _l10n.readMore,
                       style: _t(12, color: _accent, weight: FontWeight.w700),
                     ),
                   ),
@@ -785,24 +779,23 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _sectionTitle('Filmography', icon: Icons.local_movies_outlined),
-
+            _sectionTitle(
+              _l10n.filmography,
+              icon: Icons.local_movies_outlined,
+            ),
             SizedBox(height: 15.h),
-
             Row(
               children: [
-                _filterButton('All', CreditFilter.all),
+                _filterButton(_l10n.all, CreditFilter.all),
                 SizedBox(width: 8.w),
-                _filterButton('Acting', CreditFilter.cast),
+                _filterButton(_l10n.acting, CreditFilter.cast),
                 SizedBox(width: 8.w),
-                _filterButton('Crew', CreditFilter.crew),
+                _filterButton(_l10n.crew, CreditFilter.crew),
               ],
             ),
-
             SizedBox(height: 12.h),
-
             Text(
-              '${_visibleCredits.length} titles',
+              _l10n.titlesCount(_visibleCredits.length),
               style: _t(11, color: _muted),
             ),
           ],
@@ -853,10 +846,8 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
           child: Column(
             children: [
               Icon(Icons.movie_filter_outlined, color: _muted, size: 45.r),
-
               SizedBox(height: 12.h),
-
-              Text('No credits available', style: _t(13, color: _muted)),
+              Text(_l10n.noCredits, style: _t(13, color: _muted)),
             ],
           ),
         ),
@@ -873,8 +864,8 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
             final role = credit.character.isNotEmpty
                 ? credit.character
                 : credit.job.isNotEmpty
-                ? credit.job
-                : credit.department;
+                    ? credit.job
+                    : credit.department;
 
             return ItemWidget(
               key: ValueKey('${credit.mediaType}_${credit.id}'),
@@ -903,9 +894,9 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
   }
 
   String _getYear(String date) {
-    if (date.isEmpty) return 'Unknown';
+    if (date.isEmpty) return _l10n.unknown;
 
-    return date.length >= 4 ? date.substring(0, 4) : 'Unknown';
+    return date.length >= 4 ? date.substring(0, 4) : _l10n.unknown;
   }
 
   // =========================================================
@@ -936,7 +927,10 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
           child: Skeletonizer(
             enabled: true,
             effect: ShimmerEffect(baseColor: _card, highlightColor: _soft),
-            child: const Bone(width: double.infinity, height: double.infinity),
+            child: const Bone(
+              width: double.infinity,
+              height: double.infinity,
+            ),
           ),
         );
       },
@@ -976,9 +970,7 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
     return Row(
       children: [
         Icon(icon, color: _accent, size: 19.r),
-
         SizedBox(width: 9.w),
-
         Text(title, style: _t(16, weight: FontWeight.w700)),
       ],
     );

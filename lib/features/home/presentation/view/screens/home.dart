@@ -19,6 +19,8 @@ import 'package:cinema_scope/features/home/presentation/view_model/TopRated_Movi
 import 'package:cinema_scope/features/home/presentation/view_model/TopRated_Tv/top_rated_tv_cubit.dart';
 import 'package:cinema_scope/features/home/presentation/view_model/TvShow_trend/tv_show_trend_cubit.dart';
 import 'package:cinema_scope/features/home/presentation/view_model/movie_trend/movies_trend_cubit.dart';
+import 'package:cinema_scope/features/profile/presentation/cubit/settings_cubit.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,6 +28,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_toggle_switch/flutter_toggle_switch.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+
+// أضف Import ملف SettingsCubit هنا.
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -42,6 +46,16 @@ class _HomeState extends State<Home> {
   int _selectedIndex = 0;
 
   double get _listHeight => 240.h;
+
+  String get _apiLanguage {
+    final languageCode = context
+        .read<SettingsCubit>()
+        .state
+        .locale
+        .languageCode;
+
+    return languageCode == 'ar' ? 'ar-SA' : 'en-US';
+  }
 
   @override
   void initState() {
@@ -67,25 +81,28 @@ class _HomeState extends State<Home> {
   // --------------------------------------------------
 
   void _openNowPlayingMovies() {
-    final cubit = serviceLocator<NowPlayingMovieCubit>()
-      ..getNowPlayingMovies(page: 1);
+    final language = _apiLanguage;
 
-    void load(int p) => cubit.getNowPlayingMovies(page: p);
+    final cubit = serviceLocator<NowPlayingMovieCubit>()
+      ..getNowPlayingMovies(page: 1, language: language);
+
+    void load(int p) =>
+        cubit.getNowPlayingMovies(page: p, language: language);
 
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<NowPlayingMovieCubit, NowPlayingMovieState>(
-          title: "Tonight’s picks",
+          title: S.of(context).tonightsPicks,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             NowPlayingMovieSuccess() => PostersGrid(
-              data: state.data.toPosterPage(),
-              onPageSelected: load,
-            ),
+                data: state.data.toPosterPage(),
+                onPageSelected: load,
+              ),
             NowPlayingMovieError() => PostersGrid(
-              error: state.error,
-              onPageSelected: load,
-            ),
+                error: state.error,
+                onPageSelected: load,
+              ),
             _ => PostersGrid(onPageSelected: load),
           },
         ),
@@ -94,25 +111,28 @@ class _HomeState extends State<Home> {
   }
 
   void _openAiringTodayTv() {
-    final cubit = serviceLocator<AiringTodayTvCubit>()
-      ..getAiringTodayTv(page: 1);
+    final language = _apiLanguage;
 
-    void load(int p) => cubit.getAiringTodayTv(page: p);
+    final cubit = serviceLocator<AiringTodayTvCubit>()
+      ..getAiringTodayTv(page: 1, language: language);
+
+    void load(int p) =>
+        cubit.getAiringTodayTv(page: p, language: language);
 
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<AiringTodayTvCubit, AiringTodayTvState>(
-          title: "Tonight’s picks",
+          title: S.of(context).tonightsPicks,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             AiringTodayTvSuccess() => PostersGrid(
-              data: state.data.toPosterPage(),
-              onPageSelected: load,
-            ),
+                data: state.data.toPosterPage(),
+                onPageSelected: load,
+              ),
             AiringTodayTvError() => PostersGrid(
-              error: state.error,
-              onPageSelected: load,
-            ),
+                error: state.error,
+                onPageSelected: load,
+              ),
             _ => PostersGrid(onPageSelected: load),
           },
         ),
@@ -121,25 +141,28 @@ class _HomeState extends State<Home> {
   }
 
   void _openTopRatedMovies() {
-    final cubit = serviceLocator<TopRatedMovieCubit>()
-      ..getTopRatedMovie(page: 1);
+    final language = _apiLanguage;
 
-    void load(int p) => cubit.getTopRatedMovie(page: p);
+    final cubit = serviceLocator<TopRatedMovieCubit>()
+      ..getTopRatedMovie(page: 1, language: language);
+
+    void load(int p) =>
+        cubit.getTopRatedMovie(page: p, language: language);
 
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<TopRatedMovieCubit, TopRatedMovieState>(
-          title: "Top Rated",
+          title: S.of(context).topRated,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             TopRatedMovieSuccess() => PostersGrid(
-              data: state.data.toPosterPage(),
-              onPageSelected: load,
-            ),
+                data: state.data.toPosterPage(),
+                onPageSelected: load,
+              ),
             TopRatedMovieError() => PostersGrid(
-              error: state.error,
-              onPageSelected: load,
-            ),
+                error: state.error,
+                onPageSelected: load,
+              ),
             _ => PostersGrid(onPageSelected: load),
           },
         ),
@@ -148,24 +171,28 @@ class _HomeState extends State<Home> {
   }
 
   void _openTopRatedTv() {
-    final cubit = serviceLocator<TopRatedTvCubit>()..getTopRatedTv(page: 1);
+    final language = _apiLanguage;
 
-    void load(int p) => cubit.getTopRatedTv(page: p);
+    final cubit = serviceLocator<TopRatedTvCubit>()
+      ..getTopRatedTv(page: 1, language: language);
+
+    void load(int p) =>
+        cubit.getTopRatedTv(page: p, language: language);
 
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<TopRatedTvCubit, TopRatedTvState>(
-          title: "Top Rated",
+          title: S.of(context).topRated,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             TopRatedTvSuccess() => PostersGrid(
-              data: state.data.toPosterPage(),
-              onPageSelected: load,
-            ),
+                data: state.data.toPosterPage(),
+                onPageSelected: load,
+              ),
             TopRatedTvError() => PostersGrid(
-              error: state.error,
-              onPageSelected: load,
-            ),
+                error: state.error,
+                onPageSelected: load,
+              ),
             _ => PostersGrid(onPageSelected: load),
           },
         ),
@@ -174,25 +201,28 @@ class _HomeState extends State<Home> {
   }
 
   void _openPopularMovies() {
-    final cubit = serviceLocator<PopularMovieCubit>()
-      ..getPopularMovies(page: 1);
+    final language = _apiLanguage;
 
-    void load(int p) => cubit.getPopularMovies(page: p);
+    final cubit = serviceLocator<PopularMovieCubit>()
+      ..getPopularMovies(page: 1, language: language);
+
+    void load(int p) =>
+        cubit.getPopularMovies(page: p, language: language);
 
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<PopularMovieCubit, PopularMovieState>(
-          title: "Popular now",
+          title: S.of(context).popularRightNow,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             PopularMovieSuccess() => PostersGrid(
-              data: state.data.toPosterPage(),
-              onPageSelected: load,
-            ),
+                data: state.data.toPosterPage(),
+                onPageSelected: load,
+              ),
             PopularMovieError() => PostersGrid(
-              error: state.error,
-              onPageSelected: load,
-            ),
+                error: state.error,
+                onPageSelected: load,
+              ),
             _ => PostersGrid(onPageSelected: load),
           },
         ),
@@ -201,24 +231,28 @@ class _HomeState extends State<Home> {
   }
 
   void _openPopularTv() {
-    final cubit = serviceLocator<PopularTvCubit>()..getPopularTv(page: 1);
+    final language = _apiLanguage;
 
-    void load(int p) => cubit.getPopularTv(page: p);
+    final cubit = serviceLocator<PopularTvCubit>()
+      ..getPopularTv(page: 1, language: language);
+
+    void load(int p) =>
+        cubit.getPopularTv(page: p, language: language);
 
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<PopularTvCubit, PopularTvState>(
-          title: "Popular now",
+          title: S.of(context).popularRightNow,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             PopularTvSuccess() => PostersGrid(
-              data: state.data.toPosterPage(),
-              onPageSelected: load,
-            ),
+                data: state.data.toPosterPage(),
+                onPageSelected: load,
+              ),
             PopularTvError() => PostersGrid(
-              error: state.error,
-              onPageSelected: load,
-            ),
+                error: state.error,
+                onPageSelected: load,
+              ),
             _ => PostersGrid(onPageSelected: load),
           },
         ),
@@ -227,25 +261,28 @@ class _HomeState extends State<Home> {
   }
 
   void _openComingSoonMovies() {
-    final cubit = serviceLocator<ComingSoonMovieCubit>()
-      ..getComingSoonMovie(page: 1);
+    final language = _apiLanguage;
 
-    void load(int p) => cubit.getComingSoonMovie(page: p);
+    final cubit = serviceLocator<ComingSoonMovieCubit>()
+      ..getComingSoonMovie(page: 1, language: language);
+
+    void load(int p) =>
+        cubit.getComingSoonMovie(page: p, language: language);
 
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<ComingSoonMovieCubit, ComingSoonMovieState>(
-          title: "Coming soon",
+          title: S.of(context).comingSoon,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             ComingSoonMovieSuccess() => PostersGrid(
-              data: state.data.toPosterPage(),
-              onPageSelected: load,
-            ),
+                data: state.data.toPosterPage(),
+                onPageSelected: load,
+              ),
             ComingSoonMovieError() => PostersGrid(
-              error: state.error,
-              onPageSelected: load,
-            ),
+                error: state.error,
+                onPageSelected: load,
+              ),
             _ => PostersGrid(onPageSelected: load),
           },
         ),
@@ -254,24 +291,28 @@ class _HomeState extends State<Home> {
   }
 
   void _openComingSoonTv() {
-    final cubit = serviceLocator<ComingSoonTvCubit>()..getComingSoonTv(page: 1);
+    final language = _apiLanguage;
 
-    void load(int p) => cubit.getComingSoonTv(page: p);
+    final cubit = serviceLocator<ComingSoonTvCubit>()
+      ..getComingSoonTv(page: 1, language: language);
+
+    void load(int p) =>
+        cubit.getComingSoonTv(page: p, language: language);
 
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<ComingSoonTvCubit, ComingSoonTvState>(
-          title: "On the air",
+          title: S.of(context).onTheAir,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             ComingSoonTvSuccess() => PostersGrid(
-              data: state.data.toPosterPage(),
-              onPageSelected: load,
-            ),
+                data: state.data.toPosterPage(),
+                onPageSelected: load,
+              ),
             ComingSoonTvError() => PostersGrid(
-              error: state.error,
-              onPageSelected: load,
-            ),
+                error: state.error,
+                onPageSelected: load,
+              ),
             _ => PostersGrid(onPageSelected: load),
           },
         ),
@@ -280,228 +321,285 @@ class _HomeState extends State<Home> {
   }
 
   // --------------------------------------------------
+  // RELOAD ALL DATA WHEN LANGUAGE CHANGES
+  // --------------------------------------------------
+
+  void _reloadAllData(
+    BuildContext providerContext,
+    String language,
+  ) {
+    providerContext.read<MoviesTrendCubit>()
+        .getMoviesTrend(language: language);
+
+    providerContext.read<TvShowTrendCubit>()
+        .getTvShowTrend(language: language);
+
+    providerContext.read<NowPlayingMovieCubit>()
+        .getNowPlayingMovies(page: 1, language: language);
+
+    providerContext.read<AiringTodayTvCubit>()
+        .getAiringTodayTv(page: 1, language: language);
+
+    providerContext.read<PopularMovieCubit>()
+        .getPopularMovies(page: 1, language: language);
+
+    providerContext.read<PopularTvCubit>()
+        .getPopularTv(page: 1, language: language);
+
+    providerContext.read<TopRatedMovieCubit>()
+        .getTopRatedMovie(page: 1, language: language);
+
+    providerContext.read<TopRatedTvCubit>()
+        .getTopRatedTv(page: 1, language: language);
+
+    providerContext.read<ComingSoonMovieCubit>()
+        .getComingSoonMovie(page: 1, language: language);
+
+    providerContext.read<ComingSoonTvCubit>()
+        .getComingSoonTv(page: 1, language: language);
+  }
+
+  // --------------------------------------------------
   // BUILD
   // --------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
+    final language = _apiLanguage;
+
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => serviceLocator<MovieDetailsCubit>()),
-
         BlocProvider(
-          create: (_) => serviceLocator<MoviesTrendCubit>()..getMoviesTrend(),
+          create: (_) => serviceLocator<MovieDetailsCubit>(),
         ),
-
-        BlocProvider(create: (_) => serviceLocator<TvShowTrendCubit>()),
-
         BlocProvider(
-          create: (_) =>
-              serviceLocator<NowPlayingMovieCubit>()
-                ..getNowPlayingMovies(page: 1),
+          create: (_) => serviceLocator<MoviesTrendCubit>()
+            ..getMoviesTrend(language: language),
         ),
-
-        BlocProvider(create: (_) => serviceLocator<AiringTodayTvCubit>()),
-
         BlocProvider(
-          create: (_) =>
-              serviceLocator<PopularMovieCubit>()..getPopularMovies(page: 1),
+          create: (_) => serviceLocator<TvShowTrendCubit>(),
         ),
-
-        BlocProvider(create: (_) => serviceLocator<PopularTvCubit>()),
-
         BlocProvider(
-          create: (_) =>
-              serviceLocator<TopRatedMovieCubit>()..getTopRatedMovie(page: 1),
+          create: (_) => serviceLocator<NowPlayingMovieCubit>()
+            ..getNowPlayingMovies(page: 1, language: language),
         ),
-
-        BlocProvider(create: (_) => serviceLocator<TopRatedTvCubit>()),
-
         BlocProvider(
-          create: (_) =>
-              serviceLocator<ComingSoonMovieCubit>()
-                ..getComingSoonMovie(page: 1),
+          create: (_) => serviceLocator<AiringTodayTvCubit>(),
         ),
-
-        BlocProvider(create: (_) => serviceLocator<ComingSoonTvCubit>()),
+        BlocProvider(
+          create: (_) => serviceLocator<PopularMovieCubit>()
+            ..getPopularMovies(page: 1, language: language),
+        ),
+        BlocProvider(
+          create: (_) => serviceLocator<PopularTvCubit>(),
+        ),
+        BlocProvider(
+          create: (_) => serviceLocator<TopRatedMovieCubit>()
+            ..getTopRatedMovie(page: 1, language: language),
+        ),
+        BlocProvider(
+          create: (_) => serviceLocator<TopRatedTvCubit>(),
+        ),
+        BlocProvider(
+          create: (_) => serviceLocator<ComingSoonMovieCubit>()
+            ..getComingSoonMovie(page: 1, language: language),
+        ),
+        BlocProvider(
+          create: (_) => serviceLocator<ComingSoonTvCubit>(),
+        ),
       ],
-
-      // IMPORTANT:
-      // This Builder gives us a context below MultiBlocProvider.
       child: Builder(
         builder: (providerContext) {
-          return Scaffold(
-            body: SafeArea(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 24.w,
-                    vertical: 10.h,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // HEADER
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "Welcome ${name ?? ""}",
-                                style:
-                                    providerContext.theme.textTheme.titleSmall,
+          final l10n = S.of(providerContext);
+
+          return BlocListener<SettingsCubit, SettingsState>(
+            listenWhen: (previous, current) =>
+                previous.locale.languageCode !=
+                current.locale.languageCode,
+            listener: (_, state) {
+              final newLanguage =
+                  state.locale.languageCode == 'ar' ? 'ar-SA' : 'en-US';
+
+              _reloadAllData(providerContext, newLanguage);
+            },
+            child: Scaffold(
+              body: SafeArea(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24.w,
+                      vertical: 10.h,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // HEADER
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.welcomeUser(name ?? ""),
+                                  style: providerContext
+                                      .theme.textTheme.titleSmall,
+                                ),
+                                5.verticalSpace,
+                                Text(
+                                  l10n.whatsYourScene,
+                                  style: providerContext
+                                      .theme.textTheme.titleMedium
+                                      ?.copyWith(fontSize: 25),
+                                ),
+                              ],
+                            ),
+                            ClipOval(
+                              child: Image.asset(
+                                "assets/images/o3.jpg",
+                                width: 44,
+                                height: 44,
+                                fit: BoxFit.cover,
                               ),
-                              5.verticalSpace,
-                              Text(
-                                "What’s your scene?",
-                                style: providerContext
-                                    .theme
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(fontSize: 25),
-                              ),
-                            ],
-                          ),
-                          ClipOval(
-                            child: Image.asset(
-                              "assets/images/o3.jpg",
-                              width: 44,
-                              height: 44,
-                              fit: BoxFit.cover,
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
 
-                      8.verticalSpace,
+                        8.verticalSpace,
 
-                      // MOVIES / TV TOGGLE
-                      FlutterToggle(
-                        initialLabelIndex: _selectedIndex,
-                        totalSwitches: 2,
-                        labels: const ['Movies', 'TV Shows'],
-                        semanticLabels: const ['Movies', 'TV shows'],
-                        icons: const [Icons.movie, Icons.tv],
-                        minWidth: 330.w,
-                        minHeight: 80.h,
-                        cornerRadius: 22,
-                        animate: true,
-                        animationDuration: 420,
-                        slidingPill: true,
-                        animationStyle: ToggleAnimationStyle.morph,
-                        decorationStyle: ToggleDecorationStyle.aurora,
-                        pillStyle: TogglePillStyle.liquid,
-                        pillInset: const EdgeInsets.all(5),
-                        pillElevation: 5,
-                        iconSize: 15,
-                        enableActiveShimmer: true,
-                        enableIconWiggle: true,
-                        hapticFeedback: true,
-                        activeFgColor: Colors.white,
-                        inactiveFgColor: const Color(0xFF475569),
-                        inactiveBgColor: Colors.white,
-                        activeBgColor: const [
-                          Color(0xFF06B6D4),
-                          Color(0xFF7C3AED),
-                        ],
-                        trackBorderColor: Colors.white70,
-                        onToggle: (i) {
-                          if (i == null) return;
+                        // MOVIES / TV TOGGLE
+                        FlutterToggle(
+                          initialLabelIndex: _selectedIndex,
+                          totalSwitches: 2,
+                          labels: [l10n.movies, l10n.tvShows],
+                          semanticLabels: [l10n.movies, l10n.tvShows],
+                          icons: const [Icons.movie, Icons.tv],
+                          minWidth: 330.w,
+                          minHeight: 80.h,
+                          cornerRadius: 22,
+                          animate: true,
+                          animationDuration: 420,
+                          slidingPill: true,
+                          animationStyle: ToggleAnimationStyle.morph,
+                          decorationStyle: ToggleDecorationStyle.aurora,
+                          pillStyle: TogglePillStyle.liquid,
+                          pillInset: const EdgeInsets.all(5),
+                          pillElevation: 5,
+                          iconSize: 15,
+                          enableActiveShimmer: true,
+                          enableIconWiggle: true,
+                          hapticFeedback: true,
+                          activeFgColor: Colors.white,
+                          inactiveFgColor: const Color(0xFF475569),
+                          inactiveBgColor: Colors.white,
+                          activeBgColor: const [
+                            Color(0xFF06B6D4),
+                            Color(0xFF7C3AED),
+                          ],
+                          trackBorderColor: Colors.white70,
+                          onToggle: (i) {
+                            if (i == null) return;
 
-                          setState(() => _selectedIndex = i);
+                            setState(() => _selectedIndex = i);
 
-                          if (i == 1) {
-                            // All reads now use providerContext.
-                            final tvTrendCubit = providerContext
-                                .read<TvShowTrendCubit>();
+                            if (i == 1) {
+                              final tvTrendCubit =
+                                  providerContext.read<TvShowTrendCubit>();
 
-                            if (tvTrendCubit.state is TvShowTrendInitial) {
-                              tvTrendCubit.getTvShowTrend();
+                              if (tvTrendCubit.state is TvShowTrendInitial) {
+                                tvTrendCubit.getTvShowTrend(
+                                  language: _apiLanguage,
+                                );
+                              }
+
+                              final airingTodayTv =
+                                  providerContext.read<AiringTodayTvCubit>();
+
+                              if (airingTodayTv.state is AiringTodayTvInitial) {
+                                airingTodayTv.getAiringTodayTv(
+                                  language: _apiLanguage,
+                                );
+                              }
+
+                              final popularTv =
+                                  providerContext.read<PopularTvCubit>();
+
+                              if (popularTv.state is PopularTvInitial) {
+                                popularTv.getPopularTv(
+                                  language: _apiLanguage,
+                                );
+                              }
+
+                              final topRatedTv =
+                                  providerContext.read<TopRatedTvCubit>();
+
+                              if (topRatedTv.state is TopRatedTvInitial) {
+                                topRatedTv.getTopRatedTv(
+                                  language: _apiLanguage,
+                                );
+                              }
+
+                              final comingSoonTv =
+                                  providerContext.read<ComingSoonTvCubit>();
+
+                              if (comingSoonTv.state is ComingSoonTvInitial) {
+                                comingSoonTv.getComingSoonTv(
+                                  language: _apiLanguage,
+                                );
+                              }
                             }
-
-                            final airingTodayTv = providerContext
-                                .read<AiringTodayTvCubit>();
-
-                            if (airingTodayTv.state is AiringTodayTvInitial) {
-                              airingTodayTv.getAiringTodayTv();
-                            }
-
-                            final popularTv = providerContext
-                                .read<PopularTvCubit>();
-
-                            if (popularTv.state is PopularTvInitial) {
-                              popularTv.getPopularTv();
-                            }
-
-                            final topRatedTv = providerContext
-                                .read<TopRatedTvCubit>();
-
-                            if (topRatedTv.state is TopRatedTvInitial) {
-                              topRatedTv.getTopRatedTv();
-                            }
-
-                            final comingSoonTv = providerContext
-                                .read<ComingSoonTvCubit>();
-
-                            if (comingSoonTv.state is ComingSoonTvInitial) {
-                              comingSoonTv.getComingSoonTv();
-                            }
-                          }
-                        },
-                      ),
-
-                      15.verticalSpace,
-
-                      // TRENDING SLIDER
-                      if (_selectedIndex == 0)
-                        BlocBuilder<MoviesTrendCubit, MoviesTrendState>(
-                          builder: (context, state) => switch (state) {
-                            MoviesTrendSuccess() => MovieSliderWidget(
-                              items: state.data,
-                            ),
-                            MoviesTrendError() => _SliderError(
-                              error: state.error,
-                              onRetry: () => context
-                                  .read<MoviesTrendCubit>()
-                                  .getMoviesTrend(),
-                            ),
-                            _ => const _SliderSkeleton(),
-                          },
-                        )
-                      else
-                        BlocBuilder<TvShowTrendCubit, TvShowTrendState>(
-                          builder: (context, state) => switch (state) {
-                            TvShowTrendSuccess() => TvSliderWidget(
-                              items: state.data,
-                            ),
-                            TvShowTrendError() => _SliderError(
-                              error: state.error,
-                              onRetry: () => context
-                                  .read<TvShowTrendCubit>()
-                                  .getTvShowTrend(),
-                            ),
-                            _ => const _SliderSkeleton(),
                           },
                         ),
 
-                      10.verticalSpace,
+                        15.verticalSpace,
 
-                      _buildTonightPicks(providerContext),
+                        // TRENDING SLIDER
+                        if (_selectedIndex == 0)
+                          BlocBuilder<MoviesTrendCubit, MoviesTrendState>(
+                            builder: (context, state) => switch (state) {
+                              MoviesTrendSuccess() => MovieSliderWidget(
+                                  items: state.data,
+                                ),
+                              MoviesTrendError() => _SliderError(
+                                  error: state.error,
+                                  onRetry: () => context
+                                      .read<MoviesTrendCubit>()
+                                      .getMoviesTrend(
+                                        language: _apiLanguage,
+                                      ),
+                                ),
+                              _ => const _SliderSkeleton(),
+                            },
+                          )
+                        else
+                          BlocBuilder<TvShowTrendCubit, TvShowTrendState>(
+                            builder: (context, state) => switch (state) {
+                              TvShowTrendSuccess() => TvSliderWidget(
+                                  items: state.data,
+                                ),
+                              TvShowTrendError() => _SliderError(
+                                  error: state.error,
+                                  onRetry: () => context
+                                      .read<TvShowTrendCubit>()
+                                      .getTvShowTrend(
+                                        language: _apiLanguage,
+                                      ),
+                                ),
+                              _ => const _SliderSkeleton(),
+                            },
+                          ),
 
-                      10.verticalSpace,
+                        10.verticalSpace,
 
-                      _buildTopRated(providerContext),
-
-                      10.verticalSpace,
-
-                      _buildPopular(providerContext),
-
-                      10.verticalSpace,
-
-                      _buildComingSoon(providerContext),
-                    ],
+                        _buildTonightPicks(providerContext),
+                        10.verticalSpace,
+                        _buildTopRated(providerContext),
+                        10.verticalSpace,
+                        _buildPopular(providerContext),
+                        10.verticalSpace,
+                        _buildComingSoon(providerContext),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -523,7 +621,10 @@ class _HomeState extends State<Home> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text("Tonight’s picks", style: context.theme.textTheme.titleMedium),
+            Text(
+              S.of(context).tonightsPicks,
+              style: context.theme.textTheme.titleMedium,
+            ),
             TextButton(
               onPressed: () {
                 if (_selectedIndex == 0) {
@@ -533,7 +634,7 @@ class _HomeState extends State<Home> {
                 }
               },
               child: Text(
-                "See all",
+                S.of(context).seeAll,
                 style: context.theme.textTheme.titleSmall?.copyWith(
                   color: context.theme.highlightColor,
                 ),
@@ -541,9 +642,7 @@ class _HomeState extends State<Home> {
             ),
           ],
         ),
-
         10.verticalSpace,
-
         if (_selectedIndex == 0)
           BlocBuilder<NowPlayingMovieCubit, NowPlayingMovieState>(
             builder: (context, state) {
@@ -577,7 +676,10 @@ class _HomeState extends State<Home> {
                   error: state.error,
                   onRetry: () => context
                       .read<NowPlayingMovieCubit>()
-                      .getNowPlayingMovies(page: 1),
+                      .getNowPlayingMovies(
+                        page: 1,
+                        language: _apiLanguage,
+                      ),
                 );
               }
 
@@ -615,8 +717,11 @@ class _HomeState extends State<Home> {
               if (state is AiringTodayTvError) {
                 return ListItemError(
                   error: state.error,
-                  onRetry: () =>
-                      context.read<AiringTodayTvCubit>().getAiringTodayTv(),
+                  onRetry: () => context
+                      .read<AiringTodayTvCubit>()
+                      .getAiringTodayTv(
+                        language: _apiLanguage,
+                      ),
                 );
               }
 
@@ -638,7 +743,10 @@ class _HomeState extends State<Home> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text("Top Rated", style: context.theme.textTheme.titleMedium),
+            Text(
+              S.of(context).topRated,
+              style: context.theme.textTheme.titleMedium,
+            ),
             TextButton(
               onPressed: () {
                 if (_selectedIndex == 0) {
@@ -648,7 +756,7 @@ class _HomeState extends State<Home> {
                 }
               },
               child: Text(
-                "See all",
+                S.of(context).seeAll,
                 style: context.theme.textTheme.titleSmall?.copyWith(
                   color: context.theme.highlightColor,
                 ),
@@ -656,9 +764,7 @@ class _HomeState extends State<Home> {
             ),
           ],
         ),
-
         10.verticalSpace,
-
         if (_selectedIndex == 0)
           BlocBuilder<TopRatedMovieCubit, TopRatedMovieState>(
             builder: (context, state) {
@@ -692,7 +798,10 @@ class _HomeState extends State<Home> {
                   error: state.error,
                   onRetry: () => context
                       .read<TopRatedMovieCubit>()
-                      .getTopRatedMovie(page: 1),
+                      .getTopRatedMovie(
+                        page: 1,
+                        language: _apiLanguage,
+                      ),
                 );
               }
 
@@ -730,8 +839,11 @@ class _HomeState extends State<Home> {
               if (state is TopRatedTvError) {
                 return ListItemError(
                   error: state.error,
-                  onRetry: () =>
-                      context.read<TopRatedTvCubit>().getTopRatedTv(),
+                  onRetry: () => context
+                      .read<TopRatedTvCubit>()
+                      .getTopRatedTv(
+                        language: _apiLanguage,
+                      ),
                 );
               }
 
@@ -753,7 +865,10 @@ class _HomeState extends State<Home> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text("Popular now", style: context.theme.textTheme.titleMedium),
+            Text(
+              S.of(context).popularRightNow,
+              style: context.theme.textTheme.titleMedium,
+            ),
             TextButton(
               onPressed: () {
                 if (_selectedIndex == 0) {
@@ -763,7 +878,7 @@ class _HomeState extends State<Home> {
                 }
               },
               child: Text(
-                "See all",
+                S.of(context).seeAll,
                 style: context.theme.textTheme.titleSmall?.copyWith(
                   color: context.theme.highlightColor,
                 ),
@@ -771,9 +886,7 @@ class _HomeState extends State<Home> {
             ),
           ],
         ),
-
         10.verticalSpace,
-
         if (_selectedIndex == 0)
           BlocBuilder<PopularMovieCubit, PopularMovieState>(
             builder: (context, state) {
@@ -807,7 +920,10 @@ class _HomeState extends State<Home> {
                   error: state.error,
                   onRetry: () => context
                       .read<PopularMovieCubit>()
-                      .getPopularMovies(page: 1),
+                      .getPopularMovies(
+                        page: 1,
+                        language: _apiLanguage,
+                      ),
                 );
               }
 
@@ -845,7 +961,11 @@ class _HomeState extends State<Home> {
               if (state is PopularTvError) {
                 return ListItemError(
                   error: state.error,
-                  onRetry: () => context.read<PopularTvCubit>().getPopularTv(),
+                  onRetry: () => context
+                      .read<PopularTvCubit>()
+                      .getPopularTv(
+                        language: _apiLanguage,
+                      ),
                 );
               }
 
@@ -868,7 +988,7 @@ class _HomeState extends State<Home> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              "Coming soon / On the air",
+              S.of(context).comingSoonOnTheAir,
               style: context.theme.textTheme.titleMedium,
             ),
             TextButton(
@@ -880,7 +1000,7 @@ class _HomeState extends State<Home> {
                 }
               },
               child: Text(
-                "See all",
+                S.of(context).seeAll,
                 style: context.theme.textTheme.titleSmall?.copyWith(
                   color: context.theme.highlightColor,
                 ),
@@ -888,9 +1008,7 @@ class _HomeState extends State<Home> {
             ),
           ],
         ),
-
         10.verticalSpace,
-
         if (_selectedIndex == 0)
           BlocBuilder<ComingSoonMovieCubit, ComingSoonMovieState>(
             builder: (context, state) {
@@ -924,7 +1042,10 @@ class _HomeState extends State<Home> {
                   error: state.error,
                   onRetry: () => context
                       .read<ComingSoonMovieCubit>()
-                      .getComingSoonMovie(page: 1),
+                      .getComingSoonMovie(
+                        page: 1,
+                        language: _apiLanguage,
+                      ),
                 );
               }
 
@@ -962,8 +1083,11 @@ class _HomeState extends State<Home> {
               if (state is ComingSoonTvError) {
                 return ListItemError(
                   error: state.error,
-                  onRetry: () =>
-                      context.read<ComingSoonTvCubit>().getComingSoonTv(),
+                  onRetry: () => context
+                      .read<ComingSoonTvCubit>()
+                      .getComingSoonTv(
+                        language: _apiLanguage,
+                      ),
                 );
               }
 
@@ -1073,7 +1197,7 @@ class _SliderError extends StatelessWidget {
               TextButton(
                 onPressed: onRetry,
                 child: Text(
-                  "Retry",
+                  S.of(context).retry,
                   style: TextStyle(color: theme.highlightColor),
                 ),
               ),
@@ -1185,7 +1309,7 @@ class ListItemError extends StatelessWidget {
                     TextButton(
                       onPressed: onRetry,
                       child: Text(
-                        "Retry",
+                        S.of(context).retry,
                         style: TextStyle(color: theme.highlightColor),
                       ),
                     ),

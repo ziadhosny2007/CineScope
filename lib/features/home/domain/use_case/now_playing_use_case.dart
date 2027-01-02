@@ -7,6 +7,7 @@ import 'package:injectable/injectable.dart';
 class NowPlayingUseCase {
   NowPlayingUseCase(this._repo);
   final HomeRepoInterface _repo;
-  Future<Result<MoviesEntity>> invoke({int page = 1}) async =>
-      await _repo.getNowPlayingMovies(page: page);
+  Future<Result<MoviesEntity>> invoke({int page = 1,    String language = 'en-US',
+}) async =>
+      await _repo.getNowPlayingMovies(page: page,language: language);
 }

@@ -19,9 +19,10 @@ class DetailsApiImp implements DetailsApiInterface {
     String path,
     T Function(Map<String, dynamic> json) parse, {
     String? appendToResponse,
+    String language = 'en-US',
   }) async {
     try {
-      final queryParameters = <String, String>{'language': 'en-US'};
+      final queryParameters = <String, String>{'language': language};
 
       if (appendToResponse != null) {
         queryParameters['append_to_response'] = appendToResponse;
@@ -44,6 +45,7 @@ class DetailsApiImp implements DetailsApiInterface {
 
         print('========== DETAILS API ==========');
         print('Path: $path');
+        print('Language: $language');
         print('Append: $appendToResponse');
         print('Response keys: ${json.keys.toList()}');
 
@@ -74,21 +76,29 @@ class DetailsApiImp implements DetailsApiInterface {
 
   // Movie Details
   @override
-  Future<Result<MovieDetailsDto>> getMovieDetails(int id) {
+  Future<Result<MovieDetailsDto>> getMovieDetails(
+    int id, {
+    String language = 'en-US',
+  }) {
     return _get(
       ApiEndpoints.movieDetails(id),
       MovieDetailsDto.fromJson,
       appendToResponse: ApiEndpoints.movieDetailsAppend,
+      language: language,
     );
   }
 
   // TV Show Details
   @override
-  Future<Result<TvShowDetailsDto>> getTvShowDetails(int id) {
+  Future<Result<TvShowDetailsDto>> getTvShowDetails(
+    int id, {
+    String language = 'en-US',
+  }) {
     return _get(
       ApiEndpoints.tvDetails(id),
       TvShowDetailsDto.fromJson,
       appendToResponse: ApiEndpoints.tvDetailsAppend,
+      language: language,
     );
   }
 
@@ -97,20 +107,26 @@ class DetailsApiImp implements DetailsApiInterface {
   Future<Result<TvSeasonDetailsDto>> getTvSeasonDetails({
     required int id,
     required int seasonNumber,
+    String language = 'en-US',
   }) {
     return _get(
       ApiEndpoints.tvSeason(id, seasonNumber),
       TvSeasonDetailsDto.fromJson,
+      language: language,
     );
   }
 
   // Person Details
   @override
-  Future<Result<PersonDetailsDto>> getPersonDetails(int personId) {
+  Future<Result<PersonDetailsDto>> getPersonDetails(
+    int personId, {
+    String language = 'en-US',
+  }) {
     return _get(
       ApiEndpoints.personDetails(personId),
       PersonDetailsDto.fromJson,
       appendToResponse: ApiEndpoints.personDetailsAppend,
+      language: language,
     );
   }
 }

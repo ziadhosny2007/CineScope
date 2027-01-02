@@ -8,20 +8,21 @@ part 'tv_season_details_state.dart';
 
 @injectable
 class TvSeasonDetailsCubit extends Cubit<TvSeasonDetailsState> {
-  TvSeasonDetailsCubit(this._useCase)
-      : super(TvSeasonDetailsInitial());
+  TvSeasonDetailsCubit(this._useCase) : super(TvSeasonDetailsInitial());
 
   final GetTvSeasonDetailsUseCase _useCase;
 
   Future<void> getTvSeasonDetails({
     required int id,
     required int seasonNumber,
+    String language = 'en-US',
   }) async {
     emit(TvSeasonDetailsLoading());
 
     final result = await _useCase.call(
       id: id,
       seasonNumber: seasonNumber,
+      language: language,
     );
 
     switch (result) {

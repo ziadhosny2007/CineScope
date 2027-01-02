@@ -11,9 +11,9 @@ class MoviesTrendCubit extends Cubit<MoviesTrendState> {
   MoviesTrendCubit(this._useCase) : super(MoviesTrendInitial());
   final MoviesTrendUseCase _useCase;
 
-  Future<void> getMoviesTrend() async {
+  Future<void> getMoviesTrend({String language = 'en-US'}) async {
     emit(MoviesTrendLoading());
-    final res = await _useCase.invoke();
+    final res = await _useCase.invoke(language: language);
 
     switch (res) {
       case Success():

@@ -11,9 +11,12 @@ part 'airing_today_tv_state.dart';
 class AiringTodayTvCubit extends Cubit<AiringTodayTvState> {
   AiringTodayTvCubit(this._useCase) : super(AiringTodayTvInitial());
   final AiringTodayTvUseCase _useCase;
-  Future<void> getAiringTodayTv({int page = 1}) async {
+  Future<void> getAiringTodayTv({
+    int page = 1,
+    String language = 'en-US',
+  }) async {
     emit(AiringTodayTvLoading());
-    final res = await _useCase.invoke(page: page);
+    final res = await _useCase.invoke(page: page, language: language);
     switch (res) {
       case Success():
         emit(AiringTodayTvSuccess(res.data));

@@ -1,8 +1,12 @@
+
 import 'package:cinema_scope/core/routes/app_router.dart';
 import 'package:cinema_scope/core/widget/btn.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+
+
 class PasswordUpdated extends StatefulWidget {
   const PasswordUpdated({super.key});
 
@@ -13,6 +17,8 @@ class PasswordUpdated extends StatefulWidget {
 class _PasswordUpdatedState extends State<PasswordUpdated> {
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -44,7 +50,7 @@ class _PasswordUpdatedState extends State<PasswordUpdated> {
                   ),
                   50.verticalSpace,
                   Text(
-                    "You’re all set.",
+                    s.youAreAllSet,
                     style: Theme.of(
                       context,
                     ).textTheme.titleMedium?.copyWith(fontSize: 32.sp),
@@ -53,9 +59,8 @@ class _PasswordUpdatedState extends State<PasswordUpdated> {
                   SizedBox(
                     width: 300,
                     child: Text(
-                      "Your password has been updated.Log in and get back to great cinema.",
+                      s.passwordUpdatedDescription,
                       textAlign: .center,
-
                       style: Theme.of(
                         context,
                       ).textTheme.titleSmall?.copyWith(fontSize: 14.sp),
@@ -78,14 +83,14 @@ class _PasswordUpdatedState extends State<PasswordUpdated> {
               mainAxisAlignment: .spaceAround,
               children: [
                 Btn(
-                  title: "Back to log in",
+                  title: s.backToLogIn,
                   onPressed: () {
                     context.go(AppRouter.login);
                   },
                 ),
                 5.verticalSpace,
                 Text(
-                  "SECURE ACCOUNT. ENDLESS STORIES.",
+                  s.secureAccountEndlessStories,
                   style: Theme.of(
                     context,
                   ).textTheme.titleSmall?.copyWith(fontSize: 10.sp),

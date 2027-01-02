@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -16,10 +17,11 @@ class HomeApiImp implements HomeApiInterface {
     String path,
     T Function(Map<String, dynamic> json) parse, {
     int? page,
+    String language = 'en-US',
   }) async {
     try {
       final url = ApiEndpoints.tmdb(path, {
-        'language': 'en-US',
+        'language': language,
         if (page != null) 'page': '$page',
       });
 
@@ -51,42 +53,118 @@ class HomeApiImp implements HomeApiInterface {
   }
 
   @override
-  Future<Result<MoviesDto>> getMoviesTrend() =>
-      _get(ApiEndpoints.trendingMovies, MoviesDto.fromJson);
+  Future<Result<MoviesDto>> getMoviesTrend({
+    String language = 'en-US',
+  }) =>
+      _get(
+        ApiEndpoints.trendingMovies,
+        MoviesDto.fromJson,
+        language: language,
+      );
 
   @override
-  Future<Result<TvShowDto>> getTvShowsTrend() =>
-      _get(ApiEndpoints.trendingTv, TvShowDto.fromJson);
+  Future<Result<TvShowDto>> getTvShowsTrend({
+    String language = 'en-US',
+  }) =>
+      _get(
+        ApiEndpoints.trendingTv,
+        TvShowDto.fromJson,
+        language: language,
+      );
 
   @override
-  Future<Result<MoviesDto>> getNowPlaying({int page = 1}) =>
-      _get(ApiEndpoints.nowPlayingMovies, MoviesDto.fromJson, page: page);
+  Future<Result<MoviesDto>> getNowPlaying({
+    int page = 1,
+    String language = 'en-US',
+  }) =>
+      _get(
+        ApiEndpoints.nowPlayingMovies,
+        MoviesDto.fromJson,
+        page: page,
+        language: language,
+      );
 
   @override
-  Future<Result<TvShowDto>> getAiringTodayTv({int page = 1}) =>
-      _get(ApiEndpoints.airingTodayTv, TvShowDto.fromJson, page: page);
+  Future<Result<TvShowDto>> getAiringTodayTv({
+    int page = 1,
+    String language = 'en-US',
+  }) =>
+      _get(
+        ApiEndpoints.airingTodayTv,
+        TvShowDto.fromJson,
+        page: page,
+        language: language,
+      );
 
   @override
-  Future<Result<MoviesDto>> getPopularMovie({int page = 1}) =>
-      _get(ApiEndpoints.popularMovies, MoviesDto.fromJson, page: page);
+  Future<Result<MoviesDto>> getPopularMovie({
+    int page = 1,
+    String language = 'en-US',
+  }) =>
+      _get(
+        ApiEndpoints.popularMovies,
+        MoviesDto.fromJson,
+        page: page,
+        language: language,
+      );
 
   @override
-  Future<Result<TvShowDto>> getPopularTv({int page = 1}) =>
-      _get(ApiEndpoints.popularTv, TvShowDto.fromJson, page: page);
+  Future<Result<TvShowDto>> getPopularTv({
+    int page = 1,
+    String language = 'en-US',
+  }) =>
+      _get(
+        ApiEndpoints.popularTv,
+        TvShowDto.fromJson,
+        page: page,
+        language: language,
+      );
 
   @override
-  Future<Result<MoviesDto>> getTopRatedMovie({int page = 1}) =>
-      _get(ApiEndpoints.topRatedMovies, MoviesDto.fromJson, page: page);
+  Future<Result<MoviesDto>> getTopRatedMovie({
+    int page = 1,
+    String language = 'en-US',
+  }) =>
+      _get(
+        ApiEndpoints.topRatedMovies,
+        MoviesDto.fromJson,
+        page: page,
+        language: language,
+      );
 
   @override
-  Future<Result<TvShowDto>> getTopRatedTv({int page = 1}) =>
-      _get(ApiEndpoints.topRatedTv, TvShowDto.fromJson, page: page);
+  Future<Result<TvShowDto>> getTopRatedTv({
+    int page = 1,
+    String language = 'en-US',
+  }) =>
+      _get(
+        ApiEndpoints.topRatedTv,
+        TvShowDto.fromJson,
+        page: page,
+        language: language,
+      );
 
   @override
-  Future<Result<MoviesDto>> getComingSoonMovie({int page = 1}) =>
-      _get(ApiEndpoints.upcomingMovies, MoviesDto.fromJson, page: page);
+  Future<Result<MoviesDto>> getComingSoonMovie({
+    int page = 1,
+    String language = 'en-US',
+  }) =>
+      _get(
+        ApiEndpoints.upcomingMovies,
+        MoviesDto.fromJson,
+        page: page,
+        language: language,
+      );
 
   @override
-  Future<Result<TvShowDto>> getComingSoonTv({int page = 1}) =>
-      _get(ApiEndpoints.onTheAirTv, TvShowDto.fromJson, page: page);
+  Future<Result<TvShowDto>> getComingSoonTv({
+    int page = 1,
+    String language = 'en-US',
+  }) =>
+      _get(
+        ApiEndpoints.onTheAirTv,
+        TvShowDto.fromJson,
+        page: page,
+        language: language,
+      );
 }

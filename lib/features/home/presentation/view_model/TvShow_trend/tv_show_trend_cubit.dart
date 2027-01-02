@@ -6,14 +6,15 @@ import 'package:injectable/injectable.dart';
 import 'package:meta/meta.dart';
 
 part 'tv_show_trend_state.dart';
+
 @injectable
 class TvShowTrendCubit extends Cubit<TvShowTrendState> {
   TvShowTrendCubit(this._tvShowTrendUseCase) : super(TvShowTrendInitial());
   final TvShowTrendUseCase _tvShowTrendUseCase;
 
-  Future<void> getTvShowTrend() async {
+  Future<void> getTvShowTrend({String language = 'en-US'}) async {
     emit(TvShowTrendLoading());
-    final res = await _tvShowTrendUseCase.invoke();
+    final res = await _tvShowTrendUseCase.invoke(language: language);
 
     switch (res) {
       case Success():
