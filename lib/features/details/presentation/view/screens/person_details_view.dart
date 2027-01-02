@@ -3,6 +3,7 @@ import 'package:cinema_scope/core/di/service_locator.dart';
 import 'package:cinema_scope/features/details/domain/entities/person_details_entity.dart';
 import 'package:cinema_scope/features/details/presentation/view_model/person/person_details_cubit.dart';
 import 'package:cinema_scope/features/home/presentation/view/widget/item_widget.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,6 +20,8 @@ class PersonDetailsView extends StatefulWidget {
 }
 
 class _PersonDetailsViewState extends State<PersonDetailsView> {
+  S get _l10n => S.of(context);
+
   ThemeData get _theme => Theme.of(context);
 
   Color get _bg => _theme.scaffoldBackgroundColor;
@@ -201,7 +204,7 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                       SizedBox(height: 24.h),
 
                       Text(
-                        'Loading person details...',
+                        _l10n.loadingPersonDetails,
                         style: _t(11, color: _muted),
                       ),
                     ],
@@ -213,7 +216,7 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
 
           SafeArea(
             child: Padding(
-              padding: EdgeInsets.only(left: 16.w, top: 8.h),
+              padding: EdgeInsetsDirectional.only(start: 16.w, top: 8.h),
               child: _backButton(),
             ),
           ),
@@ -242,7 +245,7 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                     SizedBox(height: 16.h),
 
                     Text(
-                      'Something went wrong',
+                      _l10n.somethingWentWrong,
                       style: _t(18, weight: FontWeight.w700),
                     ),
 
@@ -262,7 +265,7 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
                         backgroundColor: _accent,
                         foregroundColor: _onAccent,
                       ),
-                      child: const Text('Try again'),
+                      child: Text(_l10n.tryAgain),
                     ),
                   ],
                 ),
@@ -270,7 +273,7 @@ class _PersonDetailsViewState extends State<PersonDetailsView> {
             ),
 
             Padding(
-              padding: EdgeInsets.only(left: 16.w, top: 8.h),
+              padding: EdgeInsetsDirectional.only(start: 16.w, top: 8.h),
               child: _backButton(),
             ),
           ],
@@ -336,6 +339,8 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
   // =========================================================
   // COLORS
   // =========================================================
+
+  S get _l10n => S.of(context);
 
   ThemeData get _theme => Theme.of(context);
 
@@ -455,7 +460,7 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
       leadingWidth: 68.w,
 
       leading: Padding(
-        padding: EdgeInsets.only(left: 16.w),
+        padding: EdgeInsetsDirectional.only(start: 16.w),
         child: Center(
           child: _iconButton(
             Icons.arrow_back_ios_new,
@@ -513,7 +518,7 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
                   Text(
                     person.knownForDepartment.isNotEmpty
                         ? person.knownForDepartment
-                        : 'Unknown Department',
+                        : _l10n.unknownDepartment,
                     style: _t(
                       12,
                       color: Colors.white70,
@@ -547,7 +552,7 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
             Expanded(
               child: _overviewItem(
                 icon: Icons.trending_up_rounded,
-                title: 'Popularity',
+                title: _l10n.popularity,
                 value: person.popularity.toStringAsFixed(1),
               ),
             ),
@@ -557,7 +562,7 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
             Expanded(
               child: _overviewItem(
                 icon: Icons.movie_creation_outlined,
-                title: 'Credits',
+                title: _l10n.credits,
                 value: '${_allCredits.length}',
               ),
             ),
@@ -567,9 +572,9 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
             Expanded(
               child: _overviewItem(
                 icon: Icons.work_outline_rounded,
-                title: 'Department',
+                title: _l10n.department,
                 value: person.knownForDepartment.isEmpty
-                    ? 'Unknown'
+                    ? _l10n.unknown
                     : person.knownForDepartment,
               ),
             ),
@@ -629,28 +634,31 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _sectionTitle(
-              'Personal Information',
+              _l10n.personalInformation,
               icon: Icons.person_outline_rounded,
             ),
 
             SizedBox(height: 18.h),
 
-            _informationRow('Birthday', person.birthday ?? 'Unknown'),
+            _informationRow(_l10n.birthday, person.birthday ?? _l10n.unknown),
 
-            _informationRow('Deathday', person.deathday ?? '—'),
+            _informationRow(_l10n.deathday, person.deathday ?? '—'),
 
-            _informationRow('Place of Birth', person.placeOfBirth ?? 'Unknown'),
+            _informationRow(
+              _l10n.placeOfBirth,
+              person.placeOfBirth ?? _l10n.unknown,
+            ),
 
-            _informationRow('Gender', _genderName(person.gender)),
+            _informationRow(_l10n.gender, _genderName(person.gender)),
 
-            _informationRow('Department', person.knownForDepartment),
+            _informationRow(_l10n.department, person.knownForDepartment),
 
-            _informationRow('IMDb ID', person.imdbId ?? '—'),
+            _informationRow(_l10n.imdbId, person.imdbId ?? '—'),
 
             if (person.alsoKnownAs.isNotEmpty) ...[
               SizedBox(height: 8.h),
 
-              Text('Also Known As', style: _t(12, color: _muted)),
+              Text(_l10n.alsoKnownAs, style: _t(12, color: _muted)),
 
               SizedBox(height: 10.h),
 
@@ -677,7 +685,7 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
             if (person.homepage != null && person.homepage!.isNotEmpty) ...[
               SizedBox(height: 15.h),
 
-              _informationRow('Homepage', person.homepage!),
+              _informationRow(_l10n.homepage, person.homepage!),
             ],
           ],
         ),
@@ -711,13 +719,13 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
   String _genderName(int gender) {
     switch (gender) {
       case 1:
-        return 'Female';
+        return _l10n.female;
       case 2:
-        return 'Male';
+        return _l10n.male;
       case 3:
-        return 'Non-binary';
+        return _l10n.nonBinary;
       default:
-        return 'Not specified';
+        return _l10n.notSpecified;
     }
   }
 
@@ -737,7 +745,7 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _sectionTitle('Biography', icon: Icons.menu_book_rounded),
+              _sectionTitle(_l10n.biography, icon: Icons.menu_book_rounded),
 
               SizedBox(height: 13.h),
 
@@ -750,7 +758,7 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
 
               if (person.biography.length > 300)
                 Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: TextButton(
                     onPressed: () {
                       setState(() {
@@ -762,7 +770,7 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
                       foregroundColor: _accent,
                     ),
                     child: Text(
-                      _showFullBiography ? 'Show Less' : 'Read More',
+                      _showFullBiography ? _l10n.showLess : _l10n.readMore,
                       style: _t(12, color: _accent, weight: FontWeight.w700),
                     ),
                   ),
@@ -785,24 +793,27 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _sectionTitle('Filmography', icon: Icons.local_movies_outlined),
+            _sectionTitle(
+              _l10n.filmography,
+              icon: Icons.local_movies_outlined,
+            ),
 
             SizedBox(height: 15.h),
 
             Row(
               children: [
-                _filterButton('All', CreditFilter.all),
+                _filterButton(_l10n.all, CreditFilter.all),
                 SizedBox(width: 8.w),
-                _filterButton('Acting', CreditFilter.cast),
+                _filterButton(_l10n.acting, CreditFilter.cast),
                 SizedBox(width: 8.w),
-                _filterButton('Crew', CreditFilter.crew),
+                _filterButton(_l10n.crew, CreditFilter.crew),
               ],
             ),
 
             SizedBox(height: 12.h),
 
             Text(
-              '${_visibleCredits.length} titles',
+              _l10n.titlesCount(_visibleCredits.length),
               style: _t(11, color: _muted),
             ),
           ],
@@ -856,7 +867,7 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
 
               SizedBox(height: 12.h),
 
-              Text('No credits available', style: _t(13, color: _muted)),
+              Text(_l10n.noCredits, style: _t(13, color: _muted)),
             ],
           ),
         ),
@@ -903,9 +914,9 @@ class _PersonDetailsContentState extends State<PersonDetailsContent> {
   }
 
   String _getYear(String date) {
-    if (date.isEmpty) return 'Unknown';
+    if (date.isEmpty) return _l10n.unknown;
 
-    return date.length >= 4 ? date.substring(0, 4) : 'Unknown';
+    return date.length >= 4 ? date.substring(0, 4) : _l10n.unknown;
   }
 
   // =========================================================

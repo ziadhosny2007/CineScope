@@ -1,9 +1,9 @@
-
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cinema_scope/features/details/presentation/view/screens/details.dart';
 import 'package:cinema_scope/features/home/domain/entities/tv_show_entity.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -90,6 +90,7 @@ class _SliderWidgetState extends State<TvSliderWidget> {
 
     final show = items[currentIndex];
     final theme = Theme.of(context);
+    final l10n = S.of(context);
 
     return GestureDetector(
       onTap: () => _openDetails(show.id),
@@ -186,7 +187,7 @@ class _SliderWidgetState extends State<TvSliderWidget> {
                         borderRadius: BorderRadius.circular(7.r),
                       ),
                       child: Text(
-                        '#${currentIndex + 1} TRENDING TODAY',
+                        l10n.trendingToday(currentIndex + 1),
                         style: TextStyle(
                           fontSize: 9.sp,
                           fontWeight: FontWeight.w600,
@@ -223,7 +224,7 @@ class _SliderWidgetState extends State<TvSliderWidget> {
                   // TV Show Details
                   fadeAnimation(
                     child: Text(
-                      '${show.firstAirDate}   ·   ${show.mediaType}',
+                      '${show.firstAirDate}   ·   ${l10n.tvShow}',
                       key: ValueKey('details_${show.id}'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -252,7 +253,7 @@ class _SliderWidgetState extends State<TvSliderWidget> {
                             borderRadius: BorderRadius.circular(8.r),
                           ),
                           child: Text(
-                            'View show',
+                            l10n.viewShow,
                             style: TextStyle(
                               fontSize: 11.sp,
                               fontWeight: FontWeight.w600,

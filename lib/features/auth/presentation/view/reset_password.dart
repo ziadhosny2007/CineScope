@@ -3,10 +3,13 @@ import 'package:cinema_scope/core/helper/validator.dart';
 import 'package:cinema_scope/core/widget/btn.dart';
 import 'package:cinema_scope/core/widget/loading_btn.dart';
 import 'package:cinema_scope/core/widget/textfield.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+
+// أضف import ملف S من المسار الموجود عندك.
 
 class ResetPassword extends StatefulWidget {
   final String oobCode;
@@ -19,26 +22,30 @@ class ResetPassword extends StatefulWidget {
 class _ResetPasswordState extends State<ResetPassword> {
   late TextEditingController password;
   late TextEditingController cPassword;
+
   List<bool> flage = [false, false, false, false];
 
   int passwordStrength = 0;
   String passwordStrengthText = '';
 
   final _formKey = GlobalKey<FormState>();
-  bool _checking = true; // checking the oobCode
-  bool _loading = false; // saving the new password
+  bool _checking = true;
+  bool _loading = false;
   String? _codeError;
+
   bool hasNumber = false;
   bool hasUppercase = false;
   bool hasLowercase = false;
   bool hasSpecialChar = false;
   bool hasMinLength = false;
+
   @override
   void initState() {
     super.initState();
 
     password = TextEditingController();
     cPassword = TextEditingController();
+
     password.addListener(() {
       final text = password.text;
 
@@ -58,6 +65,8 @@ class _ResetPasswordState extends State<ResetPassword> {
 
       final completedConditions = conditions.where((e) => e).length;
 
+      final s = S.of(context);
+
       setState(() {
         passwordStrength = (completedConditions * 4 / 5).ceil();
 
@@ -66,13 +75,13 @@ class _ResetPasswordState extends State<ResetPassword> {
         if (text.isEmpty) {
           passwordStrengthText = '';
         } else if (passwordStrength <= 1) {
-          passwordStrengthText = 'Weak';
+          passwordStrengthText = s.weakStrength;
         } else if (passwordStrength == 2) {
-          passwordStrengthText = 'Fair';
+          passwordStrengthText = s.fairStrength;
         } else if (passwordStrength == 3) {
-          passwordStrengthText = 'Medium';
+          passwordStrengthText = s.mediumStrength;
         } else {
-          passwordStrengthText = 'Strong';
+          passwordStrengthText = s.strongStrength;
         }
       });
     });
@@ -81,19 +90,21 @@ class _ResetPasswordState extends State<ResetPassword> {
   }
 
   String _errorMessage(String code) {
+    final s = S.of(context);
+
     switch (code) {
       case 'expired-action-code':
-        return 'This link has expired. Please request a new one.';
+        return s.expiredActionCode;
       case 'invalid-action-code':
-        return 'This link is invalid or has already been used.';
+        return s.invalidActionCode;
       case 'weak-password':
-        return 'The password is too weak. Please choose a stronger one.';
+        return s.weakPassword;
       case 'too-many-requests':
-        return 'Too many attempts. Please try again later.';
+        return s.tooManyRequests;
       case 'network-request-failed':
-        return 'Network error. Please check your internet connection.';
+        return s.networkRequestFailed;
       default:
-        return 'Something went wrong. Please try again.';
+        return s.somethingWentWrong;
     }
   }
 
@@ -106,7 +117,7 @@ class _ResetPasswordState extends State<ResetPassword> {
     } on FirebaseAuthException catch (e) {
       return _errorMessage(e.code);
     } catch (_) {
-      return 'Something went wrong. Please try again.';
+      return S.of(context).somethingWentWrong;
     }
   }
 
@@ -122,14 +133,14 @@ class _ResetPasswordState extends State<ResetPassword> {
     } on FirebaseAuthException catch (e) {
       return _errorMessage(e.code);
     } catch (_) {
-      return 'Something went wrong. Please try again.';
+      return S.of(context).somethingWentWrong;
     }
   }
 
   Future<void> _checkCode() async {
     if (widget.oobCode.isEmpty) {
       setState(() {
-        _codeError = 'This link is invalid. Please request a new one.';
+        _codeError = S.of(context).invalidResetLink;
         _checking = false;
       });
       return;
@@ -137,6 +148,7 @@ class _ResetPasswordState extends State<ResetPassword> {
 
     final error = await verifyCode(widget.oobCode);
     if (!mounted) return;
+
     setState(() {
       _codeError = error;
       _checking = false;
@@ -148,15 +160,19 @@ class _ResetPasswordState extends State<ResetPassword> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _loading = true);
+
     final error = await setNewPassword(widget.oobCode, password.text);
+
     if (!mounted) return;
     setState(() => _loading = false);
 
+    final s = S.of(context);
+
     if (error == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password changed successfully')),
-      );
-      context.go(AppRouter.passwordUpdated); // change to your login route
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(s.passwordChangedSuccessfully)));
+      context.go(AppRouter.passwordUpdated);
     } else {
       ScaffoldMessenger.of(
         context,
@@ -173,6 +189,8 @@ class _ResetPasswordState extends State<ResetPassword> {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+
     // 1) Checking the code
     if (_checking) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -182,7 +200,6 @@ class _ResetPasswordState extends State<ResetPassword> {
     if (_codeError != null) {
       return GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
-
         child: Scaffold(
           body: SafeArea(
             child: Center(
@@ -198,7 +215,7 @@ class _ResetPasswordState extends State<ResetPassword> {
                     ),
                     16.verticalSpace,
                     Btn(
-                      title: "Back to login",
+                      title: s.backToLogIn,
                       onPressed: () => context.go('/login'),
                     ),
                   ],
@@ -225,7 +242,7 @@ class _ResetPasswordState extends State<ResetPassword> {
                   children: [
                     GestureDetector(
                       onTap: () {
-                        context.go('/login'); // change to your login route
+                        context.go('/login');
                       },
                       child: Container(
                         height: 44.h,
@@ -244,7 +261,7 @@ class _ResetPasswordState extends State<ResetPassword> {
                     ),
                     80.verticalSpace,
                     Text(
-                      "A fresh start.",
+                      s.aFreshStart,
                       style: Theme.of(
                         context,
                       ).textTheme.titleMedium?.copyWith(fontSize: 32.sp),
@@ -253,7 +270,7 @@ class _ResetPasswordState extends State<ResetPassword> {
                     SizedBox(
                       width: 300.w,
                       child: Text(
-                        "Choose a strong password to keep your account safe.",
+                        s.chooseStrongPassword,
                         style: Theme.of(
                           context,
                         ).textTheme.titleSmall?.copyWith(fontSize: 15.sp),
@@ -261,7 +278,7 @@ class _ResetPasswordState extends State<ResetPassword> {
                     ),
                     50.verticalSpace,
                     Text(
-                      "Password",
+                      s.password,
                       style: Theme.of(
                         context,
                       ).textTheme.titleMedium?.copyWith(fontSize: 13.sp),
@@ -314,7 +331,7 @@ class _ResetPasswordState extends State<ResetPassword> {
                     ),
                     35.verticalSpace,
                     Text(
-                      "Confirm Password",
+                      s.confirmPassword,
                       style: Theme.of(
                         context,
                       ).textTheme.titleMedium?.copyWith(fontSize: 13.sp),
@@ -332,14 +349,13 @@ class _ResetPasswordState extends State<ResetPassword> {
                     Row(
                       spacing: 4.w,
                       children: [
-                        ?hasMinLength
-                            ? Icon(
-                                Icons.done,
-                                color: Theme.of(context).indicatorColor,
-                              )
-                            : null,
+                        if (hasMinLength)
+                          Icon(
+                            Icons.done,
+                            color: Theme.of(context).indicatorColor,
+                          ),
                         Text(
-                          "At least 8 characters",
+                          s.atLeast8Characters,
                           style: Theme.of(
                             context,
                           ).textTheme.titleSmall?.copyWith(fontSize: 12.sp),
@@ -347,18 +363,16 @@ class _ResetPasswordState extends State<ResetPassword> {
                       ],
                     ),
                     8.verticalSpace,
-
                     Row(
                       spacing: 4.w,
                       children: [
-                        ?(hasNumber && hasSpecialChar)
-                            ? Icon(
-                                Icons.done,
-                                color: Theme.of(context).indicatorColor,
-                              )
-                            : null,
+                        if (hasNumber && hasSpecialChar)
+                          Icon(
+                            Icons.done,
+                            color: Theme.of(context).indicatorColor,
+                          ),
                         Text(
-                          "A number and a special character",
+                          s.numberAndSpecialCharacter,
                           style: Theme.of(
                             context,
                           ).textTheme.titleSmall?.copyWith(fontSize: 12.sp),
@@ -381,7 +395,7 @@ class _ResetPasswordState extends State<ResetPassword> {
               children: [
                 _loading
                     ? LoadingBtn()
-                    : Btn(title: "Update password", onPressed: _update),
+                    : Btn(title: s.updatePassword, onPressed: _update),
                 80.verticalSpace,
               ],
             ),

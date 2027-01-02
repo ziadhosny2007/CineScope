@@ -19,6 +19,7 @@ import 'package:cinema_scope/features/home/presentation/view_model/TopRated_Movi
 import 'package:cinema_scope/features/home/presentation/view_model/TopRated_Tv/top_rated_tv_cubit.dart';
 import 'package:cinema_scope/features/home/presentation/view_model/TvShow_trend/tv_show_trend_cubit.dart';
 import 'package:cinema_scope/features/home/presentation/view_model/movie_trend/movies_trend_cubit.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -75,7 +76,7 @@ class _HomeState extends State<Home> {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<NowPlayingMovieCubit, NowPlayingMovieState>(
-          title: "Tonight’s picks",
+          title: S.of(context).tonightsPicks,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             NowPlayingMovieSuccess() => PostersGrid(
@@ -102,7 +103,7 @@ class _HomeState extends State<Home> {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<AiringTodayTvCubit, AiringTodayTvState>(
-          title: "Tonight’s picks",
+          title: S.of(context).tonightsPicks,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             AiringTodayTvSuccess() => PostersGrid(
@@ -129,7 +130,7 @@ class _HomeState extends State<Home> {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<TopRatedMovieCubit, TopRatedMovieState>(
-          title: "Top Rated",
+          title: S.of(context).topRated,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             TopRatedMovieSuccess() => PostersGrid(
@@ -155,7 +156,7 @@ class _HomeState extends State<Home> {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<TopRatedTvCubit, TopRatedTvState>(
-          title: "Top Rated",
+          title: S.of(context).topRated,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             TopRatedTvSuccess() => PostersGrid(
@@ -182,7 +183,7 @@ class _HomeState extends State<Home> {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<PopularMovieCubit, PopularMovieState>(
-          title: "Popular now",
+          title: S.of(context).popularRightNow,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             PopularMovieSuccess() => PostersGrid(
@@ -208,7 +209,7 @@ class _HomeState extends State<Home> {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<PopularTvCubit, PopularTvState>(
-          title: "Popular now",
+          title: S.of(context).popularRightNow,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             PopularTvSuccess() => PostersGrid(
@@ -235,7 +236,7 @@ class _HomeState extends State<Home> {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<ComingSoonMovieCubit, ComingSoonMovieState>(
-          title: "Coming soon",
+          title: S.of(context).comingSoon,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             ComingSoonMovieSuccess() => PostersGrid(
@@ -261,7 +262,7 @@ class _HomeState extends State<Home> {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => SeeAll<ComingSoonTvCubit, ComingSoonTvState>(
-          title: "On the air",
+          title: S.of(context).onTheAir,
           cubit: cubit,
           builder: (context, state) => switch (state) {
             ComingSoonTvSuccess() => PostersGrid(
@@ -330,6 +331,8 @@ class _HomeState extends State<Home> {
       // This Builder gives us a context below MultiBlocProvider.
       child: Builder(
         builder: (providerContext) {
+          final l10n = S.of(providerContext);
+
           return Scaffold(
             body: SafeArea(
               child: SingleChildScrollView(
@@ -349,13 +352,13 @@ class _HomeState extends State<Home> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "Welcome ${name ?? ""}",
+                                l10n.welcomeUser(name ?? ""),
                                 style:
                                     providerContext.theme.textTheme.titleSmall,
                               ),
                               5.verticalSpace,
                               Text(
-                                "What’s your scene?",
+                                l10n.whatsYourScene,
                                 style: providerContext
                                     .theme
                                     .textTheme
@@ -381,8 +384,8 @@ class _HomeState extends State<Home> {
                       FlutterToggle(
                         initialLabelIndex: _selectedIndex,
                         totalSwitches: 2,
-                        labels: const ['Movies', 'TV Shows'],
-                        semanticLabels: const ['Movies', 'TV shows'],
+                        labels: [l10n.movies, l10n.tvShows],
+                        semanticLabels: [l10n.movies, l10n.tvShows],
                         icons: const [Icons.movie, Icons.tv],
                         minWidth: 330.w,
                         minHeight: 80.h,
@@ -523,7 +526,10 @@ class _HomeState extends State<Home> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text("Tonight’s picks", style: context.theme.textTheme.titleMedium),
+            Text(
+              S.of(context).tonightsPicks,
+              style: context.theme.textTheme.titleMedium,
+            ),
             TextButton(
               onPressed: () {
                 if (_selectedIndex == 0) {
@@ -533,7 +539,7 @@ class _HomeState extends State<Home> {
                 }
               },
               child: Text(
-                "See all",
+                S.of(context).seeAll,
                 style: context.theme.textTheme.titleSmall?.copyWith(
                   color: context.theme.highlightColor,
                 ),
@@ -638,7 +644,10 @@ class _HomeState extends State<Home> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text("Top Rated", style: context.theme.textTheme.titleMedium),
+            Text(
+              S.of(context).topRated,
+              style: context.theme.textTheme.titleMedium,
+            ),
             TextButton(
               onPressed: () {
                 if (_selectedIndex == 0) {
@@ -648,7 +657,7 @@ class _HomeState extends State<Home> {
                 }
               },
               child: Text(
-                "See all",
+                S.of(context).seeAll,
                 style: context.theme.textTheme.titleSmall?.copyWith(
                   color: context.theme.highlightColor,
                 ),
@@ -753,7 +762,10 @@ class _HomeState extends State<Home> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text("Popular now", style: context.theme.textTheme.titleMedium),
+            Text(
+              S.of(context).popularRightNow,
+              style: context.theme.textTheme.titleMedium,
+            ),
             TextButton(
               onPressed: () {
                 if (_selectedIndex == 0) {
@@ -763,7 +775,7 @@ class _HomeState extends State<Home> {
                 }
               },
               child: Text(
-                "See all",
+                S.of(context).seeAll,
                 style: context.theme.textTheme.titleSmall?.copyWith(
                   color: context.theme.highlightColor,
                 ),
@@ -868,7 +880,7 @@ class _HomeState extends State<Home> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              "Coming soon / On the air",
+              S.of(context).comingSoonOnTheAir,
               style: context.theme.textTheme.titleMedium,
             ),
             TextButton(
@@ -880,7 +892,7 @@ class _HomeState extends State<Home> {
                 }
               },
               child: Text(
-                "See all",
+                S.of(context).seeAll,
                 style: context.theme.textTheme.titleSmall?.copyWith(
                   color: context.theme.highlightColor,
                 ),
@@ -1073,7 +1085,7 @@ class _SliderError extends StatelessWidget {
               TextButton(
                 onPressed: onRetry,
                 child: Text(
-                  "Retry",
+                  S.of(context).retry,
                   style: TextStyle(color: theme.highlightColor),
                 ),
               ),
@@ -1116,6 +1128,7 @@ class ListItemLoading extends StatelessWidget {
               (index) => const ItemWidget(
                 imageUrl: null,
                 rate: 0,
+                // Placeholder only: hidden behind the skeleton effect.
                 name: 'Loading title',
                 date: '2025',
                 id: null,
@@ -1185,7 +1198,7 @@ class ListItemError extends StatelessWidget {
                     TextButton(
                       onPressed: onRetry,
                       child: Text(
-                        "Retry",
+                        S.of(context).retry,
                         style: TextStyle(color: theme.highlightColor),
                       ),
                     ),

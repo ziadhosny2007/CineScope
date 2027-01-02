@@ -2,10 +2,13 @@ import 'package:cinema_scope/core/helper/validator.dart';
 import 'package:cinema_scope/core/widget/btn.dart';
 import 'package:cinema_scope/core/widget/loading_btn.dart';
 import 'package:cinema_scope/core/widget/textfield.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+
+// أضف import ملف S من المسار الموجود عندك.
 
 class ForgotPassword extends StatefulWidget {
   const ForgotPassword({super.key});
@@ -17,12 +20,15 @@ class ForgotPassword extends StatefulWidget {
 class _ForgotPasswordState extends State<ForgotPassword> {
   late TextEditingController email;
   bool _loading = false;
+
   Future<String?> sendResetLink(String email) async {
     try {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: email.trim());
+
       setState(() {
         _loading = true;
       });
+
       context.push('/check-inbox?email=${Uri.encodeComponent(email)}');
       return null;
     } on FirebaseAuthException catch (e) {
@@ -34,28 +40,30 @@ class _ForgotPasswordState extends State<ForgotPassword> {
       setState(() {
         _loading = false;
       });
-      return 'Something went wrong. Please try again.';
+      return S.of(context).somethingWentWrong;
     }
   }
 
   String _errorMessage(String code) {
+    final s = S.of(context);
+
     switch (code) {
       case 'invalid-email':
-        return 'The email address is not valid.';
+        return s.invalidEmail;
       case 'user-not-found':
-        return 'No account found with this email.';
+        return s.userNotFound;
       case 'expired-action-code':
-        return 'This link has expired. Please request a new one.';
+        return s.expiredActionCode;
       case 'invalid-action-code':
-        return 'This link is invalid or has already been used.';
+        return s.invalidActionCode;
       case 'weak-password':
-        return 'The password is too weak. Please choose a stronger one.';
+        return s.weakPassword;
       case 'too-many-requests':
-        return 'Too many attempts. Please try again later.';
+        return s.tooManyRequests;
       case 'network-request-failed':
-        return 'Network error. Please check your internet connection.';
+        return s.networkRequestFailed;
       default:
-        return 'Something went wrong. Please try again.';
+        return s.somethingWentWrong;
     }
   }
 
@@ -73,6 +81,8 @@ class _ForgotPasswordState extends State<ForgotPassword> {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
@@ -127,7 +137,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
                       SizedBox(
                         width: 181.w,
                         child: Text(
-                          "Forgot your password?",
+                          s.forgotYourPassword,
                           style: Theme.of(
                             context,
                           ).textTheme.titleMedium?.copyWith(fontSize: 32.sp),
@@ -135,15 +145,14 @@ class _ForgotPasswordState extends State<ForgotPassword> {
                       ),
                       5.verticalSpace,
                       Text(
-                        "No worries. Enter your email and we’ll send you a secure password reset link.",
+                        s.forgotPasswordDescription,
                         style: Theme.of(
                           context,
                         ).textTheme.titleSmall?.copyWith(fontSize: 15.sp),
                       ),
                       25.verticalSpace,
-
                       Text(
-                        "Email address",
+                        s.emailAddress,
                         style: Theme.of(
                           context,
                         ).textTheme.titleMedium?.copyWith(fontSize: 13.sp),
@@ -161,7 +170,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
                       _loading
                           ? LoadingBtn()
                           : Btn(
-                              title: "Send reset link",
+                              title: s.sendResetLink,
                               onPressed: () {
                                 sendResetLink(email.text);
                               },
@@ -173,7 +182,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
                             context.pop();
                           },
                           child: Text(
-                            "Remember your password?  Log in",
+                            s.rememberYourPasswordLogin,
                             style: Theme.of(
                               context,
                             ).textTheme.titleSmall?.copyWith(fontSize: 15.sp),

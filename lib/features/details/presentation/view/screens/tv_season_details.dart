@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cinema_scope/core/di/service_locator.dart';
 import 'package:cinema_scope/features/details/domain/entities/tv_season_details_entity.dart';
 import 'package:cinema_scope/features/details/presentation/view_model/tv_season_details/tv_season_details_cubit.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -51,6 +52,7 @@ class TvSeasonDetails extends StatelessWidget {
     BuildContext context,
     TvSeasonDetailsEntity season,
   ) {
+    final l10n = S.of(context);
     final theme = Theme.of(context);
     final textColor =
         theme.textTheme.titleMedium?.color ?? Colors.white;
@@ -66,12 +68,12 @@ class TvSeasonDetails extends StatelessWidget {
     final minutes = totalRuntime % 60;
 
     final totalDuration = totalRuntime > 0
-        ? '${hours}h ${minutes}m'
-        : 'Unknown duration';
+        ? l10n.movieRuntime(hours, minutes)
+        : l10n.unknownDuration;
 
     final airYear = season.airDate.isNotEmpty
         ? season.airDate.split('-').first
-        : 'Unknown';
+        : l10n.unknown;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -95,7 +97,7 @@ class TvSeasonDetails extends StatelessWidget {
                 SizedBox(height: 10.h),
 
                 Text(
-                  'Season ${season.seasonNumber}  •  $airYear  •  ${season.episodes.length} Episodes',
+                  '${l10n.seasonLabel(season.seasonNumber)}  •  $airYear  •  ${l10n.episodesCount(season.episodes.length)}',
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: mutedColor,
@@ -135,14 +137,14 @@ class TvSeasonDetails extends StatelessWidget {
                     _statCard(
                       context,
                       icon: Icons.movie_outlined,
-                      title: 'Episodes',
+                      title: l10n.episodes,
                       value: '${season.episodes.length}',
                     ),
                     SizedBox(width: 10.w),
                     _statCard(
                       context,
                       icon: Icons.schedule_rounded,
-                      title: 'Total runtime',
+                      title: l10n.totalRuntime,
                       value: totalDuration,
                     ),
                   ],
@@ -150,7 +152,7 @@ class TvSeasonDetails extends StatelessWidget {
                 SizedBox(height: 24.h),
 
                 Text(
-                  'About this season',
+                  l10n.aboutThisSeason,
                   style: TextStyle(
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w700,
@@ -162,7 +164,7 @@ class TvSeasonDetails extends StatelessWidget {
                 Text(
                   season.overview.isNotEmpty
                       ? season.overview
-                      : 'No overview available.',
+                      : l10n.noOverview,
                   style: TextStyle(
                     fontSize: 13.sp,
                     height: 1.6,
@@ -172,7 +174,7 @@ class TvSeasonDetails extends StatelessWidget {
                 SizedBox(height: 26.h),
 
                 Text(
-                  'Episodes',
+                  l10n.episodes,
                   style: TextStyle(
                     fontSize: 20.sp,
                     fontWeight: FontWeight.w800,
@@ -182,7 +184,7 @@ class TvSeasonDetails extends StatelessWidget {
                 SizedBox(height: 5.h),
 
                 Text(
-                  '${season.episodes.length} episodes in this season',
+                  l10n.episodesInSeason(season.episodes.length),
                   style: TextStyle(
                     fontSize: 12.sp,
                     color: mutedColor,
@@ -199,7 +201,7 @@ class TvSeasonDetails extends StatelessWidget {
                 padding: EdgeInsets.all(24.r),
                 child: Center(
                   child: Text(
-                    'No episodes available.',
+                    l10n.noEpisodes,
                     style: TextStyle(
                       color: mutedColor,
                       fontSize: 13.sp,
@@ -253,7 +255,7 @@ class TvSeasonDetails extends StatelessWidget {
       automaticallyImplyLeading: false,
       leadingWidth: 68.w,
       leading: Padding(
-        padding: EdgeInsets.only(left: 24.w),
+        padding: EdgeInsetsDirectional.only(start: 24.w),
         child: Center(
           child: _iconButton(
             context,
@@ -291,8 +293,8 @@ class TvSeasonDetails extends StatelessWidget {
             ),
 
             if (season.networks.isNotEmpty)
-              Positioned(
-                left: 24.w,
+              PositionedDirectional(
+                start: 24.w,
                 bottom: 18.h,
                 child: Text(
                   season.networks
@@ -320,6 +322,7 @@ class TvSeasonDetails extends StatelessWidget {
     BuildContext context,
     SeasonEpisodeEntity episode,
   ) {
+    final l10n = S.of(context);
     final theme = Theme.of(context);
     final textColor =
         theme.textTheme.titleMedium?.color ?? Colors.white;
@@ -329,11 +332,11 @@ class TvSeasonDetails extends StatelessWidget {
 
     final date = episode.airDate.isNotEmpty
         ? episode.airDate
-        : 'Release date unknown';
+        : l10n.releaseDateUnknown;
 
     final runtime = episode.runtime > 0
-        ? '${episode.runtime} min'
-        : 'Unknown duration';
+        ? l10n.runtimeMinutes(episode.runtime)
+        : l10n.unknownDuration;
 
     return Container(
       decoration: BoxDecoration(
@@ -355,8 +358,8 @@ class TvSeasonDetails extends StatelessWidget {
                   size: 'w780',
                 ),
 
-                Positioned(
-                  left: 12.w,
+                PositionedDirectional(
+                  start: 12.w,
                   top: 12.h,
                   child: Container(
                     padding: EdgeInsets.symmetric(
@@ -368,7 +371,7 @@ class TvSeasonDetails extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8.r),
                     ),
                     child: Text(
-                      'EP ${episode.episodeNumber}',
+                      l10n.episodeShort(episode.episodeNumber),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 11.sp,
@@ -378,8 +381,8 @@ class TvSeasonDetails extends StatelessWidget {
                   ),
                 ),
 
-                Positioned(
-                  right: 12.w,
+                PositionedDirectional(
+                  end: 12.w,
                   top: 12.h,
                   child: Row(
                     children: [
@@ -412,7 +415,7 @@ class TvSeasonDetails extends StatelessWidget {
                 Text(
                   episode.name.isNotEmpty
                       ? episode.name
-                      : 'Episode ${episode.episodeNumber}',
+                      : l10n.episodeLabel(episode.episodeNumber),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -472,7 +475,7 @@ class TvSeasonDetails extends StatelessWidget {
                 if (episode.guestStars.isNotEmpty) ...[
                   SizedBox(height: 12.h),
                   Text(
-                    'Guest stars',
+                    l10n.guestStars,
                     style: TextStyle(
                       color: accentColor,
                       fontSize: 11.sp,
@@ -600,8 +603,8 @@ class TvSeasonDetails extends StatelessWidget {
 
           SafeArea(
             child: Padding(
-              padding: EdgeInsets.only(
-                left: 16.w,
+              padding: EdgeInsetsDirectional.only(
+                start: 16.w,
                 top: 8.h,
               ),
               child: _iconButton(
@@ -624,6 +627,7 @@ class TvSeasonDetails extends StatelessWidget {
     BuildContext context,
     String message,
   ) {
+    final l10n = S.of(context);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -645,7 +649,7 @@ class TvSeasonDetails extends StatelessWidget {
                     SizedBox(height: 16.h),
 
                     Text(
-                      'Something went wrong',
+                      l10n.somethingWentWrong,
                       style: TextStyle(
                         color: theme.textTheme.titleMedium?.color,
                         fontSize: 18.sp,
@@ -673,7 +677,7 @@ class TvSeasonDetails extends StatelessWidget {
                               seasonNumber: seasonNumber,
                             );
                       },
-                      child: const Text('Try again'),
+                      child: Text(l10n.tryAgain),
                     ),
                   ],
                 ),
@@ -681,8 +685,8 @@ class TvSeasonDetails extends StatelessWidget {
             ),
 
             Padding(
-              padding: EdgeInsets.only(
-                left: 16.w,
+              padding: EdgeInsetsDirectional.only(
+                start: 16.w,
                 top: 8.h,
               ),
               child: _iconButton(

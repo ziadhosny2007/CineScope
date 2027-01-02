@@ -1,3 +1,4 @@
+
 import 'package:cinema_scope/core/utlis.dart';
 import 'package:cinema_scope/core/helper/validator.dart';
 import 'package:cinema_scope/core/widget/btn.dart';
@@ -7,11 +8,14 @@ import 'package:cinema_scope/core/widget/textfield.dart';
 import 'package:cinema_scope/core/routes/app_router.dart';
 import 'package:cinema_scope/features/auth/presentation/view_model/auth_cubit_cubit.dart';
 import 'package:cinema_scope/features/auth/presentation/view_model/auth_cubit_state.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+
+// أضف import ملف S من المسار الموجود عندك.
 
 class SignUp extends StatefulWidget {
   const SignUp({super.key});
@@ -44,6 +48,7 @@ class _SignUpState extends State<SignUp> {
 
   void _onPasswordChanged() {
     final text = password.text;
+    final s = S.of(context);
 
     final hasNumber = RegExp(r'[0-9]').hasMatch(text);
     final hasUppercase = RegExp(r'[A-Z]').hasMatch(text);
@@ -69,13 +74,13 @@ class _SignUpState extends State<SignUp> {
       if (text.isEmpty) {
         passwordStrengthText = '';
       } else if (passwordStrength <= 1) {
-        passwordStrengthText = 'Weak';
+        passwordStrengthText = s.weakStrength;
       } else if (passwordStrength == 2) {
-        passwordStrengthText = 'Fair';
+        passwordStrengthText = s.fairStrength;
       } else if (passwordStrength == 3) {
-        passwordStrengthText = 'Medium';
+        passwordStrengthText = s.mediumStrength;
       } else {
-        passwordStrengthText = 'Strong';
+        passwordStrengthText = s.strongStrength;
       }
     });
   }
@@ -120,6 +125,8 @@ class _SignUpState extends State<SignUp> {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+
     final labelStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
       fontSize: 15,
       fontWeight: FontWeight.w300,
@@ -154,7 +161,7 @@ class _SignUpState extends State<SignUp> {
                           child: const Icon(Icons.play_arrow_outlined),
                         ),
                         Text(
-                          "Cinema Scope",
+                          s.appName,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ],
@@ -175,7 +182,7 @@ class _SignUpState extends State<SignUp> {
                     25.verticalSpace,
 
                     Text(
-                      "Start your story.",
+                      s.startYourStory,
                       style: Theme.of(
                         context,
                       ).textTheme.titleMedium?.copyWith(fontSize: 30),
@@ -184,7 +191,7 @@ class _SignUpState extends State<SignUp> {
                     5.verticalSpace,
 
                     Text(
-                      "A world of cinema, tailored to you.",
+                      s.cinemaTailoredToYou,
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
 
@@ -196,10 +203,10 @@ class _SignUpState extends State<SignUp> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text("Full name", style: labelStyle),
+                            Text(s.fullName, style: labelStyle),
                             10.verticalSpace,
                             TextFiledWidget(
-                              hint: "Full name",
+                              hint: s.fullName,
                               controller: fullName,
                               validator: Validators.name,
                               keyboardType: TextInputType.name,
@@ -210,7 +217,7 @@ class _SignUpState extends State<SignUp> {
                             ),
                             10.verticalSpace,
 
-                            Text("Email address", style: labelStyle),
+                            Text(s.emailAddress, style: labelStyle),
                             10.verticalSpace,
                             TextFiledWidget(
                               hint: "alex@email.com",
@@ -225,10 +232,10 @@ class _SignUpState extends State<SignUp> {
                             ),
                             10.verticalSpace,
 
-                            Text("Password", style: labelStyle),
+                            Text(s.password, style: labelStyle),
                             10.verticalSpace,
                             TextFiledWidget(
-                              hint: "Enter your password",
+                              hint: s.enterYourPassword,
                               isSecure: true,
                               controller: password,
                               focusNode: passwordFocus,
@@ -277,10 +284,10 @@ class _SignUpState extends State<SignUp> {
                             ),
                             10.verticalSpace,
 
-                            Text("Confirm Password", style: labelStyle),
+                            Text(s.confirmPassword, style: labelStyle),
                             10.verticalSpace,
                             TextFiledWidget(
-                              hint: "Confirm your password",
+                              hint: s.confirmYourPassword,
                               isSecure: true,
                               controller: cPassword,
                               focusNode: cPasswordFocus,
@@ -291,7 +298,7 @@ class _SignUpState extends State<SignUp> {
                             ),
                             8.verticalSpace,
                             Text(
-                              "Use at least 8 characters, a number and a symbol.",
+                              s.passwordRequirements,
                               style: Theme.of(
                                 context,
                               ).textTheme.titleSmall?.copyWith(fontSize: 13),
@@ -300,7 +307,7 @@ class _SignUpState extends State<SignUp> {
                             TextButton(
                               onPressed: () {},
                               child: Text(
-                                "Prototype demo · Review privacy & security",
+                                s.prototypePrivacySecurity,
                                 style: Theme.of(
                                   context,
                                 ).textTheme.titleSmall?.copyWith(fontSize: 13),
@@ -318,7 +325,7 @@ class _SignUpState extends State<SignUp> {
                           return state is AuthLoading
                               ? LoadingBtn()
                               : Btn(
-                                  title: "Create account",
+                                  title: s.createAnAccount,
                                   onPressed: _signUp,
                                 );
                         },
@@ -331,7 +338,7 @@ class _SignUpState extends State<SignUp> {
                         const Expanded(child: Divider(height: 1)),
                         Expanded(
                           child: Text(
-                            " or continue with",
+                            s.orContinueWith,
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ),
@@ -362,13 +369,13 @@ class _SignUpState extends State<SignUp> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              "Already have an account?",
+                              s.alreadyHaveAnAccount,
                               style: Theme.of(
                                 context,
                               ).textTheme.titleMedium?.copyWith(fontSize: 13),
                             ),
                             Text(
-                              "  Log in",
+                              s.logInWithSpacing,
                               style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(
                                     fontSize: 13,

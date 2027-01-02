@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:android_intent_plus/android_intent.dart';
@@ -6,10 +7,13 @@ import 'package:cinema_scope/core/routes/app_router.dart';
 import 'package:cinema_scope/core/utlis.dart';
 import 'package:cinema_scope/core/widget/btn.dart';
 import 'package:cinema_scope/core/widget/dark_btn.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
+// أضف import ملف S من المسار الموجود عندك.
 
 class VerifyEmail extends StatefulWidget {
   const VerifyEmail({super.key});
@@ -23,6 +27,7 @@ class _VerifyEmailState extends State<VerifyEmail> {
   late String email;
   Timer? _verificationTimer;
   bool isChecking = false;
+
   Future<void> checkEmailVerification() async {
     if (isChecking) return;
 
@@ -69,9 +74,10 @@ class _VerifyEmailState extends State<VerifyEmail> {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
-
       child: Scaffold(
         body: SafeArea(
           child: SingleChildScrollView(
@@ -122,20 +128,19 @@ class _VerifyEmailState extends State<VerifyEmail> {
                       ),
                       30.verticalSpace,
                       Text(
-                        "Check your inbox",
+                        s.checkYourInbox,
                         style: Theme.of(
                           context,
                         ).textTheme.titleMedium?.copyWith(fontSize: 28.sp),
                       ),
                       5.verticalSpace,
                       Text(
-                        "Verify your Account",
+                        s.verifyYourEmail,
                         style: Theme.of(
                           context,
                         ).textTheme.titleSmall?.copyWith(fontSize: 14.sp),
                       ),
                       5.verticalSpace,
-
                       Text(
                         email,
                         style: Theme.of(
@@ -143,10 +148,9 @@ class _VerifyEmailState extends State<VerifyEmail> {
                         ).textTheme.titleMedium?.copyWith(fontSize: 16.sp),
                       ),
                       5.verticalSpace,
-
                       Text(
                         textAlign: .center,
-                        "Follow the link in your email to Verify your Account. The link expires in 15 minutes.",
+                        s.followVerificationEmailLink,
                         style: Theme.of(
                           context,
                         ).textTheme.titleSmall?.copyWith(fontSize: 12.sp),
@@ -167,7 +171,7 @@ class _VerifyEmailState extends State<VerifyEmail> {
                 mainAxisSize: .min,
                 children: [
                   Btn(
-                    title: "Open email",
+                    title: s.openEmail,
                     onPressed: () async {
                       try {
                         const intent = AndroidIntent(
@@ -179,13 +183,12 @@ class _VerifyEmailState extends State<VerifyEmail> {
                       } catch (_) {
                         if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('No email app found')),
+                          SnackBar(content: Text(s.noEmailAppFound)),
                         );
                       }
                     },
                   ),
                   5.verticalSpace,
-
                   TextButton(
                     onPressed: isLoading
                         ? null
@@ -203,7 +206,7 @@ class _VerifyEmailState extends State<VerifyEmail> {
                                 if (!mounted) return;
 
                                 Utlis.showMessage(
-                                  'Verification email sent successfully',
+                                  s.verificationEmailSentSuccessfully,
                                   context,
                                 );
                               }
@@ -226,7 +229,7 @@ class _VerifyEmailState extends State<VerifyEmail> {
                             ),
                           )
                         : Text(
-                            "Didn’t receive it? Resend email",
+                            "${s.didNotReceiveEmail} ${s.resendEmail}",
                             style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(
                                   fontSize: 13.sp,
@@ -236,7 +239,7 @@ class _VerifyEmailState extends State<VerifyEmail> {
                   ),
                   5.verticalSpace,
                   DarkBtn(
-                    title: "Back to log in",
+                    title: s.backToLogIn,
                     onPressed: () {
                       context.go(AppRouter.login);
                     },

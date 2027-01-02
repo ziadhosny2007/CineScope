@@ -1,5 +1,6 @@
 import 'package:cinema_scope/core/helper/context_extension.dart';
 import 'package:cinema_scope/features/watchList/presentation/view_model/watch_list_cubit.dart';
+import 'package:cinema_scope/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -21,14 +22,14 @@ Future<SortType?> showSortSheet(BuildContext context, SortType current) {
             crossAxisAlignment: .start,
             children: [
               Text(
-                "Sort your library",
+                S.of(context).sortYourLibrary,
                 style: context.theme.textTheme.titleMedium?.copyWith(
                   fontSize: 22.sp,
                 ),
               ),
               8.verticalSpace,
               Text(
-                "Keep your next movie easy to find.",
+                S.of(context).keepMovieEasyToFind,
                 style: TextStyle(
                   fontSize: 12.sp,
                   color: context.theme.unselectedWidgetColor,
@@ -59,7 +60,7 @@ Future<SortType?> showSortSheet(BuildContext context, SortType current) {
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                 ),
-                child: const Text("Apply sort"),
+                child: Text(S.of(context).applySort),
               ),
             ],
           ),

@@ -2239,6 +2239,1019 @@ class S {
   String get logOutQuestion {
     return Intl.message('Log out?', name: 'logOutQuestion', desc: '', args: []);
   }
+
+  /// `Welcome {name}`
+  String welcomeUser(String name) {
+    return Intl.message(
+      'Welcome $name',
+      name: 'welcomeUser',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Movies`
+  String get movies {
+    return Intl.message('Movies', name: 'movies', desc: '', args: []);
+  }
+
+  /// `TV Shows`
+  String get tvShows {
+    return Intl.message('TV Shows', name: 'tvShows', desc: '', args: []);
+  }
+
+  /// `Top Rated`
+  String get topRated {
+    return Intl.message('Top Rated', name: 'topRated', desc: '', args: []);
+  }
+
+  /// `Coming soon`
+  String get comingSoon {
+    return Intl.message('Coming soon', name: 'comingSoon', desc: '', args: []);
+  }
+
+  /// `#{rank} TRENDING TODAY`
+  String trendingToday(int rank) {
+    return Intl.message(
+      '#$rank TRENDING TODAY',
+      name: 'trendingToday',
+      desc: '',
+      args: [rank],
+    );
+  }
+
+  /// `View film`
+  String get viewFilm {
+    return Intl.message('View film', name: 'viewFilm', desc: '', args: []);
+  }
+
+  /// `Movie`
+  String get movie {
+    return Intl.message('Movie', name: 'movie', desc: '', args: []);
+  }
+
+  /// `View show`
+  String get viewShow {
+    return Intl.message('View show', name: 'viewShow', desc: '', args: []);
+  }
+
+  /// `TV show`
+  String get tvShow {
+    return Intl.message('TV show', name: 'tvShow', desc: '', args: []);
+  }
+
+  /// `Loading details…`
+  String get loadingDetails {
+    return Intl.message(
+      'Loading details…',
+      name: 'loadingDetails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Loading TV show details…`
+  String get loadingTvDetails {
+    return Intl.message(
+      'Loading TV show details…',
+      name: 'loadingTvDetails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Try again`
+  String get tryAgain {
+    return Intl.message('Try again', name: 'tryAgain', desc: '', args: []);
+  }
+
+  /// `Seasons`
+  String get seasons {
+    return Intl.message('Seasons', name: 'seasons', desc: '', args: []);
+  }
+
+  /// `Similar TV shows`
+  String get similarTvShows {
+    return Intl.message(
+      'Similar TV shows',
+      name: 'similarTvShows',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `TV SERIES`
+  String get tvSeries {
+    return Intl.message('TV SERIES', name: 'tvSeries', desc: '', args: []);
+  }
+
+  /// `YOUR NEXT FAVORITE SERIES`
+  String get nextFavoriteSeries {
+    return Intl.message(
+      'YOUR NEXT FAVORITE SERIES',
+      name: 'nextFavoriteSeries',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unknown`
+  String get unknown {
+    return Intl.message('Unknown', name: 'unknown', desc: '', args: []);
+  }
+
+  /// `Unknown duration`
+  String get unknownDuration {
+    return Intl.message(
+      'Unknown duration',
+      name: 'unknownDuration',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unknown status`
+  String get unknownStatus {
+    return Intl.message(
+      'Unknown status',
+      name: 'unknownStatus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{minutes} min / episode`
+  String episodeRuntime(int minutes) {
+    return Intl.message(
+      '$minutes min / episode',
+      name: 'episodeRuntime',
+      desc: '',
+      args: [minutes],
+    );
+  }
+
+  /// `{count, plural, =1{1 Season} other{{count} Seasons}}`
+  String seasonsCount(int count) {
+    return Intl.plural(
+      count,
+      one: '1 Season',
+      other: '$count Seasons',
+      name: 'seasonsCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 Episode} other{{count} Episodes}}`
+  String episodesCount(int count) {
+    return Intl.plural(
+      count,
+      one: '1 Episode',
+      other: '$count Episodes',
+      name: 'episodesCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `No genres available`
+  String get noGenres {
+    return Intl.message(
+      'No genres available',
+      name: 'noGenres',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Watch trailer`
+  String get watchTrailer {
+    return Intl.message(
+      'Watch trailer',
+      name: 'watchTrailer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No overview available.`
+  String get noOverview {
+    return Intl.message(
+      'No overview available.',
+      name: 'noOverview',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Show less`
+  String get showLess {
+    return Intl.message('Show less', name: 'showLess', desc: '', args: []);
+  }
+
+  /// `Read more`
+  String get readMore {
+    return Intl.message('Read more', name: 'readMore', desc: '', args: []);
+  }
+
+  /// `Available on`
+  String get availableOn {
+    return Intl.message(
+      'Available on',
+      name: 'availableOn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save`
+  String get save {
+    return Intl.message('Save', name: 'save', desc: '', args: []);
+  }
+
+  /// `Saved`
+  String get savedItem {
+    return Intl.message('Saved', name: 'savedItem', desc: '', args: []);
+  }
+
+  /// `Trailer is not available for this TV show`
+  String get noTrailerForTvShow {
+    return Intl.message(
+      'Trailer is not available for this TV show',
+      name: 'noTrailerForTvShow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Invalid trailer link`
+  String get invalidTrailerLink {
+    return Intl.message(
+      'Invalid trailer link',
+      name: 'invalidTrailerLink',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not open the trailer`
+  String get couldNotOpenTrailer {
+    return Intl.message(
+      'Could not open the trailer',
+      name: 'couldNotOpenTrailer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No cast information available`
+  String get noCastInfo {
+    return Intl.message(
+      'No cast information available',
+      name: 'noCastInfo',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `As {character}`
+  String asCharacter(String character) {
+    return Intl.message(
+      'As $character',
+      name: 'asCharacter',
+      desc: '',
+      args: [character],
+    );
+  }
+
+  /// `No similar movies available`
+  String get noSimilarMovies {
+    return Intl.message(
+      'No similar movies available',
+      name: 'noSimilarMovies',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No similar TV shows available`
+  String get noSimilarTvShows {
+    return Intl.message(
+      'No similar TV shows available',
+      name: 'noSimilarTvShows',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No seasons available`
+  String get noSeasons {
+    return Intl.message(
+      'No seasons available',
+      name: 'noSeasons',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `CREATED BY`
+  String get createdBy {
+    return Intl.message('CREATED BY', name: 'createdBy', desc: '', args: []);
+  }
+
+  /// `PRODUCTION`
+  String get production {
+    return Intl.message('PRODUCTION', name: 'production', desc: '', args: []);
+  }
+
+  /// `No production information available`
+  String get noProductionInfo {
+    return Intl.message(
+      'No production information available',
+      name: 'noProductionInfo',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Loading person details…`
+  String get loadingPersonDetails {
+    return Intl.message(
+      'Loading person details…',
+      name: 'loadingPersonDetails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unknown department`
+  String get unknownDepartment {
+    return Intl.message(
+      'Unknown department',
+      name: 'unknownDepartment',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Popularity`
+  String get popularity {
+    return Intl.message('Popularity', name: 'popularity', desc: '', args: []);
+  }
+
+  /// `Credits`
+  String get credits {
+    return Intl.message('Credits', name: 'credits', desc: '', args: []);
+  }
+
+  /// `Department`
+  String get department {
+    return Intl.message('Department', name: 'department', desc: '', args: []);
+  }
+
+  /// `Personal information`
+  String get personalInformation {
+    return Intl.message(
+      'Personal information',
+      name: 'personalInformation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Birthday`
+  String get birthday {
+    return Intl.message('Birthday', name: 'birthday', desc: '', args: []);
+  }
+
+  /// `Deathday`
+  String get deathday {
+    return Intl.message('Deathday', name: 'deathday', desc: '', args: []);
+  }
+
+  /// `Place of birth`
+  String get placeOfBirth {
+    return Intl.message(
+      'Place of birth',
+      name: 'placeOfBirth',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Gender`
+  String get gender {
+    return Intl.message('Gender', name: 'gender', desc: '', args: []);
+  }
+
+  /// `IMDb ID`
+  String get imdbId {
+    return Intl.message('IMDb ID', name: 'imdbId', desc: '', args: []);
+  }
+
+  /// `Also known as`
+  String get alsoKnownAs {
+    return Intl.message(
+      'Also known as',
+      name: 'alsoKnownAs',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Homepage`
+  String get homepage {
+    return Intl.message('Homepage', name: 'homepage', desc: '', args: []);
+  }
+
+  /// `Female`
+  String get female {
+    return Intl.message('Female', name: 'female', desc: '', args: []);
+  }
+
+  /// `Male`
+  String get male {
+    return Intl.message('Male', name: 'male', desc: '', args: []);
+  }
+
+  /// `Non-binary`
+  String get nonBinary {
+    return Intl.message('Non-binary', name: 'nonBinary', desc: '', args: []);
+  }
+
+  /// `Not specified`
+  String get notSpecified {
+    return Intl.message(
+      'Not specified',
+      name: 'notSpecified',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Filmography`
+  String get filmography {
+    return Intl.message('Filmography', name: 'filmography', desc: '', args: []);
+  }
+
+  /// `All`
+  String get all {
+    return Intl.message('All', name: 'all', desc: '', args: []);
+  }
+
+  /// `Crew`
+  String get crew {
+    return Intl.message('Crew', name: 'crew', desc: '', args: []);
+  }
+
+  /// `{count, plural, =1{1 title} other{{count} titles}}`
+  String titlesCount(int count) {
+    return Intl.plural(
+      count,
+      one: '1 title',
+      other: '$count titles',
+      name: 'titlesCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `No credits available`
+  String get noCredits {
+    return Intl.message(
+      'No credits available',
+      name: 'noCredits',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Season {number}`
+  String seasonLabel(int number) {
+    return Intl.message(
+      'Season $number',
+      name: 'seasonLabel',
+      desc: '',
+      args: [number],
+    );
+  }
+
+  /// `Episodes`
+  String get episodes {
+    return Intl.message('Episodes', name: 'episodes', desc: '', args: []);
+  }
+
+  /// `Total runtime`
+  String get totalRuntime {
+    return Intl.message(
+      'Total runtime',
+      name: 'totalRuntime',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `About this season`
+  String get aboutThisSeason {
+    return Intl.message(
+      'About this season',
+      name: 'aboutThisSeason',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =1{1 episode in this season} other{{count} episodes in this season}}`
+  String episodesInSeason(int count) {
+    return Intl.plural(
+      count,
+      one: '1 episode in this season',
+      other: '$count episodes in this season',
+      name: 'episodesInSeason',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `No episodes available.`
+  String get noEpisodes {
+    return Intl.message(
+      'No episodes available.',
+      name: 'noEpisodes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Release date unknown`
+  String get releaseDateUnknown {
+    return Intl.message(
+      'Release date unknown',
+      name: 'releaseDateUnknown',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{minutes} min`
+  String runtimeMinutes(int minutes) {
+    return Intl.message(
+      '$minutes min',
+      name: 'runtimeMinutes',
+      desc: '',
+      args: [minutes],
+    );
+  }
+
+  /// `EP {number}`
+  String episodeShort(int number) {
+    return Intl.message(
+      'EP $number',
+      name: 'episodeShort',
+      desc: '',
+      args: [number],
+    );
+  }
+
+  /// `Episode {number}`
+  String episodeLabel(int number) {
+    return Intl.message(
+      'Episode $number',
+      name: 'episodeLabel',
+      desc: '',
+      args: [number],
+    );
+  }
+
+  /// `Guest stars`
+  String get guestStars {
+    return Intl.message('Guest stars', name: 'guestStars', desc: '', args: []);
+  }
+
+  /// `View details`
+  String get viewDetails {
+    return Intl.message(
+      'View details',
+      name: 'viewDetails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Email verified. Please log in.`
+  String get emailVerifiedPleaseLogin {
+    return Intl.message(
+      'Email verified. Please log in.',
+      name: 'emailVerifiedPleaseLogin',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This link is invalid or expired. Please request a new one.`
+  String get verificationLinkExpired {
+    return Intl.message(
+      'This link is invalid or expired. Please request a new one.',
+      name: 'verificationLinkExpired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Verification failed. Please try again.`
+  String get verificationFailed {
+    return Intl.message(
+      'Verification failed. Please try again.',
+      name: 'verificationFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open email`
+  String get openEmail {
+    return Intl.message('Open email', name: 'openEmail', desc: '', args: []);
+  }
+
+  /// `No email app found`
+  String get noEmailAppFound {
+    return Intl.message(
+      'No email app found',
+      name: 'noEmailAppFound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The email address is not valid.`
+  String get invalidEmail {
+    return Intl.message(
+      'The email address is not valid.',
+      name: 'invalidEmail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No account found with this email.`
+  String get userNotFound {
+    return Intl.message(
+      'No account found with this email.',
+      name: 'userNotFound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This link has expired. Please request a new one.`
+  String get expiredActionCode {
+    return Intl.message(
+      'This link has expired. Please request a new one.',
+      name: 'expiredActionCode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This link is invalid or has already been used.`
+  String get invalidActionCode {
+    return Intl.message(
+      'This link is invalid or has already been used.',
+      name: 'invalidActionCode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The password is too weak. Please choose a stronger one.`
+  String get weakPassword {
+    return Intl.message(
+      'The password is too weak. Please choose a stronger one.',
+      name: 'weakPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Too many attempts. Please try again later.`
+  String get tooManyRequests {
+    return Intl.message(
+      'Too many attempts. Please try again later.',
+      name: 'tooManyRequests',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Network error. Please check your internet connection.`
+  String get networkRequestFailed {
+    return Intl.message(
+      'Network error. Please check your internet connection.',
+      name: 'networkRequestFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No worries. Enter your email and we’ll send you a secure password reset link.`
+  String get forgotPasswordDescription {
+    return Intl.message(
+      'No worries. Enter your email and we’ll send you a secure password reset link.',
+      name: 'forgotPasswordDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remember your password? Log in`
+  String get rememberYourPasswordLogin {
+    return Intl.message(
+      'Remember your password? Log in',
+      name: 'rememberYourPasswordLogin',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Good stories are waiting for you.`
+  String get goodStoriesAreWaiting {
+    return Intl.message(
+      'Good stories are waiting for you.',
+      name: 'goodStoriesAreWaiting',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter your password`
+  String get enterYourPassword {
+    return Intl.message(
+      'Enter your password',
+      name: 'enterYourPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New to Cinema scope?  `
+  String get newToCinemaScope {
+    return Intl.message(
+      'New to Cinema scope?  ',
+      name: 'newToCinemaScope',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Confirm your password`
+  String get confirmYourPassword {
+    return Intl.message(
+      'Confirm your password',
+      name: 'confirmYourPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This link is invalid. Please request a new one.`
+  String get invalidResetLink {
+    return Intl.message(
+      'This link is invalid. Please request a new one.',
+      name: 'invalidResetLink',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Password changed successfully`
+  String get passwordChangedSuccessfully {
+    return Intl.message(
+      'Password changed successfully',
+      name: 'passwordChangedSuccessfully',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A fresh start.`
+  String get aFreshStart {
+    return Intl.message(
+      'A fresh start.',
+      name: 'aFreshStart',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `At least 8 characters`
+  String get atLeast8Characters {
+    return Intl.message(
+      'At least 8 characters',
+      name: 'atLeast8Characters',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Follow the link in your email to verify your account. The link expires in 15 minutes.`
+  String get followVerificationEmailLink {
+    return Intl.message(
+      'Follow the link in your email to verify your account. The link expires in 15 minutes.',
+      name: 'followVerificationEmailLink',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Verification email sent successfully.`
+  String get verificationEmailSentSuccessfully {
+    return Intl.message(
+      'Verification email sent successfully.',
+      name: 'verificationEmailSentSuccessfully',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Update password`
+  String get updatePassword {
+    return Intl.message(
+      'Update password',
+      name: 'updatePassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Prototype demo · Review privacy & security`
+  String get prototypePrivacySecurity {
+    return Intl.message(
+      'Prototype demo · Review privacy & security',
+      name: 'prototypePrivacySecurity',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Already have an account?`
+  String get alreadyHaveAnAccount {
+    return Intl.message(
+      'Already have an account?',
+      name: 'alreadyHaveAnAccount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `  Log in`
+  String get logInWithSpacing {
+    return Intl.message(
+      '  Log in',
+      name: 'logInWithSpacing',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Weak`
+  String get weakStrength {
+    return Intl.message('Weak', name: 'weakStrength', desc: '', args: []);
+  }
+
+  /// `Fair`
+  String get fairStrength {
+    return Intl.message('Fair', name: 'fairStrength', desc: '', args: []);
+  }
+
+  /// `Medium`
+  String get mediumStrength {
+    return Intl.message('Medium', name: 'mediumStrength', desc: '', args: []);
+  }
+
+  /// `Strong`
+  String get strongStrength {
+    return Intl.message('Strong', name: 'strongStrength', desc: '', args: []);
+  }
+
+  /// `You’re all set.`
+  String get youAreAllSet {
+    return Intl.message(
+      'You’re all set.',
+      name: 'youAreAllSet',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your password has been updated. Log in and get back to great cinema.`
+  String get passwordUpdatedDescription {
+    return Intl.message(
+      'Your password has been updated. Log in and get back to great cinema.',
+      name: 'passwordUpdatedDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Create an account`
+  String get createAnAccount {
+    return Intl.message(
+      'Create an account',
+      name: 'createAnAccount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your library`
+  String get yourLibrary {
+    return Intl.message(
+      'Your library',
+      name: 'yourLibrary',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nothing here yet`
+  String get nothingHereYet {
+    return Intl.message(
+      'Nothing here yet',
+      name: 'nothingHereYet',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Swipe left on a movie to remove it.`
+  String get swipeToRemoveHint {
+    return Intl.message(
+      'Swipe left on a movie to remove it.',
+      name: 'swipeToRemoveHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Couldn't remove it`
+  String get couldNotRemove {
+    return Intl.message(
+      'Couldn\'t remove it',
+      name: 'couldNotRemove',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No results found`
+  String get noResultsFound {
+    return Intl.message(
+      'No results found',
+      name: 'noResultsFound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Page {current} of {total}`
+  String pageOfTotal(int current, int total) {
+    return Intl.message(
+      'Page $current of $total',
+      name: 'pageOfTotal',
+      desc: '',
+      args: [current, total],
+    );
+  }
+
+  /// `Page {page}`
+  String pageNumber(int page) {
+    return Intl.message(
+      'Page $page',
+      name: 'pageNumber',
+      desc: '',
+      args: [page],
+    );
+  }
+
+  /// `On the air`
+  String get onTheAir {
+    return Intl.message('On the air', name: 'onTheAir', desc: '', args: []);
+  }
+
+  /// `Coming soon / On the air`
+  String get comingSoonOnTheAir {
+    return Intl.message(
+      'Coming soon / On the air',
+      name: 'comingSoonOnTheAir',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Retry`
+  String get retry {
+    return Intl.message('Retry', name: 'retry', desc: '', args: []);
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {
