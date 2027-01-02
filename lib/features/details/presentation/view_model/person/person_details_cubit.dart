@@ -14,10 +14,16 @@ class PersonDetailsCubit extends Cubit<PersonDetailsState> {
   PersonDetailsCubit(this._getPersonDetailsUseCase)
     : super(PersonDetailsInitial());
 
-  Future<void> getPersonDetails(int personId) async {
+  Future<void> getPersonDetails(
+    int personId, {
+    String language = 'en-US',
+  }) async {
     emit(PersonDetailsLoading());
 
-    final result = await _getPersonDetailsUseCase.call(personId);
+    final result = await _getPersonDetailsUseCase.call(
+      personId,
+      language: language,
+    );
 
     if (isClosed) return;
 

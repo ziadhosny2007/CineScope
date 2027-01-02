@@ -12,7 +12,12 @@ class GetTvSeasonDetailsUseCase {
   Future<Result<TvSeasonDetailsEntity>> call({
     required int id,
     required int seasonNumber,
+    String language = 'en-US',
   }) {
-    return _repo.getTvSeasonDetails(id: id, seasonNumber: seasonNumber);
+    return _repo.getTvSeasonDetails(
+      id: id,
+      seasonNumber: seasonNumber,
+      language: language,
+    );
   }
 }

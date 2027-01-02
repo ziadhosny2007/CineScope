@@ -7,5 +7,6 @@ import 'package:injectable/injectable.dart';
 class TvShowTrendUseCase {
   TvShowTrendUseCase(this._repo);
   final HomeRepoInterface _repo;
-  Future<Result<TvShowEntity>> invoke() async => await _repo.getTvShowTrend();
+  Future<Result<TvShowEntity>> invoke({String language = 'en-US'}) async =>
+      await _repo.getTvShowTrend(language: language);
 }

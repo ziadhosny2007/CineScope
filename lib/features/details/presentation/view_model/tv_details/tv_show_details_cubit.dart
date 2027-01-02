@@ -12,10 +12,10 @@ class TvShowDetailsCubit extends Cubit<TvShowDetailsState> {
 
   final GetTvShowDetailsUseCase _useCase;
 
-  Future<void> getTvShowDetails(int id) async {
+  Future<void> getTvShowDetails(int id, {String language = 'en-US'}) async {
     emit(TvShowDetailsLoading());
 
-    final result = await _useCase.call(id);
+    final result = await _useCase.call(id, language: language);
 
     switch (result) {
       case Success():

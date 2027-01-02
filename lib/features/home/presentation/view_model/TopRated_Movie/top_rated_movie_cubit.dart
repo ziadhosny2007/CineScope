@@ -6,13 +6,17 @@ import 'package:injectable/injectable.dart';
 import 'package:meta/meta.dart';
 
 part 'top_rated_movie_state.dart';
+
 @injectable
 class TopRatedMovieCubit extends Cubit<TopRatedMovieState> {
   TopRatedMovieCubit(this._useCase) : super(TopRatedMovieInitial());
   final TopRatedMovieUseCase _useCase;
-  Future<void> getTopRatedMovie({int page = 1}) async {
+  Future<void> getTopRatedMovie({
+    int page = 1,
+    String language = 'en-US',
+  }) async {
     emit(TopRatedMovieLoading());
-    final res = await _useCase.invoke(page: page);
+    final res = await _useCase.invoke(page: page, language: language);
     switch (res) {
       case Success():
         emit(TopRatedMovieSuccess(res.data));

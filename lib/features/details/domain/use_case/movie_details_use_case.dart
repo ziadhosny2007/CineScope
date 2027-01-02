@@ -7,6 +7,8 @@ import 'package:injectable/injectable.dart';
 class MovieDetailsUseCase {
   MovieDetailsUseCase(this._repo);
   final DetailsRepoInterface _repo;
-  Future<Result<MovieDetailsEntity>> invoke(int id) async =>
-      await _repo.getMovieDetails(id);
+  Future<Result<MovieDetailsEntity>> invoke(
+    int id, {
+    String language = 'en-US',
+  }) async => await _repo.getMovieDetails(id, language: language);
 }

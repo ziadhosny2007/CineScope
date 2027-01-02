@@ -3,6 +3,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AppTheme {
+  static final Map<String, ThemeData> themes = {
+  'light': lightMode,
+  'dark': darkMode,
+  'midnight': midnightMode,
+  'emerald': emeraldMode,
+  'royal': royalMode,
+  'sunset': sunsetMode,
+  'ocean': oceanMode,
+  'rose': roseMode,
+  'crimson': crimsonMode,
+  'arctic': arcticMode,
+  'signature': signatureMode,
+  'blush': blushMode,
+};
+
+static const Map<String, String> themeNames = {
+  'system': 'System Default',
+  'light': 'Light',
+  'dark': 'Dark',
+  'midnight': 'Midnight',
+  'emerald': 'Emerald',
+  'royal': 'Royal',
+  'sunset': 'Sunset',
+  'ocean': 'Ocean',
+  'rose': 'Rose',
+  'crimson': 'Crimson',
+  'arctic': 'Arctic',
+  'signature': 'Signature',
+  'blush': 'Blush',
+};
   static ThemeData darkMode = ThemeData(
     scaffoldBackgroundColor: AppColor.backgroundDark,
     hoverColor: AppColor.surfaceDark,

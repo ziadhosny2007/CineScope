@@ -9,7 +9,10 @@ class GetTvShowDetailsUseCase {
 
   final DetailsRepoInterface _repo;
 
-  Future<Result<TvShowDetailsEntity>> call(int id) {
-    return _repo.getTvShowDetails(id);
+  Future<Result<TvShowDetailsEntity>> call(
+    int id, {
+    String language = 'en-US',
+  }) {
+    return _repo.getTvShowDetails(id, language: language);
   }
 }

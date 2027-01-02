@@ -10,7 +10,10 @@ class GetPersonDetailsUseCase {
 
   GetPersonDetailsUseCase(this._repository);
 
-  Future<Result<PersonDetailsEntity>> call(int personId) {
-    return _repository.getPersonDetails(personId);
+  Future<Result<PersonDetailsEntity>> call(
+    int personId, {
+    String language = 'en-US',
+  }) {
+    return _repository.getPersonDetails(personId, language: language);
   }
 }

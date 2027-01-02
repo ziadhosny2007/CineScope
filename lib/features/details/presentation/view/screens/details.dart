@@ -10,6 +10,7 @@ import 'package:cinema_scope/features/details/presentation/view_model/movie_deta
 import 'package:cinema_scope/features/details/presentation/view_model/tv_details/tv_show_details_cubit.dart';
 import 'package:cinema_scope/features/details/presentation/view_model/watchList/watchlist.dart';
 import 'package:cinema_scope/features/home/presentation/view/widget/item_widget.dart';
+import 'package:cinema_scope/features/profile/presentation/cubit/settings_cubit.dart';
 import 'package:cinema_scope/features/watchList/domain/entities/media_item.dart';
 import 'package:cinema_scope/generated/l10n.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +19,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+// أضف Import ملف SettingsCubit هنا.
 
 class Details extends StatefulWidget {
   const Details({super.key, required this.id, required this.isMovie});
@@ -35,6 +38,21 @@ class _DetailsState extends State<Details> {
   static const String _imageBaseUrl = 'https://image.tmdb.org/t/p/';
 
   S get _l10n => S.of(context);
+
+  // LANGUAGE
+  String _getApiLanguage(String languageCode) {
+    return languageCode == 'ar' ? 'ar-SA' : 'en-US';
+  }
+
+  String get _currentApiLanguage {
+    final languageCode = context
+        .read<SettingsCubit>()
+        .state
+        .locale
+        .languageCode;
+
+    return _getApiLanguage(languageCode);
+  }
 
   // COLORS
   ThemeData get _theme => Theme.of(context);
@@ -83,24 +101,24 @@ class _DetailsState extends State<Details> {
 
   // WATCHLIST ITEMS
   MediaItem _movieItem(MovieDetailsEntity movie) => MediaItem(
-        id: movie.id,
-        mediaType: 'movie',
-        title: movie.title,
-        posterPath: movie.posterPath,
-        year: movie.releaseDate.split('-').first,
-        genre: movie.genres.isEmpty ? '' : movie.genres.first.name,
-        rating: movie.voteAverage.toDouble(),
-      );
+    id: movie.id,
+    mediaType: 'movie',
+    title: movie.title,
+    posterPath: movie.posterPath,
+    year: movie.releaseDate.split('-').first,
+    genre: movie.genres.isEmpty ? '' : movie.genres.first.name,
+    rating: movie.voteAverage.toDouble(),
+  );
 
   MediaItem _tvItem(tv.TvShowDetailsEntity show) => MediaItem(
-        id: show.id,
-        mediaType: 'tv',
-        title: show.name,
-        posterPath: show.posterPath,
-        year: show.firstAirDate.split('-').first,
-        genre: show.genres.isEmpty ? '' : show.genres.first.name,
-        rating: show.voteAverage.toDouble(),
-      );
+    id: show.id,
+    mediaType: 'tv',
+    title: show.name,
+    posterPath: show.posterPath,
+    year: show.firstAirDate.split('-').first,
+    genre: show.genres.isEmpty ? '' : show.genres.first.name,
+    rating: show.voteAverage.toDouble(),
+  );
 
   // PERSON DETAILS
   void _openPersonDetails(int personId) {
@@ -114,49 +132,86 @@ class _DetailsState extends State<Details> {
   // PROVIDERS
   Widget _movieProvider() {
     return BlocProvider(
-      create: (_) =>
-          serviceLocator<MovieDetailsCubit>()..getMovieDetails(widget.id),
-      child: BlocBuilder<MovieDetailsCubit, MovieDetailsState>(
-        builder: (context, state) {
-          if (state is MovieDetailsSuccess) {
-            return _movieContent(state.data);
-          }
+      create: (context) {
+        final language = _getApiLanguage(
+          context.read<SettingsCubit>().state.locale.languageCode,
+        );
 
-          if (state is MovieDetailsError) {
-            return _error(
-              state.error,
-              () =>
-                  context.read<MovieDetailsCubit>().getMovieDetails(widget.id),
-            );
-          }
+        return serviceLocator<MovieDetailsCubit>()
+          ..getMovieDetails(widget.id, language: language);
+      },
+      child: BlocListener<SettingsCubit, SettingsState>(
+        listenWhen: (previous, current) =>
+            previous.locale.languageCode != current.locale.languageCode,
+        listener: (context, state) {
+          final language = _getApiLanguage(state.locale.languageCode);
 
-          return _loading(_l10n.loadingMovieDetails);
+          context.read<MovieDetailsCubit>().getMovieDetails(
+            widget.id,
+            language: language,
+          );
         },
+        child: BlocBuilder<MovieDetailsCubit, MovieDetailsState>(
+          builder: (context, state) {
+            if (state is MovieDetailsSuccess) {
+              return _movieContent(state.data);
+            }
+
+            if (state is MovieDetailsError) {
+              return _error(state.error, () {
+                context.read<MovieDetailsCubit>().getMovieDetails(
+                  widget.id,
+                  language: _currentApiLanguage,
+                );
+              });
+            }
+
+            return _loading(_l10n.loadingMovieDetails);
+          },
+        ),
       ),
     );
   }
 
   Widget _tvProvider() {
     return BlocProvider(
-      create: (_) =>
-          serviceLocator<TvShowDetailsCubit>()..getTvShowDetails(widget.id),
-      child: BlocBuilder<TvShowDetailsCubit, TvShowDetailsState>(
-        builder: (context, state) {
-          if (state is TvShowDetailsSuccess) {
-            return _tvShowContent(state.data);
-          }
+      create: (context) {
+        final language = _getApiLanguage(
+          context.read<SettingsCubit>().state.locale.languageCode,
+        );
 
-          if (state is TvShowDetailsError) {
-            return _error(
-              state.message,
-              () => context.read<TvShowDetailsCubit>().getTvShowDetails(
-                    widget.id,
-                  ),
-            );
-          }
+        return serviceLocator<TvShowDetailsCubit>()
+          ..getTvShowDetails(widget.id, language: language);
+      },
+      child: BlocListener<SettingsCubit, SettingsState>(
+        listenWhen: (previous, current) =>
+            previous.locale.languageCode != current.locale.languageCode,
+        listener: (context, state) {
+          final language = _getApiLanguage(state.locale.languageCode);
 
-          return _loading(_l10n.loadingTvDetails);
+          context.read<TvShowDetailsCubit>().getTvShowDetails(
+            widget.id,
+            language: language,
+          );
         },
+        child: BlocBuilder<TvShowDetailsCubit, TvShowDetailsState>(
+          builder: (context, state) {
+            if (state is TvShowDetailsSuccess) {
+              return _tvShowContent(state.data);
+            }
+
+            if (state is TvShowDetailsError) {
+              return _error(state.message, () {
+                context.read<TvShowDetailsCubit>().getTvShowDetails(
+                  widget.id,
+                  language: _currentApiLanguage,
+                );
+              });
+            }
+
+            return _loading(_l10n.loadingTvDetails);
+          },
+        ),
       ),
     );
   }
@@ -784,7 +839,9 @@ class _DetailsState extends State<Details> {
     bool isOfficial(T video) => (video as dynamic).official == true;
 
     for (final video in videos) {
-      if (getType(video) == 'trailer' && isOfficial(video)) return video;
+      if (getType(video) == 'trailer' && isOfficial(video)) {
+        return video;
+      }
     }
 
     for (final video in videos) {
@@ -799,7 +856,6 @@ class _DetailsState extends State<Details> {
   }
 
   Future<void> _openYoutubeVideo(String key) async {
-    // Read before any await, so context isn't used after an async gap.
     final l10n = S.of(context);
     final cleanKey = key.trim();
 
@@ -809,6 +865,7 @@ class _DetailsState extends State<Details> {
     }
 
     final youtubeUrl = Uri.https('www.youtube.com', '/watch', {'v': cleanKey});
+
     final fallbackUrl = Uri.https('youtu.be', '/$cleanKey');
 
     try {
@@ -816,13 +873,17 @@ class _DetailsState extends State<Details> {
         youtubeUrl,
         mode: LaunchMode.externalApplication,
       );
+
       if (opened) return;
 
       final fallbackOpened = await launchUrl(
         fallbackUrl,
         mode: LaunchMode.externalApplication,
       );
-      if (!fallbackOpened) _showMessage(l10n.couldNotOpenTrailer);
+
+      if (!fallbackOpened) {
+        _showMessage(l10n.couldNotOpenTrailer);
+      }
     } catch (e, stackTrace) {
       debugPrint('YouTube launch error: $e');
       debugPrintStack(stackTrace: stackTrace);

@@ -28,7 +28,6 @@ void main() async {
     ),
   );
 }
-
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -41,12 +40,19 @@ class MyApp extends StatelessWidget {
       builder: (context, child) {
         return BlocBuilder<SettingsCubit, SettingsState>(
           builder: (context, settings) {
+            final isSystem = settings.theme == 'system';
+
+            final selectedTheme =
+                AppTheme.themes[settings.theme] ?? AppTheme.lightMode;
+
             return MaterialApp.router(
               debugShowCheckedModeBanner: false,
               routerConfig: AppRouter.router,
-              themeMode: settings.theme,
-              theme: AppTheme.lightMode,
-              darkTheme: AppTheme.darkMode,
+
+              theme: isSystem ? AppTheme.lightMode : selectedTheme,
+              darkTheme: isSystem ? AppTheme.darkMode : selectedTheme,
+              themeMode: isSystem ? ThemeMode.system : ThemeMode.light,
+
               locale: settings.locale,
               supportedLocales: S.delegate.supportedLocales,
               localizationsDelegates: const [

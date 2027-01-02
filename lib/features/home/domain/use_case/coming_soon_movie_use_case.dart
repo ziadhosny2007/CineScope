@@ -7,6 +7,7 @@ import 'package:injectable/injectable.dart';
 class ComingSoonMovieUseCase {
   ComingSoonMovieUseCase(this._repo);
   final HomeRepoInterface _repo;
-  Future<Result<MoviesEntity>> invoke({int page = 1}) async =>
-      await _repo.getComingSoonMovie(page: page);
+  Future<Result<MoviesEntity>> invoke({int page = 1,    String language = 'en-US',
+}) async =>
+      await _repo.getComingSoonMovie(page: page,language: language);
 }

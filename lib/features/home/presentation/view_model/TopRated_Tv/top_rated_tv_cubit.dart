@@ -6,13 +6,14 @@ import 'package:injectable/injectable.dart';
 import 'package:meta/meta.dart';
 
 part 'top_rated_tv_state.dart';
+
 @injectable
 class TopRatedTvCubit extends Cubit<TopRatedTvState> {
   TopRatedTvCubit(this._useCase) : super(TopRatedTvInitial());
   final TopRatedTvUseCase _useCase;
-  Future<void> getTopRatedTv({int page = 1}) async {
+  Future<void> getTopRatedTv({int page = 1, String language = 'en-US'}) async {
     emit(TopRatedTvLoading());
-    final res = await _useCase.invoke(page: page);
+    final res = await _useCase.invoke(page: page, language: language);
     switch (res) {
       case Success():
         emit(TopRatedTvSuccess(res.data));
